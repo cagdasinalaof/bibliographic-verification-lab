@@ -111,25 +111,30 @@ def analyse(model_id,rows,elapsed):
     return {'status':'complete','model':model_id,'n':n,'correct':correct,'accuracy':round(correct/n,4),'macro_f1':round(sum(f1)/3,4),'missed_conflicts':missed,'false_conflict_flags':false_alarm,'missed_reviews':missed_review,'invalid_outputs':invalid,'seconds':round(elapsed,3),'confusion_matrix':cm}
 
 
-def chart_html(reports):
+from locales import LANGUAGES, tr
+
+def chart_html(reports, lang):
     from html import escape
+    t=lambda k: escape(tr(k,lang))
     cards=[]
     for report in reports:
         name=escape(report['model'])
         if report['status']!='complete':
-            cards.append(f'<div style="border:1px solid #d1d5db;border-radius:12px;padding:14px;margin:10px 0"><strong>{name}</strong><p>Run failed; not scored.</p></div>')
+            cards.append(f'<div style="border:1px solid #d1d5db;border-radius:12px;padding:14px;margin:10px 0"><strong>{name}</strong><p>{t("failed")}</p></div>')
             continue
-        accuracy=100*report['accuracy']; macro=100*report['macro_f1']; n=report['n']
-        def bar(label,value,colour):
-            return f'<div style="margin:8px 0"><span>{label} — {value:.1f}%</span><div style="background:#e5e7eb;height:16px;border-radius:8px;overflow:hidden"><div style="width:{max(0,min(100,value)):.1f}%;background:{colour};height:16px"></div></div></div>'
-        details=f'Correct {report["correct"]}/{n} · Invalid {report["invalid_outputs"]} · Missed conflicts {report["missed_conflicts"]} · False conflict flags {report["false_conflict_flags"]} · Missed reviews {report["missed_reviews"]}'
-        cards.append(f'<div style="border:1px solid #d1d5db;border-radius:12px;padding:14px;margin:10px 0"><strong>{name}</strong>{bar("Accuracy",accuracy,"#2563eb")}{bar("Macro F1",macro,"#059669")}{bar("Invalid outputs",100*report["invalid_outputs"]/n,"#dc2626")}<small>{details}</small></div>')
-    return '<section aria-label="Model comparison chart"><h3>Model performance overview</h3>'+''.join(cards)+'</section>'
+        n=report['n']; c=report['correct']; inv=report['invalid_outputs']; wrong=n-c-inv
+        cp=100*c/n; wp=100*wrong/n; ip=100*inv/n
+        def bar(key,value,colour):
+            return f'<div style="margin:8px 0"><span>{t(key)} — {value:.1f}%</span><div style="background:#e5e7eb;height:16px;border-radius:8px;overflow:hidden"><div style="width:{value:.1f}%;background:{colour};height:16px"></div></div></div>'
+        donut=f'<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0"><div role="img" aria-label="{t("Correct")} {c}, {t("Incorrect")} {wrong}, {t("Invalid")} {inv}" style="width:94px;height:94px;border-radius:50%;background:conic-gradient(#059669 0% {cp:.3f}%,#f59e0b {cp:.3f}% {cp+wp:.3f}%,#dc2626 {cp+wp:.3f}% 100%);border:1px solid #64748b"></div><div><div style="color:#059669">● {t("Correct")} {c}/{n}</div><div style="color:#b45309">● {t("Incorrect")} {wrong}/{n}</div><div style="color:#dc2626">● {t("Invalid")} {inv}/{n}</div></div></div>'
+        details=' · '.join(f'{t(label)}: {report[key]}' for label,key in [('Missed conflicts','missed_conflicts'),('False conflict flags','false_conflict_flags'),('Missed reviews','missed_reviews')])
+        cards.append(f'<div style="border:1px solid #d1d5db;border-radius:12px;padding:16px;margin:10px 0"><strong>{name}</strong>{bar("Accuracy",100*report["accuracy"],"#2563eb")}{bar("Macro F1",100*report["macro_f1"],"#059669")}{bar("Invalid",ip,"#dc2626")}{donut}<small>{details}</small></div>')
+    return f'<section><h3>{t("overview")}</h3>'+''.join(cards)+'</section>'
 
-def run_suite(size,selected):
+def run_suite(size,selected,lang):
     selected=[m for m in MODELS if m in selected]
     if not selected:
-        raise gr.Error('Choose at least one model.')
+        raise gr.Error(tr('choose',lang))
     run_folder=Path(tempfile.mkdtemp(prefix='catalogue_suite_'))
     all_rows=[]; reports=[]; comparison=[]; matrices=[]
     for index,model_id in enumerate(selected,1):
@@ -141,41 +146,48 @@ def run_suite(size,selected):
             # Each completed run is written before the next model starts.
             with (run_folder/f'model_{index:02d}.csv').open('w',encoding='utf-8-sig',newline='') as f:
                 w=csv.writer(f); w.writerow(['Model']+HEADERS); w.writerows(rows)
-            comparison.append([model_id,'Complete',report['n'],report['correct'],report['accuracy'],report['macro_f1'],report['missed_conflicts'],report['false_conflict_flags'],report['missed_reviews'],report['invalid_outputs'],report['seconds']])
+            comparison.append([model_id,tr('complete',lang),report['n'],report['correct'],report['accuracy'],report['macro_f1'],report['missed_conflicts'],report['false_conflict_flags'],report['missed_reviews'],report['invalid_outputs'],report['seconds']])
             matrices.extend([[model_id,g]+[report['confusion_matrix'][g][p] for p in LABELS+['INVALID']] for g in LABELS])
         except Exception as e:
             report={'status':'failed','model':model_id,'error':type(e).__name__+': '+str(e)[:300]}
-            comparison.append([model_id,'Failed: '+type(e).__name__,0,None,None,None,None,None,None,None,None])
+            comparison.append([model_id,tr('failure',lang)+': '+type(e).__name__,0,None,None,None,None,None,None,None,None])
         reports.append(report)
         prefix=f'checkpoint_{index:02d}'
         csv_path=run_folder/(prefix+'_cases.csv'); json_path=run_folder/(prefix+'_metrics.json')
         with csv_path.open('w',encoding='utf-8-sig',newline='') as f:
             w=csv.writer(f); w.writerow(['Model']+HEADERS); w.writerows(all_rows)
         json_path.write_text(json.dumps({'dataset':DATASET_VERSION,'transformers':transformers.__version__,'torch':str(torch.__version__),'request_n':int(size),'selected_models':selected,'decoding':'greedy','results':reports,'limitation':'Illustrative synthetic cases only; no claims of generalisation or human performance.'},ensure_ascii=False,indent=2),encoding='utf-8')
-        yield (f'Processed **{index}/{len(selected)} models**. Completed: {sum(r["status"]=="complete" for r in reports)}. Failed: {sum(r["status"]=="failed" for r in reports)}. Results saved before continuing.',chart_html(reports),comparison,all_rows,matrices,reports,str(csv_path),str(json_path))
+        summary_text=f'{tr("progress",lang)}: **{index}/{len(selected)}** · {tr("complete",lang)}: {sum(r["status"]=="complete" for r in reports)} · {tr("failure",lang)}: {sum(r["status"]=="failed" for r in reports)}'
+        display_rows=[r[:5]+[tr(r[5],lang),tr(r[6],lang),r[7],tr(r[8],lang)] for r in all_rows]
+        display_matrices=[[r[0],tr(r[1],lang)]+r[2:] for r in matrices]
+        yield (summary_text,chart_html(reports,lang),comparison,display_rows,display_matrices,reports,str(csv_path),str(json_path))
 
 with gr.Blocks(title='Bibliographic Verification Lab') as app:
-    gr.Markdown('# Bibliographic Verification Lab\n**Çağdaş İNAL | Independent research demonstration**\nCompare several open-weight language models on identical fictional catalogue records with reproducible, transparent reference labels. The app does not handle real records or human participant data. This is an educational demonstration, not a validated benchmark.')
-    with gr.Tab('Model comparison'):
-        gr.Markdown('Models are evaluated sequentially. Each completed result is saved before the next begins. Unavailable models are marked failed, not scored as zero. No paid API or premium hardware is used.')
-        models=gr.CheckboxGroup(choices=MODELS,value=MODELS,label='Open model registry')
-        size=gr.Radio(choices=['6','12','24'],value='6',label='Balanced cases per model (GPU quota dependent)')
-        button=gr.Button('Run sequential model evaluation',variant='primary')
-        summary=gr.Markdown('No results yet. Click Run to obtain real model responses.')
-        chart=gr.HTML(value='<p>Run the evaluation to display model performance charts.</p>')
-        comparison=gr.Dataframe(headers=['Model','Status','N','Correct','Accuracy','Macro F1','Missed conflicts','False conflict flags','Missed reviews','Invalid','Seconds'],interactive=False)
-        table=gr.Dataframe(headers=['Model']+HEADERS,interactive=False)
-        gr.Markdown('### Confusion matrices: reference labels versus observed predictions')
-        matrix=gr.Dataframe(headers=['Model','Reference','MATCH','REVIEW','CONFLICT','INVALID'],interactive=False)
-        with gr.Row():
-            csv_file=gr.File(label='Download completed case-level CSV')
-            json_file=gr.File(label='Download checkpoint metrics JSON')
-        metrics=gr.JSON(label='Per-model metrics and failure details')
-        button.click(run_suite,inputs=[size,models],outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file],concurrency_limit=1,api_name=False)
-    with gr.Tab('Dataset & protocol'):
-        gr.Markdown('### Reference rule\n'+RULE+'\n\nEight cases per reference class. Labels are checked against an independently implemented deterministic comparator at startup. The model receives the record pair and rule only. All examples are public teaching cases; do not use them in a blinded experiment.')
-        gr.Dataframe(value=CASES,headers=HEADERS[:5],interactive=False)
-    with gr.Tab('Limitations & reproducibility'):
-        gr.Markdown('### Scope and interpretation\n- Three selected open models; no claim to cover the complete Hugging Face catalogue.\n- Identical task text, model-specific chat templates, greedy decoding, exact label parser.\n- Malformed outputs are counted as invalid; failed runs remain separate.\n- No calibrated confidence, human performance, consequential decisions, or claims of generalisation.\n- GPU availability and quotas apply. Use the saved files to reproduce and inspect observations.\n- Future work: larger independent held-out datasets, version-pinned models, repeated runs, and appropriate ethical review before human studies.')
-        gr.JSON(value={'loaded_models':list(loaded),'load_failures':load_errors,'dataset':DATASET_VERSION},label='Startup checks')
+    language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True)
+    @gr.render(inputs=language)
+    def interface(lang):
+        t=lambda key: tr(key,lang)
+        gr.Markdown('# '+t('title')+'\n**Çağdaş İNAL**\n\n'+t('intro'))
+        with gr.Tab(t('comparison')):
+            gr.Markdown(t('how'))
+            models=gr.CheckboxGroup(choices=MODELS,value=MODELS,label=t('registry'))
+            size=gr.Radio(choices=['6','12','24'],value='6',label=t('size'))
+            button=gr.Button(t('run'),variant='primary')
+            summary=gr.Markdown(t('empty'))
+            chart=gr.HTML(value='<p>'+t('chart_empty')+'</p>')
+            comparison=gr.Dataframe(headers=[t(k) for k in ['Model','Status','N','Correct','Accuracy','Macro F1','Missed conflicts','False conflict flags','Missed reviews','Invalid','Seconds']],interactive=False)
+            table=gr.Dataframe(headers=[t(k) for k in ['Model']+HEADERS],interactive=False)
+            gr.Markdown('### '+t('matrix'))
+            matrix=gr.Dataframe(headers=[t(k) for k in ['Model','Reference','MATCH','REVIEW','CONFLICT','INVALID']],interactive=False)
+            with gr.Row():
+                csv_file=gr.File(label=t('csv'))
+                json_file=gr.File(label=t('json'))
+            metrics=gr.JSON(label=t('metrics'))
+            button.click(run_suite,inputs=[size,models,language],outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file],concurrency_limit=1,api_name=False)
+        with gr.Tab(t('dataset')):
+            gr.Markdown('### '+t('rule')+'\n'+t('rule_explanation')+'\n\n'+RULE)
+            gr.Dataframe(value=[list(r[:4])+[t(r[4])] for r in CASES],headers=[t(k) for k in HEADERS[:5]],interactive=False)
+        with gr.Tab(t('limits')):
+            gr.Markdown(t('scope'))
+            gr.JSON(value={'loaded_models':list(loaded),'load_failures':load_errors,'dataset':DATASET_VERSION},label=t('startup'))
 app.queue(max_size=8).launch()
