@@ -168,26 +168,27 @@ with gr.Blocks(title='Bibliographic Verification Lab') as app:
     def interface(lang):
         t=lambda key: tr(key,lang)
         gr.Markdown('# '+t('title')+'\n**Çağdaş İNAL**\n\n'+t('intro'))
-        with gr.Tab(t('comparison')):
-            gr.Markdown(t('how'))
-            models=gr.CheckboxGroup(choices=MODELS,value=MODELS,label=t('registry'))
-            size=gr.Radio(choices=['6','12','24'],value='6',label=t('size'))
-            button=gr.Button(t('run'),variant='primary')
-            summary=gr.Markdown(t('empty'))
-            chart=gr.HTML(value='<p>'+t('chart_empty')+'</p>')
-            comparison=gr.Dataframe(headers=[t(k) for k in ['Model','Status','N','Correct','Accuracy','Macro F1','Missed conflicts','False conflict flags','Missed reviews','Invalid','Seconds']],interactive=False)
-            table=gr.Dataframe(headers=[t(k) for k in ['Model']+HEADERS],interactive=False)
-            gr.Markdown('### '+t('matrix'))
-            matrix=gr.Dataframe(headers=[t(k) for k in ['Model','Reference','MATCH','REVIEW','CONFLICT','INVALID']],interactive=False)
-            with gr.Row():
-                csv_file=gr.File(label=t('csv'))
-                json_file=gr.File(label=t('json'))
-            metrics=gr.JSON(label=t('metrics'))
-            button.click(run_suite,inputs=[size,models,language],outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file],concurrency_limit=1,api_name=False)
-        with gr.Tab(t('dataset')):
-            gr.Markdown('### '+t('rule')+'\n'+t('rule_explanation')+'\n\n'+RULE)
-            gr.Dataframe(value=[list(r[:4])+[t(r[4])] for r in CASES],headers=[t(k) for k in HEADERS[:5]],interactive=False)
-        with gr.Tab(t('limits')):
-            gr.Markdown(t('scope'))
-            gr.JSON(value={'loaded_models':list(loaded),'load_failures':load_errors,'dataset':DATASET_VERSION},label=t('startup'))
+        with gr.Tabs(selected=0):
+            with gr.Tab(t('comparison'),id=0):
+                gr.Markdown(t('how'))
+                models=gr.CheckboxGroup(choices=MODELS,value=MODELS,label=t('registry'),interactive=True)
+                size=gr.Radio(choices=['6','12','24'],value='6',label=t('size'),interactive=True)
+                button=gr.Button(t('run'),variant='primary')
+                summary=gr.Markdown(t('empty'))
+                chart=gr.HTML(value='<p>'+t('chart_empty')+'</p>')
+                comparison=gr.Dataframe(headers=[t(k) for k in ['Model','Status','N','Correct','Accuracy','Macro F1','Missed conflicts','False conflict flags','Missed reviews','Invalid','Seconds']],interactive=False)
+                table=gr.Dataframe(headers=[t(k) for k in ['Model']+HEADERS],interactive=False)
+                gr.Markdown('### '+t('matrix'))
+                matrix=gr.Dataframe(headers=[t(k) for k in ['Model','Reference','MATCH','REVIEW','CONFLICT','INVALID']],interactive=False)
+                with gr.Row():
+                    csv_file=gr.File(label=t('csv'),interactive=False)
+                    json_file=gr.File(label=t('json'),interactive=False)
+                metrics=gr.JSON(label=t('metrics'))
+                button.click(run_suite,inputs=[size,models,language],outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file],concurrency_limit=1,api_name=False)
+            with gr.Tab(t('dataset'),id=1):
+                gr.Markdown('### '+t('rule')+'\n'+t('rule_explanation')+'\n\n'+RULE)
+                gr.Dataframe(value=[list(r[:4])+[t(r[4])] for r in CASES],headers=[t(k) for k in HEADERS[:5]],interactive=False)
+            with gr.Tab(t('limits'),id=2):
+                gr.Markdown(t('scope'))
+                gr.JSON(value={'loaded_models':list(loaded),'load_failures':load_errors,'dataset':DATASET_VERSION},label=t('startup'))
 app.queue(max_size=8).launch()
