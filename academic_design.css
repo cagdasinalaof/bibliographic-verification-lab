@@ -129,3 +129,5 @@
 .gradio-container .lab-provider > button.label-wrap {background:var(--bvl-bg)!important;color:var(--bvl-ink)!important;border:1px solid var(--bvl-line)!important;border-radius:6px!important;padding:10px 12px!important;cursor:pointer!important;min-height:44px!important;}
 .gradio-container .lab-provider button.bvl-action {background:var(--bvl-bg)!important;color:var(--bvl-ink)!important;border:1px solid var(--bvl-line)!important;cursor:pointer;}
 .gradio-container .lab-provider > button.label-wrap:hover,.gradio-container .lab-provider button.bvl-action:hover:enabled {background:var(--bvl-accent-tint)!important;border-color:var(--bvl-accent)!important;}
+/* Permit standard mouse-wheel scroll chaining; the card remains the sole internal scroll surface. */
+.gradio-container .lab-modal-overlay,.gradio-container .lab-modal-card {overscroll-behavior:auto!important;}
