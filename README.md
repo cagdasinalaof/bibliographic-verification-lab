@@ -11,7 +11,7 @@ This educational lab compares selected open-weight language models on the same f
 - Pairwise agreement audit: common cases, identical predictions, both correct, both wrong and exclusive correctness. Agreement is not evidence of truth. Invalid outputs count as incorrect.
 - Reproducibility metadata: rule SHA-256, model revision where available, library versions and generation parameters in JSON.
 - Five interface languages: 🇬🇧 English, 🇹🇷 Türkçe, 🇰🇷 한국어, 🇫🇷 Français, 🇨🇳 简体中文 (locales.py).
-- Localised controls, metric labels, tables and outcome pie charts. Interface language does not alter the English prompts or machine-readable exports. Download results before switching language.
+- Localised controls, metric labels, tables and outcome pie charts. Interface language does not alter the English prompts or machine-readable exports. Completed results and downloads are retained across display-language changes.
 - 24 fixed fictional examples: eight matches, eight missing-evidence reviews, eight conflicts.
 - Independent deterministic reference comparator and startup assertions.
 - Sequential evaluation of Qwen2.5-1.5B-Instruct, SmolLM2-1.7B-Instruct, and TinyLlama-1.1B-Chat-v1.0.
@@ -184,7 +184,7 @@ runs, 6/12/24 cases remain available. The gateway accepts only approved
 provider/model IDs; no free-text prompt, reference data or arbitrary URL is
 sent. The separate custom-record sandbox remains local-only.
 
-The hosted section requires the operator username and masked password plus
+The hosted section requires a valid operator session or username and masked password plus
 an explicit quota/terms confirmation. The Gradio synchronous gateway callback
 does not queue credentials, clears them after submission and stores only
 validated result/audit data. The queued local GPU callback receives no
@@ -194,7 +194,7 @@ never in the Space, repository, browser JavaScript or exported data.
 A deployment administrator sets the **non-secret** Space variable
 `LAB_GATEWAY_URL` to the exactly pinned HTTPS gateway route; without an exact
 match the client is disabled. The gateway itself independently verifies
-operator authentication and enforces global quotas. Cloudflare is off by
+operator authentication and enforces per-account daily limits plus separate provider protection. Cloudflare is off by
 default; after backend entitlement and free-plan quota are verified, the
 administrator can opt in using `LAB_GATEWAY_CLOUDFLARE_ENABLED=1` and an
 explicit comma-separated `LAB_GATEWAY_ALLOWED_MODELS` list of exact existing
@@ -220,4 +220,9 @@ hosted-model accuracy, quota access or independent scientific evidence.
 
 ### Grouped academic model registration
 
-Provider-specific accordion sections retain 3 local models, 15 NVIDIA NIM, 29 quota-eligible Cloudflare candidates and 6 disabled Hugging Face hosted definitions. Select-all/clear actions are available for enabled groups; the run button and server both enforce at most ten hosted models. Each remote model uses the same six fixed cases, so ten models reserve 60 gateway calls; remaining daily quota can stop a batch earlier. A partial response or authentication/quota failure stops further hosted requests. All scored results use identical cases, while failures remain unscored. The protected HTTPS endpoint and server-side credentials remain unchanged.
+Provider-specific accordion sections retain 3 local models, 13 currently selectable NVIDIA NIM, 29 quota-eligible Cloudflare candidates and 6 disabled Hugging Face hosted definitions. Select-all/clear actions are available for enabled groups; the run button and server both enforce at most ten hosted models. Each remote model uses the same six fixed cases, so ten models reserve 60 gateway calls; remaining daily quota can stop a batch earlier. A partial response or authentication/quota failure stops further hosted requests. All scored results use identical cases, while failures remain unscored. The protected HTTPS endpoint and server-side credentials remain unchanged.
+
+
+## 2026-12-26 live UI and gateway update
+
+The [live Space](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo) code is maintained in sync with this repository. This update aligns the header and panels, avoids duplicate navigation on language switches, preserves successful results, and adds sign-in/sign-out, a short-lived server-side session and an admin-only dashboard with users, roles, quotas, session duration, model runs, and separate opt-in aggregate visitor analytics. Daily hosted application quota is 60 attempted API calls per account, not shared across users; six cases per model. Unattempted reservations are returned, and a separate conservative Cloudflare cost guard remains in force. Provider limits still apply independently. NVIDIA Gemma 3 4B and 12B returned HTTP 404 and are temporarily not executable; they are retained transparently as catalogue entries. 17 retired or absent Cloudflare candidates are not executable (12 current candidates remain; their inference availability is not yet universally verified). No paid plan is enabled by this release. Do not enter real records, private data, or API keys in the UI.

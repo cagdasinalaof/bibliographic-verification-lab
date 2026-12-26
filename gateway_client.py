@@ -60,7 +60,8 @@ def _http_transport(url,payload,auth):
     try:
         request=Request(url,data=json.dumps(payload,separators=(",",":")).encode("utf-8"),
                         headers={"Authorization":auth,"Content-Type":"application/json",
-                                 "Accept":"application/json","Cache-Control":"no-store"},
+                                 "Accept":"application/json","Cache-Control":"no-store",
+                                 "User-Agent":"BibliographicVerificationLab/1.0 (+https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo)"},
                         method="POST")
         with build_opener(NoRedirect()).open(request,timeout=TIMEOUT) as response:
             raw=response.read(MAX_RESPONSE+1)

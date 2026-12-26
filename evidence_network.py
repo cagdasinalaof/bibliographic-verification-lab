@@ -65,7 +65,7 @@ def evidence_svg(lang):
     # Explicit communication endpoints: same coordinates for path and visible dots.
     # Anchor positions are fixed conceptual earth/reference nodes, not real signals.
     visible_nodes.sort(key=lambda p:p[2],reverse=True)
-    anchors=[(385,207),(474,283),(419,331),(430,260)]
+    anchors=[(430,260)]*4
     signal_paths=[]; earth_points=[]; satellite_points=[]
     for (x,y,_),(ex,ey) in zip(visible_nodes[:4],anchors):
         sx,sy=f'{x:.1f}',f'{y:.1f}'
@@ -78,7 +78,7 @@ def evidence_svg(lang):
     signals=''.join(signal_paths)
     orbit=''.join(orbit_paths)
     orbit_nodes=''.join(satellites)
-    points=''.join(earth_points)
+    points=earth_points[0] if earth_points else ''
     bus_points=''.join(satellite_points)
     return f'''<svg class="bvn-svg" viewBox="55 5 700 510" role="img" aria-label="{eyebrow}. {desc}" xmlns="http://www.w3.org/2000/svg">
     <defs><clipPath id="bvg-world-clip" clipPathUnits="userSpaceOnUse"><circle cx="430" cy="260" r="198"/></clipPath><radialGradient id="bvn-glow"><stop stop-color="#233553" stop-opacity=".66"/><stop offset="1" stop-color="#101925" stop-opacity="0"/></radialGradient></defs>
