@@ -302,8 +302,7 @@ def gateway_ui_selection(local,nvidia,cloudflare,size,lang,previous=None):
             "","",False,notice,gr.update(visible=not remote,interactive=permitted),gr.update(visible=remote,interactive=permitted),notice)
 
 
-REQUEST_ACCESS_ENABLED = False
-REQUEST_ACCESS_URLS = {}  # Populated only after individual language forms are approved and published.
+from access_forms import access_form
 def modal_text(lang,index):
     texts={
         "en":("Protected model access","Review access & run","Sign in and run comparison","Back to model selection","Request access","Access applications are not open yet. No personal data is collected."),
@@ -487,8 +486,9 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                         modal_submit=gr.Button(modal_text(lang,2),variant="primary",elem_classes=["lab-run"])
                         with gr.Row():
                             modal_close=gr.Button(modal_text(lang,3),elem_id="lab-access-close")
-                            request_access=gr.Button(modal_text(lang,4),interactive=False)
-                        gr.Markdown(modal_text(lang,5))
+                            form_label, form_notice, form_link = access_form(lang)
+                            request_access=gr.Button(form_label, link=form_link, link_target="_blank", interactive=bool(form_link), elem_classes=["bvl-action"])
+                        gr.Markdown(form_notice)
                 remote_state=gr.State(value=None)
                 batch_status=gr.Markdown(t_batch(lang,0),elem_classes=["lab-budget"])
                 hosted_status=gr.Markdown("",elem_classes=["bvl-status"])
