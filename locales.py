@@ -65,11 +65,11 @@ ROWS = [
   ],
   [
     "how",
-    "Models run sequentially; each completed result is saved. Failed runs are not scored as zero. No paid API or premium hardware. Changing language resets the visible run; download results first.",
-    "Modeller sırayla çalışır; her tamamlanan sonuç kaydedilir. Başarısız çalıştırmalar sıfır puan sayılmaz. Ücretli API veya donanım yoktur. Dil değişimi görünür oturumu sıfırlar; önce sonuçları indirin.",
-    "모델은 순차적으로 실행되며 완료된 결과가 저장됩니다. 실패한 실행은 0점 처리하지 않습니다. 유료 API나 하드웨어는 사용하지 않습니다. 언어 변경 전 결과를 다운로드하세요.",
-    "Les modèles s’exécutent successivement ; chaque résultat est sauvegardé. Les échecs ne valent pas zéro. Aucun service payant. Téléchargez les résultats avant de changer de langue.",
-    "模型依次运行并保存每个结果。运行失败不计零分。不使用付费 API 或硬件。切换语言会重置当前显示，请先下载结果。"
+    "Models run sequentially; each completed result is saved. Failed runs are not scored as zero. No paid API or premium hardware. Completed results remain available when the display language changes. Please wait for the current run to finish before switching languages.",
+    "Modeller sırayla çalışır; her tamamlanan sonuç kaydedilir. Başarısız çalıştırmalar sıfır puan sayılmaz. Ücretli API veya donanım yoktur. Tamamlanan sonuçlar arayüz dili değiştiğinde korunur. Lütfen dil değiştirmeden önce mevcut çalıştırmanın bitmesini bekleyin.",
+    "모델은 순차적으로 실행되며 완료된 결과가 저장됩니다. 실패한 실행은 0점 처리하지 않습니다. 유료 API나 하드웨어는 사용하지 않습니다. 표시 언어를 변경해도 완료된 결과는 유지됩니다. 언어를 변경하기 전에 현재 실행이 끝날 때까지 기다려 주세요.",
+    "Les modèles s’exécutent successivement ; chaque résultat est sauvegardé. Les échecs ne valent pas zéro. Aucun service payant. Les résultats terminés restent disponibles lorsque la langue d’affichage change. Veuillez attendre la fin de l’exécution avant de changer de langue.",
+    "模型依次运行并保存每个结果。运行失败不计零分。不使用付费 API 或硬件。切换显示语言时，已完成的结果会保留。请等当前运行完成后再切换语言。"
   ],
   [
     "registry",
