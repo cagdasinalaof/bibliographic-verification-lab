@@ -42,8 +42,9 @@ The published demonstration software and its associated documentation in this re
 ## Hosted provider catalogue and private operator workflow (source release)
 
 The public Gradio demo still runs the original three local models on the same
-24 fictional catalogue cases. The new **Model catalogue** tab is visible in all
-five interface languages; it has no hosted-inference button or API-key field.
+24 fictional catalogue cases. The **Model catalogue** tab remains visible in all five interface languages.
+A protected hosted model selector is additionally available in Model Comparison;
+no provider API key is entered in the public interface.
 The catalogue does not perform network requests. It distinguishes the model
 provider and exact public identifier, compatible task, documented/current
 availability and whether remote calls are enabled. No listed model has been
@@ -112,7 +113,7 @@ operator can set private environment variables through the OS secret manager:
 | `BVL_HOSTED_ENABLED` | Exactly `1` to permit private runs |
 | `BVL_ALLOWED_MODELS` | Comma-separated exact registered model keys, independently approved |
 
-Hosted text requests are never invoked from a public web event. Private CLI
+Hosted requests through the protected panel require the exact server-side HTTPS gateway, operator authentication, a fixed synthetic sample and quota confirmation. The private CLI remains separate. Private CLI
 execution additionally requires an explicit `--execute --confirm-credits`
 and a fresh private output folder. That confirmation means the operator
 checked account terms, credits, free allocation/paid status, and applicable
@@ -171,3 +172,48 @@ metrics and token usage, transport-error handling, invalid outputs, Cloudflare
 quota estimate and unsafe account identifier checks. This is not a live API
 or GPU benchmark; model accuracy in mocked tests is test fixture behaviour,
 not observed AI performance.
+
+
+## Protected gateway model comparison (integration source release)
+
+The main Model Comparison list now includes the three original local models
+and 15 current NVIDIA candidates from the validated registry. Select at most
+one hosted model alongside any local models; the comparison is restricted to
+the same six fixed cases and a 12-token completion ceiling. For local-only
+runs, 6/12/24 cases remain available. The gateway accepts only approved
+provider/model IDs; no free-text prompt, reference data or arbitrary URL is
+sent. The separate custom-record sandbox remains local-only.
+
+The hosted section requires the operator username and masked password plus
+an explicit quota/terms confirmation. The Gradio synchronous gateway callback
+does not queue credentials, clears them after submission and stores only
+validated result/audit data. The queued local GPU callback receives no
+credentials. API credentials remain exclusively in the secured backend,
+never in the Space, repository, browser JavaScript or exported data.
+
+A deployment administrator sets the **non-secret** Space variable
+`LAB_GATEWAY_URL` to the exactly pinned HTTPS gateway route; without an exact
+match the client is disabled. The gateway itself independently verifies
+operator authentication and enforces global quotas. Cloudflare is off by
+default; after backend entitlement and free-plan quota are verified, the
+administrator can opt in using `LAB_GATEWAY_CLOUDFLARE_ENABLED=1` and an
+explicit comma-separated `LAB_GATEWAY_ALLOWED_MODELS` list of exact existing
+registry keys. Paid-only, gated or unverified entries remain excluded.
+HF hosted routes remain catalogued, not connected to this gateway.
+
+Gateway JSON results are checked against provider/model, fixed case ID, all
+evidence, reference label and exact output schema, and local metrics are
+recomputed. Failed HTTP/auth/availability requests are not model predictions;
+partial rows are retained without aggregate or pairwise score. No automatic
+retries or fallback provider. Credentials are never logged by client code or
+included in result files.
+
+Offline validation: 27/27 original and gateway tests passed using mocked
+transport only (14 existing tests and 13 additional tests). Run:
+
+```sh
+python -m unittest discover -p 'test_*.py' -v
+```
+
+Neither these mocked results nor a catalogue listing constitute observed
+hosted-model accuracy, quota access or independent scientific evidence.

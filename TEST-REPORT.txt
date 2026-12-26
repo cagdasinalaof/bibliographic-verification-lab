@@ -1,3 +1,16 @@
+test_cloudflare_requires_opt_in_and_exact_model (test_gateway.GatewayTests.test_cloudflare_requires_opt_in_and_exact_model) ... ok
+test_exact_request_and_rows_sanitised (test_gateway.GatewayTests.test_exact_request_and_rows_sanitised) ... ok
+test_fixed_endpoint (test_gateway.GatewayTests.test_fixed_endpoint) ... ok
+test_http_error_and_no_retry (test_gateway.GatewayTests.test_http_error_and_no_retry) ... ok
+test_local_only_no_network (test_gateway.GatewayTests.test_local_only_no_network) ... ok
+test_mixed_final_metrics_same_cases_and_partial_excluded (test_gateway.GatewayTests.test_mixed_final_metrics_same_cases_and_partial_excluded) ... ok
+test_partial_preserved_no_complete (test_gateway.GatewayTests.test_partial_preserved_no_complete) ... ok
+test_remote_choices (test_gateway.GatewayTests.test_remote_choices) ... ok
+test_source_wiring (test_gateway.GatewayTests.test_source_wiring) ... ok
+test_ui_clears_secrets_and_forces_six (test_gateway.GatewayTests.test_ui_clears_secrets_and_forces_six) ... ok
+test_unconfigured_gateway_blocks (test_gateway.GatewayTests.test_unconfigured_gateway_blocks) ... ok
+test_unsafe_inputs_blocked (test_gateway.GatewayTests.test_unsafe_inputs_blocked) ... ok
+test_wrong_model_different_case_or_false_label_rejected (test_gateway.GatewayTests.test_wrong_model_different_case_or_false_label_rejected) ... ok
 test_all_live_nvidia_ids_present (test_hosted.TestHosted.test_all_live_nvidia_ids_present) ... ok
 test_api_failure_not_zero_accuracy_no_retry (test_hosted.TestHosted.test_api_failure_not_zero_accuracy_no_retry) ... ok
 test_budget_and_caps (test_hosted.TestHosted.test_budget_and_caps) ... ok
@@ -14,6 +27,6 @@ test_parse_missing_and_reasoning (test_hosted.TestHosted.test_parse_missing_and_
 test_safety_gate (test_hosted.TestHosted.test_safety_gate) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.112s
+Ran 27 tests in 0.044s
 
 OK

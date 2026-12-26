@@ -12,6 +12,7 @@ import transformers
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from benchmark_core import MODELS, DATASET_VERSION, LABELS, HEADERS, CASES, RULE, reference, analyse, pairwise, AUDIT_HEADERS
 from provider_catalog import public_rows
+from gateway_client import remote_choices, hosted_selected, configured_url, submit_remote
 
 # Separate demonstration set: fictional titles; no private research examples.
 
@@ -275,47 +276,103 @@ def chart_html(reports, lang):
         cards.append(f'<div style="border:1px solid #d1d5db;border-radius:12px;padding:16px;margin:10px 0"><strong>{name}</strong>{bar("Accuracy",100*report["accuracy"],"#2563eb")}{bar("Macro F1",100*report["macro_f1"],"#059669")}{bar("Invalid",ip,"#dc2626")}{donut}<small>{details}</small></div>')
     return f'<section><h3>{t("overview")}</h3>'+''.join(cards)+'</section>'
 
-def run_suite(size,selected,lang):
-    selected=[m for m in MODELS if m in selected]
+def gateway_ui_prepare(size,selected,username,password,confirm,lang):
+    # Runs synchronously without Gradio queue; no credential goes into State or queued GPU callback.
+    try:
+        result=submit_remote(size,selected,username,password,confirm)
+    except Exception:
+        result={"status":"failed","models":[],"error":"gateway_error"}
+    status=result.get("status")
+    if status=="none": message=tr("hosted_no_selection",lang)
+    elif status=="complete": message=tr("hosted_complete",lang)
+    elif status=="partial": message=tr("hosted_partial",lang)
+    else: message=tr("hosted_failure",lang)+" ("+result.get("error","gateway_error")+")"
+    # Clear the username/password and run confirmation on both success and failure.
+    return result,"","",False,message
+
+
+def gateway_ui_selection(selected, size):
+    remote=bool(hosted_selected(selected))
+    return gr.update(visible=remote),gr.update(value="6" if remote else size,interactive=not remote),"","",False
+
+
+def run_suite(size,selected,lang,remote_bundle=None):
+    # Only approved local/hosted IDs enter exports; never route a custom prompt to the gateway.
+    selected=[m for m in MODELS+remote_choices() if m in (selected or [])]
     if not selected:
         raise gr.Error(tr('choose',lang))
+    remote=hosted_selected(selected)
+    if remote and str(size)!="6":
+        raise gr.Error(tr('hosted_six_only',lang))
     run_folder=Path(tempfile.mkdtemp(prefix='catalogue_suite_'))
-    all_rows=[]; reports=[]; comparison=[]; matrices=[]
+    all_rows=[]; completed_rows=[]; reports=[]; comparison=[]; matrices=[]
     for index,model_id in enumerate(selected,1):
         try:
-            if model_id not in loaded: raise RuntimeError(load_errors.get(model_id,'Model unavailable'))
-            rows,elapsed=infer_one(model_id,size)
-            report=analyse(model_id,rows,elapsed)
-            all_rows.extend(rows)
-            # Each completed run is written before the next model starts.
-            with (run_folder/f'model_{index:02d}.csv').open('w',encoding='utf-8-sig',newline='') as f:
-                w=csv.writer(f); w.writerow(['Model']+HEADERS); w.writerows(rows)
-            comparison.append([model_id,tr('complete',lang),report['n'],report['correct'],report['accuracy'],report['macro_f1'],report['missed_conflicts'],report['false_conflict_flags'],report['missed_reviews'],report['invalid_outputs'],report['seconds']])
-            matrices.extend([[model_id,g]+[report['confusion_matrix'][g][p] for p in LABELS+['INVALID']] for g in LABELS])
+            if model_id in MODELS:
+                if model_id not in loaded: raise RuntimeError(load_errors.get(model_id,'Model unavailable'))
+                rows,elapsed=infer_one(model_id,size)
+                report=analyse(model_id,rows,elapsed)
+                report["source"]="local"
+            else:
+                bundle=remote_bundle if isinstance(remote_bundle,dict) else {}
+                valid_bundle=(bundle.get("models")==[model_id] and bundle.get("model")==model_id and bundle.get("case_count")==6)
+                if len(remote)!=1 or not valid_bundle or bundle.get("status") not in ("complete","partial"):
+                    reason=bundle.get("error","remote_not_validated")
+                    if not isinstance(reason,str) or not re.fullmatch(r"[a-z_]{1,80}",reason): reason="gateway_error"
+                    report={"status":"failed","model":model_id,"source":"protected_gateway","error":reason}
+                    rows=[]
+                elif bundle["status"]=="partial":
+                    # Retain received rows and safe audit; incomplete API runs have no aggregate score.
+                    rows=bundle["rows"]
+                    report={"status":"failed","model":model_id,"source":"protected_gateway","error":"partial_response",
+                            "received":len(rows),"audit":bundle["audit"],"score":None}
+                elif len(bundle.get("rows",[]))!=6:
+                    rows=[]
+                    report={"status":"failed","model":model_id,"source":"protected_gateway","error":"incomplete_response"}
+                else:
+                    rows=bundle["rows"]
+                    report=analyse(model_id,rows,bundle["elapsed"])
+                    report.update(source="protected_gateway",audit=bundle["audit"],max_tokens=12)
+            if rows:
+                all_rows.extend(rows)
+                with (run_folder/f'model_{index:02d}.csv').open('w',encoding='utf-8-sig',newline='') as f:
+                    w=csv.writer(f); w.writerow(['Model']+HEADERS); w.writerows(rows)
+            if report["status"]=="complete":
+                completed_rows.extend(rows)
+                comparison.append([model_id,tr('complete',lang),report['n'],report['correct'],report['accuracy'],report['macro_f1'],report['missed_conflicts'],report['false_conflict_flags'],report['missed_reviews'],report['invalid_outputs'],report['seconds']])
+                matrices.extend([[model_id,g]+[report['confusion_matrix'][g][p] for p in LABELS+['INVALID']] for g in LABELS])
+            else:
+                comparison.append([model_id,tr('failure',lang)+": "+report.get("error","failed"),report.get("received",0),None,None,None,None,None,None,None,None])
         except Exception as e:
-            report={'status':'failed','model':model_id,'error':type(e).__name__+': '+str(e)[:300]}
+            report={'status':'failed','model':model_id,'error':type(e).__name__}
             comparison.append([model_id,tr('failure',lang)+': '+type(e).__name__,0,None,None,None,None,None,None,None,None])
         reports.append(report)
         prefix=f'checkpoint_{index:02d}'
         csv_path=run_folder/(prefix+'_cases.csv'); json_path=run_folder/(prefix+'_metrics.json')
         with csv_path.open('w',encoding='utf-8-sig',newline='') as f:
             w=csv.writer(f); w.writerow(['Model']+HEADERS); w.writerows(all_rows)
-        json_path.write_text(json.dumps({'dataset':DATASET_VERSION,'transformers':transformers.__version__,'torch':str(torch.__version__),'request_n':int(size),'selected_models':selected,'decoding':'greedy','provenance':provenance(),'pairwise_headers':AUDIT_HEADERS,'pairwise':pairwise(all_rows),'results':reports,'limitation':'Illustrative synthetic cases only; no claims of generalisation or human performance.'},ensure_ascii=False,indent=2),encoding='utf-8')
+        pairs=pairwise(completed_rows)
+        json_path.write_text(json.dumps({'dataset':DATASET_VERSION,'transformers':transformers.__version__,'torch':str(torch.__version__),'request_n':int(size),'selected_models':selected,'decoding':'greedy local; gateway temperature 0, max_tokens=12','provenance':provenance(),'pairwise_headers':AUDIT_HEADERS,'pairwise':pairs,'results':reports,'limitation':'Illustrative synthetic cases only; no claims of generalisation or human performance. Partial/failed model runs are not scored or included in pairwise statistics.'},ensure_ascii=False,indent=2),encoding='utf-8')
         summary_text=f'{tr("progress",lang)}: **{index}/{len(selected)}** · {tr("complete",lang)}: {sum(r["status"]=="complete" for r in reports)} · {tr("failure",lang)}: {sum(r["status"]=="failed" for r in reports)}'
         display_rows=[r[:5]+[tr(r[5],lang),tr(r[6],lang),r[7],tr(r[8],lang)] for r in all_rows]
         display_matrices=[[r[0],tr(r[1],lang)]+r[2:] for r in matrices]
-        yield (summary_text,chart_html(reports,lang),comparison,display_rows,display_matrices,reports,str(csv_path),str(json_path),pairwise(all_rows))
+        yield (summary_text,chart_html(reports,lang),comparison,display_rows,display_matrices,reports,str(csv_path),str(json_path),pairs)
 
 assert custom_record('Fictional Oak Atlas','2024','120') == 'Fictional Oak Atlas; 2024; 120'
 assert custom_record('', '', '') == '-; -; -'
 assert reference('Fictional Oak Atlas; 2024; 120','Fictional Oak Atlas; 2024; 125') == 'CONFLICT'
 
 
-PROVIDER_COPY = {'en': ('Model catalogue', 'Hosted entries are read-only here. No API token is needed to see the catalogue. Hosted calls are disabled on this public demo. Available-in-catalogue does not mean account access or a free quota. Use the private operator workflow only.', 'Provider|Model / version|Capability|Availability|Configuration'), 'tr': ('Model kataloğu', 'Sunuculu modeller burada yalnızca görüntülenebilir. Kataloğu görmek için API anahtarı gerekmez. Bu açık demoda haricî çağrılar kapalıdır. Katalogda görünmesi, hesap erişimi veya ücretsiz kota olduğu anlamına gelmez. Yalnızca özel operatör akışını kullanın.', 'Sağlayıcı|Model / sürüm|Yetenek|Erişim durumu|Yapılandırma'), 'ko': ('모델 카탈로그', '호스팅 모델은 읽기 전용입니다. 목록을 보려면 API 키가 필요 없습니다. 공개 데모의 외부 호출은 비활성화되어 있습니다. 카탈로그에 표시되더라도 계정 접근이나 무료 할당량을 보장하지 않습니다.', '제공자|모델 / 버전|기능|가용 상태|구성'), 'fr': ('Catalogue des modèles', 'Les modèles hébergés sont en lecture seule ici. Aucun jeton API n’est nécessaire pour visualiser le catalogue. Les appels externes sont désactivés dans cette démo publique. La présence au catalogue ne garantit ni accès ni quota gratuit.', 'Fournisseur|Modèle / version|Capacité|Disponibilité|Configuration'), 'zh': ('模型目录', '托管模型在此仅可查看。查看目录无需 API 密钥。此公共演示禁用外部调用。目录显示不保证帐户访问或免费额度。仅通过私有操作员流程使用。', '提供者|模型 / 版本|能力|可用状态|配置')}
+PROVIDER_COPY = {'en': ('Model catalogue', 'The catalogue is read-only and needs no API key. Hosted comparison is available in the protected operator panel only when the gateway is configured, authenticated and quota-eligible. Catalogue presence does not guarantee account access or free quota.', 'Provider|Model / version|Capability|Availability|Configuration'), 'tr': ('Model kataloğu', 'Katalog salt okunurdur ve API anahtarı gerektirmez. Uzak karşılaştırma ancak ağ geçidi yapılandırılmış, operatör kimliği doğrulanmış ve kota uygunsa korumalı panelden yapılır. Katalogda görünmesi erişim veya ücretsiz kota garantisi değildir.', 'Sağlayıcı|Model / sürüm|Yetenek|Erişim durumu|Yapılandırma'), 'ko': ('모델 카탈로그', '카탈로그는 읽기 전용입니다. API 키가 필요 없습니다. 호스팅 비교는 인증된 보호 게이트웨이에서만 가능합니다. 계정 접근 및 무료 할당량은 보장되지 않습니다.', '제공자|모델 / 버전|기능|가용 상태|구성'), 'fr': ('Catalogue des modèles', 'Le catalogue est en lecture seule, sans clé API. La comparaison hébergée nécessite une passerelle protégée configurée, une authentification et un quota disponible ; l’accès gratuit n’est pas garanti.', 'Fournisseur|Modèle / version|Capacité|Disponibilité|Configuration'), 'zh': ('模型目录', '目录只读且无需 API 密钥。托管比较仅通过已配置、已认证且有额度的受保护网关进行。不保证帐户访问或免费额度。', '提供者|模型 / 版本|能力|可用状态|配置')}
 for code, values in PROVIDER_COPY.items():
     TEXT[code].update(dict(zip(("provider_tab","provider_notice","provider_headers"),values)))
 
-with gr.Blocks(title='Bibliographic Verification Lab') as app:
+
+HOSTED_COPY = {'en': ['Hosted model comparison (protected)', 'Select at most one hosted model. All selected local and hosted models use the same six fixed fictional cases. Hosted execution requires the verified gateway, operator credentials and confirmation of available credits. Cloudflare models remain listed in the catalogue until quota and backend access are enabled. No API key is entered here.', 'Protected gateway configured. Hosted access still subject to authentication and quota.', 'Protected gateway is not configured yet. Hosted models can be selected but will not call a provider.', 'Operator username', 'Operator password', 'I have verified the available credits, provider terms and six-case request limit.', 'Local-only comparison: no hosted request.', 'Hosted six-case response received.', 'Hosted run incomplete: received rows retained, no aggregate score.', 'Hosted request stopped', 'Hosted comparison requires exactly six fixed cases.'], 'tr': ['Uzak model karşılaştırması (korumalı)', 'En fazla bir uzak model seçin. Seçilen tüm yerel ve uzak modeller aynı altı sabit kurmaca vakayı kullanır. Uzak çalıştırma için doğrulanmış ağ geçidi, operatör kimlik bilgileri ve kullanılabilir kota onayı gereklidir. Cloudflare modelleri kota ve sunucu erişimi etkinleştirilene kadar katalogda kalır. Buraya API anahtarı girilmez.', 'Korumalı ağ geçidi yapılandırıldı. Erişim kimlik doğrulaması ve kotaya bağlıdır.', 'Korumalı ağ geçidi henüz yapılandırılmadı. Uzak model seçilebilir ancak API çağrısı yapılmaz.', 'Operatör kullanıcı adı', 'Operatör parolası', 'Kullanılabilir kredileri, sağlayıcı koşullarını ve altı vaka çağrı sınırını doğruladım.', 'Yalnız yerel karşılaştırma: uzak çağrı yok.', 'Uzak modelin altı vaka yanıtı alındı.', 'Uzak koşu eksik: alınan satırlar saklandı, genel puan yok.', 'Uzak istek durduruldu', 'Uzak karşılaştırma tam altı sabit vaka gerektirir.'], 'ko': ['호스팅 모델 비교 (보호됨)', '최대 하나의 호스팅 모델을 선택하세요. 로컬 및 호스팅 모델은 같은 6개 가상 사례를 사용합니다. 보호 게이트웨이, 운영자 자격 증명 및 할당량 확인이 필요합니다. API 키를 입력하지 마세요.', '보호 게이트웨이가 구성되었습니다. 인증 및 할당량 확인이 필요합니다.', '게이트웨이가 구성되지 않았습니다. 외부 호출이 차단됩니다.', '운영자 사용자 이름', '운영자 비밀번호', '할당량 및 6개 사례 제한을 확인했습니다.', '로컬 비교만 실행합니다.', '6개 호스팅 응답을 받았습니다.', '호스팅 실행 불완전: 점수 없음.', '호스팅 요청 중단', '호스팅 비교에는 6개 사례가 필요합니다.'], 'fr': ['Comparaison hébergée (protégée)', 'Sélectionnez un seul modèle hébergé. Tous les modèles utilisent les six mêmes cas fictifs. Accès protégé, identifiants opérateur et confirmation du quota requis. Ne saisissez aucune clé API ici.', 'Passerelle protégée configurée ; authentification et quota requis.', 'Passerelle non configurée ; aucun appel externe.', 'Identifiant opérateur', 'Mot de passe opérateur', 'Je confirme le quota et la limite de six cas.', 'Comparaison locale uniquement.', 'Six réponses hébergées reçues.', 'Exécution incomplète : pas de score agrégé.', 'Requête hébergée interrompue', 'La comparaison hébergée exige exactement six cas.'], 'zh': ['托管模型比较（受保护）', '最多选择一个托管模型。所有模型使用相同六个固定虚构案例。需要受保护网关、操作员凭据和额度确认。请勿在此输入 API 密钥。', '已配置受保护网关；仍需认证和额度确认。', '网关未配置；不会进行外部调用。', '操作员用户名', '操作员密码', '我确认额度和六个案例调用限制。', '仅本地比较。', '已收到六个托管响应。', '托管运行不完整：无总分。', '托管请求已停止', '托管比较需要六个案例。']}
+for code, vals in HOSTED_COPY.items():
+    TEXT[code].update(dict(zip(('hosted_title', 'hosted_notice', 'hosted_configured', 'hosted_unconfigured', 'hosted_user', 'hosted_password', 'hosted_confirm', 'hosted_no_selection', 'hosted_complete', 'hosted_partial', 'hosted_failure', 'hosted_six_only'),vals)))
+
+with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) as app:
     language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True)
     @gr.render(inputs=language)
     def interface(lang):
@@ -324,8 +381,16 @@ with gr.Blocks(title='Bibliographic Verification Lab') as app:
         with gr.Tabs(selected=0):
             with gr.Tab(t('comparison'),id=0):
                 gr.Markdown(t('how'))
-                models=gr.CheckboxGroup(choices=MODELS,value=MODELS,label=t('registry'),interactive=True)
+                models=gr.CheckboxGroup(choices=MODELS+remote_choices(),value=MODELS,label=t('registry'),interactive=True)
                 size=gr.Radio(choices=['6','12','24'],value='6',label=t('size'),interactive=True)
+                gr.Markdown("### "+t("hosted_title")+"\n\n"+t("hosted_notice"))
+                gr.Markdown(t("hosted_configured") if configured_url() else t("hosted_unconfigured"))
+                with gr.Column(visible=False) as hosted_auth:
+                    username=gr.Textbox(label=t("hosted_user"),max_lines=1)
+                    password=gr.Textbox(label=t("hosted_password"),type="password",max_lines=1)
+                    credits=gr.Checkbox(label=t("hosted_confirm"),value=False)
+                remote_state=gr.State(value=None)
+                hosted_status=gr.Markdown("")
                 button=gr.Button(t('run'),variant='primary')
                 summary=gr.Markdown(t('empty'))
                 chart=gr.HTML(value='<p>'+t('chart_empty')+'</p>')
@@ -339,7 +404,12 @@ with gr.Blocks(title='Bibliographic Verification Lab') as app:
                 metrics=gr.JSON(label=t('metrics'))
                 gr.Markdown('### '+t('audit')+'\n\n'+t('audit_note'))
                 audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False)
-                button.click(run_suite,inputs=[size,models,language],outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file,audit],concurrency_limit=1,api_name=False)
+                models.change(gateway_ui_selection,inputs=[models,size],outputs=[hosted_auth,size,username,password,credits],queue=False,api_name=False)
+                protected_submit=button.click(gateway_ui_prepare,inputs=[size,models,username,password,credits,language],
+                    outputs=[remote_state,username,password,credits,hosted_status],queue=False,api_name=False)
+                # Queue the original GPU work separately; only sanitised remote rows enter State.
+                protected_submit.then(run_suite,inputs=[size,models,language,remote_state],
+                    outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file,audit],concurrency_limit=1,api_name=False)
             with gr.Tab(t('own'),id=3):
                 gr.Markdown(t('own_note'))
                 with gr.Row():
