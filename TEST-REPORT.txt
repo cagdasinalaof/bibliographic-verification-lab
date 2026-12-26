@@ -1,0 +1,19 @@
+test_all_live_nvidia_ids_present (test_hosted.TestHosted.test_all_live_nvidia_ids_present) ... ok
+test_api_failure_not_zero_accuracy_no_retry (test_hosted.TestHosted.test_api_failure_not_zero_accuracy_no_retry) ... ok
+test_budget_and_caps (test_hosted.TestHosted.test_budget_and_caps) ... ok
+test_catalogue_discovery_only (test_hosted.TestHosted.test_catalogue_discovery_only) ... ok
+test_dry_run_zero_network (test_hosted.TestHosted.test_dry_run_zero_network) ... ok
+test_exact_cases_three_provider_success_and_usage (test_hosted.TestHosted.test_exact_cases_three_provider_success_and_usage) ... ok
+test_five_languages_registry_public (test_hosted.TestHosted.test_five_languages_registry_public) ... ok
+test_invalid_cloudflare_account (test_hosted.TestHosted.test_invalid_cloudflare_account) ... ok
+test_invalid_outputs_are_real_incorrect_responses (test_hosted.TestHosted.test_invalid_outputs_are_real_incorrect_responses) ... ok
+test_no_calls_if_output_folder_exists (test_hosted.TestHosted.test_no_calls_if_output_folder_exists) ... ok
+test_original_cases (test_hosted.TestHosted.test_original_cases) ... ok
+test_paid_and_unavailable_blocked (test_hosted.TestHosted.test_paid_and_unavailable_blocked) ... ok
+test_parse_missing_and_reasoning (test_hosted.TestHosted.test_parse_missing_and_reasoning) ... ok
+test_safety_gate (test_hosted.TestHosted.test_safety_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.112s
+
+OK

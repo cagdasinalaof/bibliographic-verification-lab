@@ -38,3 +38,136 @@ The reference labels are public, the dataset is synthetic, and the model registr
 
 ## Licence
 The published demonstration software and its associated documentation in this repository are available under the [MIT License](LICENSE). Third-party models and dependencies retain their respective licences. Private research materials, manuscripts and blind evaluation records are not included or licensed by this repository.
+
+## Hosted provider catalogue and private operator workflow (source release)
+
+The public Gradio demo still runs the original three local models on the same
+24 fictional catalogue cases. The new **Model catalogue** tab is visible in all
+five interface languages; it has no hosted-inference button or API-key field.
+The catalogue does not perform network requests. It distinguishes the model
+provider and exact public identifier, compatible task, documented/current
+availability and whether remote calls are enabled. No listed model has been
+tested live in this source release.
+
+### Catalogue scope and sources (snapshot 26 December 2026)
+
+- **NVIDIA NIM**: the union of the 33 identifiers returned by
+  [NVIDIA's current model catalogue](https://integrate.api.nvidia.com/v1/models)
+  and 55 identifiers in the
+  [official LLM API reference](https://docs.api.nvidia.com/nim/reference/llm-apis).
+  The union includes 81 identifiers (not 81 tested models). Only documented
+  text/chat-compatible models present in the live snapshot (and manually
+  classified current multimodal chat entries that can accept text) are potential
+  candidates for a private run. Dedicated embeddings, guards, PII extraction,
+  translations and specialised decisions APIs are shown but not callable.
+- **Cloudflare Workers AI**: 78 model identifiers from the
+  [official catalog](https://developers.cloudflare.com/workers-ai/models/) and
+  [pricing documentation](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+  Pricing-listed older models may no longer be accessible. Account access is
+  untested. Paid-only, gated, specialist-task and missing verified token-rate
+  entries are deliberately blocked. The separate zero-shot Clef decision and
+  Clairic extraction interfaces are not comparable to the exact-label chat
+  protocol and are not silently called as ordinary chat models.
+- **Hugging Face Inference Providers**: six explicitly documented, provider-pinned
+  example routes, not the whole ever-changing HF catalogue.
+  [Chat API](https://huggingface.co/docs/inference-providers/en/tasks/chat-completion)
+  and [Hub API](https://huggingface.co/docs/inference-providers/en/hub-api).
+  The read-only discovery command below lists the provider's current broader
+  catalogue without automatically enabling unfamiliar model IDs.
+- NVIDIA NIM's [Nano Omni](https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning)
+  may accept text input; this study sends only fictional text.
+  Unavailable or incompatible models are never assigned an artificial score.
+
+### No-cost dry-run on your own authorised computer
+
+With Python 3.10+, the following standard-library-only CLI requires no API keys
+or dependencies for local cataloguing, planning, or tests:
+
+```sh
+python hosted_operator.py catalogue
+python hosted_operator.py run --model "NVIDIA NIM:nvidia/nemotron-3.5-lightning-30b-a3b" --model "Cloudflare Workers AI:@cf/meta/llama-3.2-1b-instruct" --cases 6
+python -m unittest discover -p test_hosted.py -v
+```
+
+Dry-run shows the fixed case count, request caps, generation settings and
+estimated Cloudflare neurons. It sends **zero requests**. To check currently
+advertised model metadata, an authorised operator may explicitly run
+`python hosted_operator.py discover nvidia` or
+`python hosted_operator.py discover hf`. These are GET catalogue lookups only;
+they do not send prompts or automatically expand the executable model allowlist.
+Update and review the pinned catalogue before evaluating newly discovered IDs.
+
+### Credentials and execution
+
+**Do not put keys in this public repository, browser JavaScript, screenshots or
+the public Gradio Space.** Do not paste API secrets into chat. A local authorised
+operator can set private environment variables through the OS secret manager:
+
+| Variable | Purpose |
+|---|---|
+| `NVIDIA_API_KEY` | Scoped NVIDIA credential, only for NIM |
+| `HF_TOKEN` | Fine-grained Inference Providers permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Account identifier for Workers AI |
+| `CLOUDFLARE_API_TOKEN` | API token scoped to Workers AI and the required account |
+| `BVL_HOSTED_ENABLED` | Exactly `1` to permit private runs |
+| `BVL_ALLOWED_MODELS` | Comma-separated exact registered model keys, independently approved |
+
+Hosted text requests are never invoked from a public web event. Private CLI
+execution additionally requires an explicit `--execute --confirm-credits`
+and a fresh private output folder. That confirmation means the operator
+checked account terms, credits, free allocation/paid status, and applicable
+pricing; it does not guarantee no cost. Do not execute if billing or limits
+are unclear. No credit awards or free quotas are assumed.
+
+Cloudflare currently advertises **10,000 neurons/day** free (reset at 00:00
+UTC); extra usage on a paid account may be billed at **$0.011 / 1,000 neurons**.
+Some frontier models require paid billing and are blocked in this release.
+Cloudflare runs require `--cf-neurons-left` with the manually verified remaining
+quota, at most 10,000; the program compares a conservative input-byte/template
+allowance and output-token ceiling with the documented rates. This is a
+planning estimate, not actual tokenisation/account-level quota enforcement.
+The operator should use an account verified to be on the free plan or an
+independently enforced budget and check the usage dashboard immediately
+before/after any run. Other services have their own quotas and terms.
+
+Once authorised and configured, an explicit private run might look like:
+
+```sh
+python hosted_operator.py run --model "Cloudflare Workers AI:@cf/meta/llama-3.2-1b-instruct" --cases 6 --cf-neurons-left 1000 --execute --confirm-credits --output-dir private-run-001
+```
+
+Choose 6, 12 or 24 fixed cases; at most **24 total requests per invocation**
+and one request per case/model. No automatic retries, model substitution or
+fallback. Strict fixed hosts, no HTTP redirects, 30-second request timeout,
+bounded response and generation size. Invalid completed model outputs count
+as incorrect; API/network/payment/authentication/limit failures halt that
+model and are explicitly logged, **not counted as zero accuracy**. Partial
+runs are recorded without leaderboard scores; completed runs share the
+original exact label parsing and metric functions. The private output folder
+contains CSV predictions and JSON metrics/checkpoints with requested model,
+reported model if returned, finish reason, returned token usage, rule hash,
+generation limit and failure categories. It does not store tokens/headers
+or private reasoning traces. Only the pre-defined synthetic cases can be
+sent. The custom-record public sandbox remains local-only.
+
+To add authenticated hosted operation to a Space later, provision a **separate
+private operator Space**, restrict membership to the research operator, place
+keys in the Space's **Settings → Secrets**, and implement server-side identity
+verification and allowlist, persistent daily request/budget controls,
+account/provider rate checks, and audit logs. Public deployment must retain
+read-only model browsing and local inference. A hidden UI control, a front-end
+password box or an API name setting is not authentication; do not expose the
+credential-bearing code path through a publicly accessible Gradio event. This
+source release deliberately does not deploy a private Space or start paid
+services. Live integration must be separately verified once authorised.
+
+### Validation
+
+The offline test suite covers existing 24 cases and local model registry,
+catalogue completeness against the NVIDIA snapshot, five language presentation,
+private execution and model allowlists, paid-only and unverified model blocking,
+fixed prompts, mock responses from all three providers, consistent CSV/JSON
+metrics and token usage, transport-error handling, invalid outputs, Cloudflare
+quota estimate and unsafe account identifier checks. This is not a live API
+or GPU benchmark; model accuracy in mocked tests is test fixture behaviour,
+not observed AI performance.
