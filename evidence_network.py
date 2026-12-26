@@ -1,6 +1,7 @@
 """Original conceptual wireframe: no external assets, scripts, telemetry or real data."""
 from html import escape
-from math import sin, cos, pi, sqrt
+from globe_geometry import world_groups
+from math import sin,cos,sqrt,pi,atan2
 
 COPY={
 'en':('EVIDENCE CONSTELLATION','Independent reference. Multiple perspectives.','A conceptual map of how fictional records, model assessments and an independent reference connect.','Records','Models','Independent reference','Review path','Conceptual illustration · not live data'),
@@ -10,52 +11,75 @@ COPY={
 'zh':('证据星群','独立参考，多重视角。','展示虚构记录、模型评估与独立参考如何连接的概念图。','记录','模型','独立参考','复核路径','概念示意 · 非实时数据')
 }
 
+def satellite_shape(variant):
+    # Original engineering-inspired outlines: compact bus, ~3x bus total panel span,
+    # cell divisions, mounting spars, antenna/dish details. Local longitudinal axis
+    # aligns with the orbital tangent from the parent projection.
+    solar = '<g fill="#142637" stroke="#96abc1" stroke-width=".95">'
+    for left in (-47,15):
+        solar += f'<rect x="{left}" y="-8" width="32" height="16" rx=".8"/>'
+        solar += f'<path d="M{left} -2.7 H{left+32} M{left} 2.7 H{left+32}" opacity=".7"/>'
+        solar += ''.join(f'<path d="M{left+k*32/6:.2f} -8 V8" opacity=".72"/>' for k in range(1,6))
+    solar += '</g><path d="M-15 0H-10 M10 0H15" stroke="#b2bfce" stroke-width="1.7"/>'
+    if variant==0: # cube bus, compact directional dish and sensor head
+        bus='<path d="M-10 -10L5 -13 12 -7V10L-5 13 -10 7Z" fill="#203243"/><path d="M-10 -10L-5 -4 12 -7 M-5 -4V13 M5 -13L12 -7"/><path d="M-2 -2L7 -3V5L-2 6Z" fill="#101925"/><circle cx="2.5" cy="1.5" r="2.2"/><path d="M1 -13V-21 M-6 -26Q2 -18 8 -26 M-6 -26L1 -21 8 -26 M1 -21V-28"/><path d="M-5 13V18 M7 10V15"/>'
+    elif variant==1: # long bus / cylindrical instrument barrel
+        bus='<path d="M-10 -13H9L13 -8V8L9 13H-10L-13 8V-8Z" fill="#263746"/><ellipse cx="0" cy="-9" rx="10" ry="4"/><path d="M-10 -9V8 M10 -9V8 M-10 8Q0 14 10 8 M-7 -3H7 M-7 4H7"/><ellipse cx="0" cy="-12" rx="5" ry="2"/><path d="M-3 -13L-3 -22 3 -25 M5 13L7 19 M-5 13L-7 19"/>'
+    else: # dual aperture bus with gimballed side dish
+        bus='<path d="M-11 -9L-4 -14 11 -10 13 8 4 13 -11 9Z" fill="#203243"/><path d="M-11 -9L4 -5 11 -10 M4 -5V13"/><circle cx="-4" cy="2" r="5"/><circle cx="-4" cy="2" r="2"/><path d="M4 -14V-20 M4 -20L13 -22 M6 -27Q13 -29 18 -24 M6 -27L13 -22 18 -24 M-9 9L-13 16 M7 11L11 16"/>'
+    return solar+'<g fill="none" stroke="#acbbcc" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round">'+bus+'</g>'
+
 def evidence_svg(lang):
     eyebrow,headline,desc,records,models,reference,review,note=map(escape,COPY.get(lang,COPY['en']))
-    # Orthographic sphere projected from an original analytic latitude/longitude mesh.
+    mesh=world_groups()
+    # Orbits share the same globe centre. The projected ellipse is an inclined circular orbit.
+    # Satellite position, tangent, and front/back depth use the identical parametric trajectory.
     cx,cy,r=430,260,198
-    tilt=.32
-    def projected(phi,theta):
-        x=cos(phi)*sin(theta); y=sin(phi); z=cos(phi)*cos(theta)
-        return cx+r*x,cy-r*(y*cos(tilt)-z*sin(tilt)),z*cos(tilt)+y*sin(tilt)
-    def path_for(points):
-        # Segment into visible and rear arcs. The rear mesh is intentionally faint.
-        segments=[]
-        for threshold,klass in [(True,'bvn-mesh-front'),(False,'bvn-mesh-back')]:
-            current=[]
-            for x,y,z in points:
-                if (z>=0)==threshold:
-                    current.append((x,y))
-                elif current:
-                    if len(current)>1: segments.append((klass,current))
-                    current=[]
-            if len(current)>1:segments.append((klass,current))
-        return ''.join(f'<path class="{klass}" d="M '+' L '.join(f'{x:.1f} {y:.1f}' for x,y in points)+'"/>' for klass,points in segments)
-    mesh=[]
-    for deg in range(-60,61,20):
-        mesh.append(path_for([projected(deg*pi/180,k*pi/180) for k in range(0,361,5)]))
-    for deg in range(0,360,30):
-        mesh.append(path_for([projected(k*pi/180,deg*pi/180) for k in range(-90,91,5)]))
-    # Document/server-like satellites, constructed as original outline glyphs, no geographic claims.
-    record_points=[(162,94,-18),(103,285,12),(258,425,-12),(643,99,15),(704,333,-14),(554,470,23)]
-    record_svg=[]
-    for x,y,a in record_points:
-        record_svg.append(f'<g transform="translate({x} {y}) rotate({a})" class="bvn-record"><rect x="-14" y="-19" width="27" height="35" rx="2"/><path d="M -8 -11 H 7 M -8 -4 H 7 M -8 3 H 2 M 5 -19 L 13 -11 M 5 -19 V -11 H 13"/><circle cx="-16" cy="18" r="2"/></g>')
-    model_points=[(215,185,-18),(614,207,16),(358,410,-5)]
-    model_svg=[]
-    for idx,(x,y,a) in enumerate(model_points,1):
-        model_svg.append(f'<g transform="translate({x} {y}) rotate({a})" class="bvn-model"><rect x="-19" y="-12" width="38" height="24" rx="3"/><rect x="-40" y="-8" width="18" height="16"/><rect x="22" y="-8" width="18" height="16"/><path d="M -34 -8 V 8 M -28 -8 V 8 M 28 -8 V 8 M 34 -8 V 8 M -40 0 H -22 M 22 0 H 40 M -22 0 H -19 M 19 0 H 22"/><circle cx="0" cy="0" r="7"/><text transform="rotate({-a})" x="0" y="3" text-anchor="middle">M{idx}</text></g>')
-    signal_paths=['M162 94 Q100 164 215 185 Q344 185 430 260','M103 285 Q174 360 258 425 Q305 422 358 410 Q399 351 430 260','M643 99 Q718 153 614 207 Q533 212 430 260','M704 333 Q633 392 614 207','M554 470 Q451 490 358 410']
-    signals=''.join(f'<path class="bvn-path" d="{p}"/><path class="bvn-signal" style="--delay:{idx*.9:.1f}s" d="{p}"/>' for idx,p in enumerate(signal_paths))
-    orbit=''.join(f'<ellipse cx="430" cy="260" rx="{rx}" ry="{ry}" transform="rotate({ang} 430 260)" class="bvn-orbit"/>' for rx,ry,ang in [(313,156,-30),(301,157,34),(330,196,-6)])
-    return f'''<svg class="bvn-svg" viewBox="55 35 700 465" role="img" aria-label="{eyebrow}. {desc}" xmlns="http://www.w3.org/2000/svg">
+    orbits=[(248,112,-28),(276,171,35),(306,83,-5),(244,130,74)]
+    phases=[[.30,2.7,4.15],[.85,2.15,5.55],[.52,3.1,4.75],[.7,2.85,5.4]]
+    def orbital(orb,t):
+        major,minor,angle=orb; a=angle*pi/180
+        x=major*cos(t);y=minor*sin(t);z=sqrt(major**2-minor**2)*sin(t)
+        return cx+x*cos(a)-y*sin(a),cy+x*sin(a)+y*cos(a),z
+    orbit_paths=[]; satellites=[]; visible_nodes=[]
+    for i,orb in enumerate(orbits):
+        for front in (False,True):
+            segments=[]; current=[]
+            for k in range(145):
+                t=2*pi*k/144
+                x,y,z=orbital(orb,t);outside=(x-cx)**2+(y-cy)**2>=r*r
+                if (z>=0)==front and (front or outside): current.append((x,y))
+                elif current: segments.append(current);current=[]
+            if current:segments.append(current)
+            for seg in segments:
+                if len(seg)>1:
+                    d='M '+' L '.join(f'{x:.1f} {y:.1f}' for x,y in seg)
+                    orbit_paths.append(f'<path d="{d}" fill="none" stroke="#667b95" stroke-width=".8" opacity="{.34 if front else .13}" />')
+        for j,t in enumerate(phases[i]):
+            x,y,z=orbital(orb,t)
+            if z<0 and (x-cx)**2+(y-cy)**2<r*r:continue
+            x2,y2,_=orbital(orb,t+.01);angle=atan2(y2-y,x2-x)*180/pi
+            scale=.64+.24*max(0,z/300);opacity=.88 if z>=0 else .37
+            satellites.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.1f}) scale({scale:.2f})" opacity="{opacity}" class="bvg-satellite">{satellite_shape((i+j)%3)}</g>')
+            if z>=0:visible_nodes.append((x,y,z))
+    # Only a few front nodes get conceptual verification paths, restrained red.
+    visible_nodes.sort(key=lambda p:p[2],reverse=True)
+    anchors=[(385,207),(474,283),(419,331),(490,195)]
+    signal_paths=[]
+    for (x,y,_),(ex,ey) in zip(visible_nodes[:4],anchors):
+        mx=(x+ex)/2;my=(y+ey)/2-18
+        signal_paths.append(f'M{x:.1f} {y:.1f} Q{mx:.1f} {my:.1f} {ex} {ey}')
+    signals=''.join(f'<path class="bvn-path" d="{p}" fill="none" stroke="#c35075" stroke-width="1.1" opacity=".6"/><path class="bvn-signal" style="--delay:{idx*.9:.1f}s" d="{p}" fill="none" stroke="#e7a0b4" stroke-width="1.4" stroke-dasharray="6 260"/>' for idx,p in enumerate(signal_paths))
+    orbit=''.join(orbit_paths)
+    orbit_nodes=''.join(satellites)
+    points=''.join(f'<circle cx="{x}" cy="{y}" r="3" fill="#c35075"/>' for x,y in anchors)
+    return f'''<svg class="bvn-svg" viewBox="55 5 700 510" role="img" aria-label="{eyebrow}. {desc}" xmlns="http://www.w3.org/2000/svg">
     <defs><radialGradient id="bvn-glow"><stop stop-color="#233553" stop-opacity=".66"/><stop offset="1" stop-color="#101925" stop-opacity="0"/></radialGradient></defs>
     <ellipse cx="430" cy="260" rx="285" ry="220" fill="url(#bvn-glow)"/>
-    <g class="bvn-orbit-turn">{orbit}</g><circle cx="430" cy="260" r="198" class="bvn-sphere"/>
-    <g fill="none" class="bvn-world-turn">{''.join(mesh)}</g>
-    <g>{signals}</g><g>{''.join(record_svg)}</g><g>{''.join(model_svg)}</g>
-    <g transform="translate(430 260)" class="bvn-reference"><circle r="41" class="bvn-reference-ring"/><circle r="31"/><path d="M -24 0 H 24 M 0 -24 V 24 M -18 -18 L 18 18 M -18 18 L 18 -18"/><circle r="11" fill="#f08aa0"/><circle r="4" fill="#fff1f4"/></g>
-    <g class="bvn-junctions"><circle cx="215" cy="185" r="3"/><circle cx="614" cy="207" r="3"/><circle cx="358" cy="410" r="3"/><circle cx="162" cy="94" r="3"/><circle cx="103" cy="285" r="3"/></g>
+    <g>{orbit}</g><circle cx="430" cy="260" r="198" class="bvn-sphere"/>
+    <g transform="rotate(-23.4 430 260)"><path d="M430 36 V484" stroke="#8ca0b8" stroke-width=".9" stroke-dasharray="3 7" opacity=".35"/>{mesh}</g>
+    <g>{signals}</g><g>{points}</g><g>{orbit_nodes}</g>
+    <g transform="translate(430 260)" class="bvg-reference-reticle" fill="none" stroke="#d69bb0" stroke-width="1" opacity=".72"><circle r="18" stroke-dasharray="2 5"/><circle r="9"/><path d="M -23 0 H -14 M 14 0 H 23 M 0 -23 V -14 M 0 14 V 23"/><circle r="2.5" fill="#f0b2c4"/></g>
     </svg>'''
 
 def evidence_network_html(lang,title=None,intro=None):

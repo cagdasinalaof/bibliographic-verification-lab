@@ -5,6 +5,7 @@ import tempfile
 import time
 from collections import Counter
 from pathlib import Path
+from bvl_brand import logo_masthead
 from evidence_network import evidence_network_html
 from analytics_consent import consent_html, consent_head
 import gradio as gr
@@ -450,15 +451,17 @@ def bvl_hero(lang):
 
 ACADEMIC_CSS += "\n" + Path(__file__).with_name("evidence_network.css").read_text(encoding="utf-8")
 
+ACADEMIC_CSS += "\n" + Path(__file__).with_name("bvl-logo.css").read_text(encoding="utf-8")
+
 with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) as app:
-    gr.HTML('<div class="bvl-masthead"><span class="bvl-mark" aria-hidden="true">BVL</span><span class="bvl-wordmark">Bibliographic Verification Lab</span></div>')
+    gr.HTML(logo_masthead())
     language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True,elem_classes=['bvl-language'])
     @gr.render(inputs=language)
     def interface(lang):
         t=lambda key: tr(key,lang)
+        gr.HTML(consent_html(lang))
         gr.HTML(evidence_network_html(lang,t('title'),t('intro')))
         gr.HTML(bvl_hero(lang))
-        gr.HTML(consent_html(lang))
         with gr.Tabs(selected=0,elem_classes=["bvl-nav"]):
             with gr.Tab(t('comparison'),id=0,elem_classes=["bvl-panel"]):
                 gr.Markdown(t('how'),elem_classes=['bvl-note'])

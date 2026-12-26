@@ -32,9 +32,15 @@
 @media(prefers-reduced-motion:reduce){.gradio-container .bvn-svg .bvn-signal,.gradio-container .bvn-svg .bvn-reference-ring{animation:none!important}.gradio-container .bvn-svg .bvn-signal{opacity:0}}
 .gradio-container .bvn-copy h1{font-size:clamp(1.65rem,3.5vw,3rem)!important;line-height:1.12!important;letter-spacing:-.038em;font-weight:790!important;color:var(--bvn-ink)!important;margin:0 0 10px!important}
 .gradio-container .bvn-author{display:block;color:#f1a6ba;font-weight:700;font-size:.94rem;margin:0 0 13px}
-.gradio-container .bvn-svg .bvn-world-turn{transform-box:fill-box;transform-origin:center;animation:bvn-world-turn 76s linear infinite}
-.gradio-container .bvn-svg .bvn-orbit-turn{transform-box:view-box;transform-origin:53.57% 48.39%;animation:bvn-orbit-turn 110s linear infinite}
-@keyframes bvn-world-turn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes bvn-orbit-turn{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
 @media(max-width:720px){.gradio-container .bvn-copy h1{font-size:1.75rem!important}.gradio-container .bvn-svg{max-height:240px}}
-@media(prefers-reduced-motion:reduce){.gradio-container .bvn-svg .bvn-world-turn,.gradio-container .bvn-svg .bvn-orbit-turn{animation:none!important;transform:none!important}}
+
+/* Globe rotates about a fixed north–south axis. Each meridian shares the same phase-shifted sine projection. */
+.gradio-container .bvn-svg .bvg-longitude{transform-origin:53.5714286% 50%;transform-box:view-box;animation:bvg-longitude-spin 72s linear infinite;animation-delay:var(--phase,0s)}
+.gradio-container .bvn-svg .bvg-land{stroke:#9eb3cb;fill:none}
+.gradio-container .bvn-svg .bvg-meridian{stroke:#7891ae}
+.gradio-container .bvn-svg .bvg-orbit-pips{fill:#b2c5dc;opacity:.65}
+.gradio-container .bvn-svg .bvn-model{stroke:#c3ded8;fill:#132a36}
+.gradio-container .bvn-svg .bvn-record{stroke:#91a4be;opacity:.78}
+.gradio-container .bvn-svg .bvn-path{stroke:#c35075;opacity:.66}
+@keyframes bvg-longitude-spin{0.0000%{transform:scaleX(0.000000);opacity:0.9200}4.1667%{transform:scaleX(0.258819);opacity:0.9030}8.3333%{transform:scaleX(0.500000);opacity:0.8530}12.5000%{transform:scaleX(0.707107);opacity:0.7736}16.6667%{transform:scaleX(0.866025);opacity:0.6700}20.8333%{transform:scaleX(0.965926);opacity:0.5494}25.0000%{transform:scaleX(1.000000);opacity:0.4200}29.1667%{transform:scaleX(0.965926);opacity:0.1600}33.3333%{transform:scaleX(0.866025);opacity:0.1600}37.5000%{transform:scaleX(0.707107);opacity:0.1600}41.6667%{transform:scaleX(0.500000);opacity:0.1600}45.8333%{transform:scaleX(0.258819);opacity:0.1600}50.0000%{transform:scaleX(0.000000);opacity:0.1600}54.1667%{transform:scaleX(-0.258819);opacity:0.1600}58.3333%{transform:scaleX(-0.500000);opacity:0.1600}62.5000%{transform:scaleX(-0.707107);opacity:0.1600}66.6667%{transform:scaleX(-0.866025);opacity:0.1600}70.8333%{transform:scaleX(-0.965926);opacity:0.1600}75.0000%{transform:scaleX(-1.000000);opacity:0.1600}79.1667%{transform:scaleX(-0.965926);opacity:0.5494}83.3333%{transform:scaleX(-0.866025);opacity:0.6700}87.5000%{transform:scaleX(-0.707107);opacity:0.7736}91.6667%{transform:scaleX(-0.500000);opacity:0.8530}95.8333%{transform:scaleX(-0.258819);opacity:0.9030}100.0000%{transform:scaleX(-0.000000);opacity:0.9200}}
+@media(prefers-reduced-motion:reduce){.gradio-container .bvn-svg .bvg-longitude{animation:none!important;transform:scaleX(var(--sx));opacity:var(--depth)}}

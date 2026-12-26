@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Bibliographic Verification Lab</title>
+  <desc id="desc">An open book with a verification check on the right page</desc>
+  <g fill="none" stroke="#15243A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 16C23 10 14 11 7 15v34c8-4 17-4 25 2 8-6 17-6 25-2V15c-7-4-16-5-25 1Z"/>
+    <path d="M32 16v35"/>
+    <path d="M14 24c4-1 8 0 12 2M14 32c4-1 8 0 12 2" stroke-width="2.6"/>
+  </g>
+  <path d="m39 34 6 6 9-14" fill="none" stroke="#78193D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="51" r="2.6" fill="#78193D"/>
+</svg>
