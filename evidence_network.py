@@ -62,23 +62,30 @@ def evidence_svg(lang):
             scale=.64+.24*max(0,z/300);opacity=.88 if z>=0 else .37
             satellites.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.1f}) scale({scale:.2f})" opacity="{opacity}" class="bvg-satellite">{satellite_shape((i+j)%3)}</g>')
             if z>=0:visible_nodes.append((x,y,z))
-    # Only a few front nodes get conceptual verification paths, restrained red.
+    # Explicit communication endpoints: same coordinates for path and visible dots.
+    # Anchor positions are fixed conceptual earth/reference nodes, not real signals.
     visible_nodes.sort(key=lambda p:p[2],reverse=True)
-    anchors=[(385,207),(474,283),(419,331),(490,195)]
-    signal_paths=[]
+    anchors=[(385,207),(474,283),(419,331),(430,260)]
+    signal_paths=[]; earth_points=[]; satellite_points=[]
     for (x,y,_),(ex,ey) in zip(visible_nodes[:4],anchors):
+        sx,sy=f'{x:.1f}',f'{y:.1f}'
         mx=(x+ex)/2;my=(y+ey)/2-18
-        signal_paths.append(f'M{x:.1f} {y:.1f} Q{mx:.1f} {my:.1f} {ex} {ey}')
-    signals=''.join(f'<path class="bvn-path" d="{p}" fill="none" stroke="#c35075" stroke-width="1.1" opacity=".6"/><path class="bvn-signal" style="--delay:{idx*.9:.1f}s" d="{p}" fill="none" stroke="#e7a0b4" stroke-width="1.4" stroke-dasharray="6 260"/>' for idx,p in enumerate(signal_paths))
+        # The start belongs to the same projected satellite bus; no overlay/dash gap.
+        signal_paths.append(f'<path class="bvn-path" d="M{sx} {sy} Q{mx:.1f} {my:.1f} {ex} {ey}" fill="none" stroke="#d96a8b" stroke-width="1.4" stroke-linecap="round" style="opacity:.86"/>')
+        earth_points.append(f'<circle class="bvg-earth-signal-node" cx="{ex}" cy="{ey}" r="3.6" fill="#e38aa4" stroke="#301b29" stroke-width=".8"/>')
+        # Render above bus geometry, so the physical termination is visible.
+        satellite_points.append(f'<circle class="bvg-sat-signal-node" cx="{sx}" cy="{sy}" r="2.8" fill="#f2b0c3" stroke="#571d34" stroke-width=".9"/>')
+    signals=''.join(signal_paths)
     orbit=''.join(orbit_paths)
     orbit_nodes=''.join(satellites)
-    points=''.join(f'<circle cx="{x}" cy="{y}" r="3" fill="#c35075"/>' for x,y in anchors)
+    points=''.join(earth_points)
+    bus_points=''.join(satellite_points)
     return f'''<svg class="bvn-svg" viewBox="55 5 700 510" role="img" aria-label="{eyebrow}. {desc}" xmlns="http://www.w3.org/2000/svg">
-    <defs><radialGradient id="bvn-glow"><stop stop-color="#233553" stop-opacity=".66"/><stop offset="1" stop-color="#101925" stop-opacity="0"/></radialGradient></defs>
+    <defs><clipPath id="bvg-world-clip" clipPathUnits="userSpaceOnUse"><circle cx="430" cy="260" r="198"/></clipPath><radialGradient id="bvn-glow"><stop stop-color="#233553" stop-opacity=".66"/><stop offset="1" stop-color="#101925" stop-opacity="0"/></radialGradient></defs>
     <ellipse cx="430" cy="260" rx="285" ry="220" fill="url(#bvn-glow)"/>
     <g>{orbit}</g><circle cx="430" cy="260" r="198" class="bvn-sphere"/>
-    <g transform="rotate(-23.4 430 260)"><path d="M430 36 V484" stroke="#8ca0b8" stroke-width=".9" stroke-dasharray="3 7" opacity=".35"/>{mesh}</g>
-    <g>{signals}</g><g>{points}</g><g>{orbit_nodes}</g>
+    <g clip-path="url(#bvg-world-clip)"><g transform="rotate(-23.4 430 260)">{mesh}</g></g><g transform="rotate(-23.4 430 260)"><path d="M430 36 V484" stroke="#8ca0b8" stroke-width=".9" stroke-dasharray="3 7" opacity=".35"/></g>
+    <g>{signals}</g><g>{orbit_nodes}</g><g>{bus_points}</g><g>{points}</g>
     <g transform="translate(430 260)" class="bvg-reference-reticle" fill="none" stroke="#d69bb0" stroke-width="1" opacity=".72"><circle r="18" stroke-dasharray="2 5"/><circle r="9"/><path d="M -23 0 H -14 M 14 0 H 23 M 0 -23 V -14 M 0 14 V 23"/><circle r="2.5" fill="#f0b2c4"/></g>
     </svg>'''
 

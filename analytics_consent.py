@@ -11,18 +11,18 @@ COPY = {
 }
 
 SHORT = {
-    "en": ("Cookies & privacy", "Optional analytics are off until you accept. If accepted, approximate country, device/OS, session duration, referrer origin and a rotating network pseudonym are recorded; visits are kept 30 days. No analytics cookies or full IP addresses are stored by this feature. Rejecting does not restrict access.", "Read the full privacy notice"),
-    "tr": ("Çerezler ve gizlilik", "İsteğe bağlı analiz, onay verene kadar kapalıdır. Onay verilirse yaklaşık ülke, cihaz/işletim sistemi, oturum süresi, yönlendiren site kökeni ve değişken takma ağ kimliği kaydedilir; ziyaret kayıtları 30 gün saklanır. Analiz çerezi veya tam IP saklanmaz. Reddetmek erişimi kısıtlamaz.", "Gizlilik bildiriminin tamamı"),
-    "ko": ("쿠키 및 개인정보", "동의하기 전에는 선택 분석이 비활성화됩니다. 동의하시면 대략적인 국가, 기기/운영체제, 세션 시간, 유입 사이트 출처 및 순환 가명 네트워크 식별자를 기록하고 방문 기록을 30일 보관합니다. 분석 쿠키나 전체 IP는 저장하지 않습니다. 거부해도 이용에 제한이 없습니다.", "개인정보 안내 전문"),
-    "fr": ("Cookies et confidentialité", "L’analyse facultative reste désactivée tant que vous n’acceptez pas. En cas d’accord, nous enregistrons le pays approximatif, l’appareil/système, la durée, l’origine du référent et un pseudonyme réseau renouvelé ; les visites sont conservées 30 jours. Aucun cookie analytique ni IP complète n’est conservé par cette fonction. Le refus ne limite pas l’accès.", "Lire la notice de confidentialité complète"),
-    "zh": ("Cookie 与隐私", "在您同意前，可选分析保持关闭。若同意，将记录大致国家、设备/操作系统、会话时长、来源网站及轮换的假名网络标识；访问记录保留 30 天。此功能不保存分析 Cookie 或完整 IP。拒绝不会限制访问。", "阅读完整隐私声明"),
+    "en": ("Cookies & privacy", "Optional analytics: country, device/OS, duration, referrer origin and rotating network pseudonym; visits retained 30 days. No analytics cookies or full IP. Rejecting does not restrict access.", "Read the full privacy notice"),
+    "tr": ("Çerezler ve gizlilik", "İsteğe bağlı analiz: ülke, cihaz/işletim sistemi, süre, yönlendiren site kökeni ve değişken takma ağ kimliği; kayıtlar 30 gün saklanır. Analiz çerezi veya tam IP yoktur. Reddetmek erişimi kısıtlamaz.", "Gizlilik bildiriminin tamamı"),
+    "ko": ("쿠키 및 개인정보", "선택 분석: 국가, 기기/운영체제, 시간, 유입 사이트 출처 및 순환 가명 네트워크 식별자(30일 보관). 분석 쿠키나 전체 IP는 저장하지 않습니다. 거부해도 이용에 제한이 없습니다.", "개인정보 안내 전문"),
+    "fr": ("Cookies et confidentialité", "Analyse facultative : pays, appareil/système, durée, origine référente et pseudonyme réseau renouvelé ; visites conservées 30 jours. Aucun cookie analytique ni IP complète. Le refus ne limite pas l’accès.", "Lire la notice de confidentialité complète"),
+    "zh": ("Cookie 与隐私", "可选分析：国家、设备/操作系统、会话时长、来源网站及轮换的假名网络标识；访问记录保留 30 天。不保存分析 Cookie 或完整 IP。拒绝不会限制访问。", "阅读完整隐私声明"),
 }
 
 def consent_html(lang):
     lang = lang if lang in COPY else "en"
     prefs,title,notice,accept,reject,contact,ok,no=map(escape,COPY[lang])
     cookie,short,readmore=map(escape,SHORT[lang])
-    return f'''<details open class="bvl-privacy"><summary data-bvl-privacy-settings="true">{prefs}</summary><div class="bvl-privacy-body"><h3>{cookie}</h3><p>{short}</p><div class="bvl-privacy-actions"><button type="button" data-bvl-analytics-action="accept" data-bvl-analytics-status="{ok}">{accept}</button><button type="button" data-bvl-analytics-action="reject" data-bvl-analytics-status="{no}">{reject}</button></div><details class="bvl-privacy-notice"><summary>{readmore}</summary><h4>{title}</h4><p>{notice}</p><p><a href="https://www.cagdasinal.com.tr/iletisim/" target="_blank" rel="noopener noreferrer">{contact}</a></p></details><p role="status" aria-live="polite" class="bvl-privacy-status"></p></div></details>'''
+    return f'''<details open class="bvl-privacy"><summary data-bvl-privacy-settings="true">{prefs}</summary><div class="bvl-privacy-body"><div class="bvl-privacy-intro"><h3>{cookie}</h3><p>{short}</p></div><div class="bvl-privacy-actions"><button type="button" data-bvl-analytics-action="accept" data-bvl-analytics-status="{ok}">{accept}</button><button type="button" data-bvl-analytics-action="reject" data-bvl-analytics-status="{no}">{reject}</button></div><details class="bvl-privacy-notice"><summary>{readmore}</summary><h4>{title}</h4><p>{notice}</p><p><a href="https://www.cagdasinal.com.tr/iletisim/" target="_blank" rel="noopener noreferrer">{contact}</a></p></details><p role="status" aria-live="polite" class="bvl-privacy-status"></p></div></details>'''
 
 def consent_head():
     """Inline local scripts only. Do not configure until enabled deployment approved."""

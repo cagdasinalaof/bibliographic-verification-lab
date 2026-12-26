@@ -35,7 +35,7 @@
 @media(max-width:720px){.gradio-container .bvn-copy h1{font-size:1.75rem!important}.gradio-container .bvn-svg{max-height:240px}}
 
 /* Globe rotates about a fixed north–south axis. Each meridian shares the same phase-shifted sine projection. */
-.gradio-container .bvn-svg .bvg-longitude{transform-origin:53.5714286% 50%;transform-box:view-box;animation:bvg-longitude-spin 72s linear infinite;animation-delay:var(--phase,0s)}
+.gradio-container .bvn-svg .bvg-longitude{transform-origin:0% 50%;transform-box:fill-box;animation:bvg-longitude-spin 72s linear infinite;animation-delay:var(--phase,0s)}
 .gradio-container .bvn-svg .bvg-land{stroke:#9eb3cb;fill:none}
 .gradio-container .bvn-svg .bvg-meridian{stroke:#7891ae}
 .gradio-container .bvn-svg .bvg-orbit-pips{fill:#b2c5dc;opacity:.65}

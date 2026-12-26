@@ -27,3 +27,23 @@
 }
 .bvl-consent-decided .gradio-container .bvl-privacy:not(.bvl-privacy-reopened)>.bvl-privacy-body{display:none!important}
 @media(max-width:405px){.gradio-container .bvl-privacy-actions{grid-template-columns:1fr;gap:7px}.bvl-consent-standalone .gradio-container .bvl-privacy[open]{bottom:8px;padding:11px 13px;width:calc(100vw - 16px);max-height:70dvh}}
+/* Compact consent bar: a single desktop row, equal controls, full notice expandable. */
+.gradio-container .bvl-privacy[open] {padding:9px 13px!important;}
+.gradio-container .bvl-privacy[open] > summary[data-bvl-privacy-settings] {display:none;}
+.gradio-container .bvl-privacy-body {display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;align-items:center;gap:12px;padding:0!important;}
+.gradio-container .bvl-privacy-intro h3 {font-size:1.02rem!important;margin:0 0 3px!important;line-height:1.22!important}
+.gradio-container .bvl-privacy-intro p {font-size:.84rem!important;line-height:1.4!important;margin:0!important;}
+.gradio-container .bvl-privacy-actions {display:flex!important;gap:8px!important;margin:0!important;align-items:stretch;min-width:0;}
+.gradio-container .bvl-privacy-actions button {min-height:38px!important;padding:6px 12px!important;border:1px solid var(--bvl-line,#d7dce3)!important;background:var(--bvl-bg,var(--body-background-fill))!important;color:var(--bvl-ink,var(--body-text-color))!important;border-radius:5px!important;white-space:normal!important;font-size:.84rem!important}
+.gradio-container .bvl-privacy-actions button:hover {background:var(--bvl-accent-tint,var(--background-fill-secondary))!important;border-color:var(--bvl-accent,#a31f34)!important}
+.gradio-container .bvl-privacy-notice {margin:0!important;max-width:240px;}
+.gradio-container .bvl-privacy-notice summary{font-size:.81rem!important;line-height:1.35!important;min-height:0!important;}
+.gradio-container .bvl-privacy-notice[open] {grid-column:1/-1;max-width:100%;margin:4px 0!important;border-top:1px solid var(--bvl-line);padding-top:7px;}
+.gradio-container .bvl-privacy-status:empty{display:none!important;}
+.gradio-container .bvl-privacy-status{grid-column:1/-1;margin:0!important;}
+.bvl-consent-standalone .gradio-container .bvl-privacy[open]{width:min(1460px,calc(100vw - 24px))!important;bottom:10px;max-height:65dvh;}
+.bvl-consent-decided .gradio-container .bvl-privacy:not(.bvl-privacy-reopened) > summary[data-bvl-privacy-settings]{display:block;}
+.gradio-container .bvl-privacy:not([open]) > summary[data-bvl-privacy-settings]{display:block;}
+@media(max-width:1050px){.gradio-container .bvl-privacy-body{grid-template-columns:minmax(0,1fr) max-content}.gradio-container .bvl-privacy-notice{grid-column:1/-1;max-width:100%}}
+@media(max-width:700px){.gradio-container .bvl-privacy-body{grid-template-columns:minmax(0,1fr);gap:8px}.gradio-container .bvl-privacy-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.gradio-container .bvl-privacy-actions button{min-height:40px!important;padding:6px!important;overflow-wrap:anywhere}.gradio-container .bvl-privacy-notice{grid-column:auto}.gradio-container .bvl-privacy-intro p{font-size:.82rem!important}.bvl-consent-standalone .gradio-container .bvl-privacy[open]{bottom:8px;width:calc(100vw - 16px)!important;max-height:62dvh}}
+
