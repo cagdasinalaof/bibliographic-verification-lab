@@ -79,6 +79,17 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(submit_remote(size,models,USER,PASS,True,env=ENV,transport=forbidden)["status"],"failed")
         for user,pw,confirm in (("other",PASS,True),(USER,"short",True),(USER,"",True),(USER,PASS,False),(USER,PASS+"\n",True)):
             self.assertEqual(submit_remote(6,[N],user,pw,confirm,env=ENV,transport=forbidden)["status"],"failed")
+    def test_guest_credentials_are_bounded_and_not_exported(self):
+        guest="reader-001"; secret="mock-guest-password-000000000"
+        def fake(url,payload,auth):
+            self.assertEqual(base64.b64decode(auth.split(" ",1)[1]).decode(),guest+":"+secret)
+            return make_result()
+        result=submit_remote(6,[N],guest,secret,True,env=ENV,transport=fake)
+        self.assertEqual(result["status"],"complete")
+        self.assertNotIn(secret,json.dumps(result));self.assertNotIn(guest,json.dumps(result))
+        for bad in ("../x","user:other","a"*65,"with space","/guest"):
+            r=submit_remote(6,[N],bad,secret,True,env=ENV,transport=lambda *_:self.fail("unexpected call"))
+            self.assertEqual(r["error"],"operator_credentials_invalid")
     def test_exact_request_and_rows_sanitised(self):
         def fake(url,payload,auth):
             self.assertEqual(url,APPROVED_GATEWAY_URL)

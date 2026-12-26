@@ -154,7 +154,7 @@ def submit_remote(size,selected,username,password,confirm,env=None,transport=_ht
     if confirm is not True:return failed("credit_confirmation_required")
     if not isinstance(username,str) or not isinstance(password,str) or not username or not password:
         return failed("operator_credentials_required")
-    if username!="admin" or len(password)<8 or len(password)>256 or ":" in username or any(ch in username+password for ch in ("\r","\n","\x00")):
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}",username) or len(password)<(8 if username=="admin" else 20) or len(password)>256 or any(ch in password for ch in ("\r","\n","\x00")):
         return failed("operator_credentials_invalid")
     m=REGISTRY[key]
     provider=PROVIDER[m.provider]

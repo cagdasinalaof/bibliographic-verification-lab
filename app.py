@@ -265,16 +265,16 @@ def chart_html(reports, lang):
     for report in reports:
         name=escape(report['model'])
         if report['status']!='complete':
-            cards.append(f'<div style="border:1px solid #d1d5db;border-radius:12px;padding:14px;margin:10px 0"><strong>{name}</strong><p>{t("failed")}</p></div>')
+            cards.append(f'<div class="bvl-card"><strong class="bvl-card-title">{name}</strong><p>{t("failed")}</p></div>')
             continue
         n=report['n']; c=report['correct']; inv=report['invalid_outputs']; wrong=n-c-inv
         cp=100*c/n; wp=100*wrong/n; ip=100*inv/n
         def bar(key,value,colour):
-            return f'<div style="margin:8px 0"><span>{t(key)} — {value:.1f}%</span><div style="background:#e5e7eb;height:16px;border-radius:8px;overflow:hidden"><div style="width:{value:.1f}%;background:{colour};height:16px"></div></div></div>'
-        donut=f'<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0"><div role="img" aria-label="{t("Correct")} {c}, {t("Incorrect")} {wrong}, {t("Invalid")} {inv}" style="width:94px;height:94px;border-radius:50%;background:conic-gradient(#059669 0% {cp:.3f}%,#f59e0b {cp:.3f}% {cp+wp:.3f}%,#dc2626 {cp+wp:.3f}% 100%);border:1px solid #64748b"></div><div><div style="color:#059669">● {t("Correct")} {c}/{n}</div><div style="color:#b45309">● {t("Incorrect")} {wrong}/{n}</div><div style="color:#dc2626">● {t("Invalid")} {inv}/{n}</div></div></div>'
+            return f'<div class="bvl-bar"><span>{t(key)} — {value:.1f}%</span><div class="bvl-track"><div class="bvl-barfill {colour}" style="width:{value:.1f}%"></div></div></div>'
+        donut=f'<div class="bvl-donut-row"><div role="img" aria-label="{t("Correct")} {c}, {t("Incorrect")} {wrong}, {t("Invalid")} {inv}" class="bvl-donut" style="--correct:{cp:.3f}%;--through-wrong:{cp+wp:.3f}%"></div><div><div class="bvl-positive">● {t("Correct")} {c}/{n}</div><div class="bvl-warn">● {t("Incorrect")} {wrong}/{n}</div><div class="bvl-danger">● {t("Invalid")} {inv}/{n}</div></div></div>'
         details=' · '.join(f'{t(label)}: {report[key]}' for label,key in [('Missed conflicts','missed_conflicts'),('False conflict flags','false_conflict_flags'),('Missed reviews','missed_reviews')])
-        cards.append(f'<div style="border:1px solid #d1d5db;border-radius:12px;padding:16px;margin:10px 0"><strong>{name}</strong>{bar("Accuracy",100*report["accuracy"],"#2563eb")}{bar("Macro F1",100*report["macro_f1"],"#059669")}{bar("Invalid",ip,"#dc2626")}{donut}<small>{details}</small></div>')
-    return f'<section><h3>{t("overview")}</h3>'+''.join(cards)+'</section>'
+        cards.append(f'<div class="bvl-card"><strong class="bvl-card-title">{name}</strong><div class="bvl-kpi"><strong>{100*report["accuracy"]:.1f}%</strong><span>{t("Accuracy")} · {c}/{n} {t("Correct")}</span></div>{bar("Accuracy",100*report["accuracy"],"bvl-accuracy")}{bar("Macro F1",100*report["macro_f1"],"bvl-f1")}{bar("Invalid",ip,"bvl-invalid")}{donut}<small>{details}</small></div>')
+    return f'<section class="bvl-chart"><h3>{t("overview")}</h3><div class="bvl-grid">'+''.join(cards)+'</div></section>'
 
 def gateway_ui_prepare(size,selected,username,password,confirm,lang):
     # Runs synchronously without Gradio queue; no credential goes into State or queued GPU callback.
@@ -336,8 +336,8 @@ def group_buttons(group,choices,lang):
     names={"en":("Select all","Clear"),"tr":("Tümünü seç","Temizle"),"ko":("모두 선택","지우기"),"fr":("Tout sélectionner","Effacer"),"zh":("全选","清除")}
     a,b=names.get(lang,names["en"])
     with gr.Row():
-        choose=gr.Button(a,size="sm")
-        clear=gr.Button(b,size="sm")
+        choose=gr.Button(a,size="sm",elem_classes=["bvl-action"])
+        clear=gr.Button(b,size="sm",elem_classes=["bvl-action"])
     choose.click(lambda:choices,outputs=group,queue=False,api_name=False)
     clear.click(lambda:[],outputs=group,queue=False,api_name=False)
 
@@ -427,20 +427,37 @@ ACADEMIC_CSS = """
 .lab-run:disabled {opacity:.55;cursor:not-allowed;}
 .lab-run:focus-visible,.lab-provider button:focus-visible {outline:2px solid #a31f34;outline-offset:3px;}
 .lab-modal-overlay {position:fixed !important;inset:0 !important;width:100vw !important;height:100dvh !important;max-height:100dvh !important;z-index:9999 !important;
-background:rgba(17,24,39,.68) !important;align-items:center !important;justify-content:flex-start !important;padding:clamp(32px,8vh,90px) 16px 16px !important;box-sizing:border-box !important;overflow:auto !important;}
-.lab-modal-card {width:min(640px,100%) !important;max-height:calc(100dvh - 110px) !important;overflow:auto !important;
-flex:none !important;background:var(--body-background-fill) !important;border:1px solid var(--border-color-primary) !important;box-shadow:0 20px 60px rgba(0,0,0,.3) !important;border-radius:14px !important;padding:24px !important;gap:12px !important;}
-@media(max-width:550px){.lab-modal-card{padding:15px !important;max-height:calc(100dvh - 24px) !important;}.lab-modal-overlay{padding:8px !important;}}
+background:rgba(17,24,39,.68) !important;align-items:center !important;justify-content:center !important;padding:16px !important;box-sizing:border-box !important;overflow:auto !important;overscroll-behavior:contain;}
+.lab-modal-card {width:min(640px,100%) !important;max-height:calc(100dvh - 32px) !important;overflow:auto !important;
+flex:none !important;background:var(--body-background-fill) !important;border:1px solid var(--border-color-primary) !important;box-shadow:0 20px 60px rgba(0,0,0,.3) !important;border-radius:14px !important;padding:24px !important;gap:12px !important;transform:translateY(clamp(-64px,-6vh,-28px));overscroll-behavior:contain;}
+@media(max-width:550px){.lab-modal-card{padding:15px !important;transform:none;}.lab-modal-overlay{padding:8px !important;}}
 """
+ACADEMIC_CSS += "\n" + Path(__file__).with_name("academic_design.css").read_text(encoding="utf-8")
+
+BVL_HERO = {
+ "en": ("When should an AI decision be challenged?", "Compare AI classifications against a reproducible, independent reference.", "Fictional cases", "Local demo models", "Catalogue entries (not all tested)", "Method & limitations", "Public source"),
+ "tr": ("Bir yapay zekâ kararına ne zaman itiraz edilmeli?", "Yapay zekâ sınıflandırmalarını yeniden üretilebilir, bağımsız bir referansla karşılaştırın.", "Kurgusal vaka", "Yerel demo modeli", "Katalog kaydı (tümü test edilmedi)", "Yöntem ve sınırlılıklar", "Kamuya açık kaynak"),
+ "ko": ("AI의 판단에 언제 이의를 제기해야 할까요?", "재현 가능한 독립 기준과 AI 분류 결과를 비교하세요.", "가상 사례", "로컬 데모 모델", "카탈로그 항목 (모두 테스트된 것은 아님)", "방법 및 한계", "공개 소스"),
+ "fr": ("Quand faut-il remettre en question une décision de l’IA ?", "Comparez les classifications de l’IA à une référence indépendante et reproductible.", "Cas fictifs", "Modèles de démonstration locaux", "Entrées du catalogue (pas toutes testées)", "Méthode et limites", "Code source public"),
+ "zh": ("何时应当质疑人工智能的判断？", "将 AI 的分类结果与可复现的独立参考标准进行比较。", "虚构案例", "本地演示模型", "目录条目（并非均已测试）", "方法与局限", "公开源代码")
+}
+def bvl_hero(lang):
+    from html import escape
+    question,description,cases,models,catalog,method,source=map(escape,BVL_HERO.get(lang,BVL_HERO["en"]))
+    return f'<section class="bvl-feature"><h2>{question}</h2><p>{description}</p><div class="bvl-facts"><div><strong>{len(CASES)}</strong><span>{cases}</span></div><div><strong>{len(MODELS)}</strong><span>{models}</span></div><div><strong>{len(CATALOG)}</strong><span>{catalog}</span></div></div><div class="bvl-links"><span>{method} ↓</span><a href="https://github.com/cagdasinalaof/bibliographic-verification-lab" target="_blank" rel="noopener noreferrer">{source} ↗</a></div></section>'
+
+
 with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) as app:
-    language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True)
+    gr.HTML('<div class="bvl-masthead"><span class="bvl-mark" aria-hidden="true">BVL</span><span class="bvl-wordmark">Bibliographic Verification Lab</span></div>')
+    language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True,elem_classes=['bvl-language'])
     @gr.render(inputs=language)
     def interface(lang):
         t=lambda key: tr(key,lang)
-        gr.Markdown('# '+t('title')+'\n**Çağdaş İNAL**\n\n'+t('intro'))
-        with gr.Tabs(selected=0):
-            with gr.Tab(t('comparison'),id=0):
-                gr.Markdown(t('how'))
+        gr.Markdown('# '+t('title')+'\n**Çağdaş İNAL**\n\n'+t('intro'),elem_classes=['bvl-hero'])
+        gr.HTML(bvl_hero(lang))
+        with gr.Tabs(selected=0,elem_classes=["bvl-nav"]):
+            with gr.Tab(t('comparison'),id=0,elem_classes=["bvl-panel"]):
+                gr.Markdown(t('how'),elem_classes=['bvl-note'])
                 models=gr.State(value=MODELS)
                 nv_choices=[m for m in remote_choices() if m.startswith("NVIDIA NIM:")]
                 cf_choices=[m for m in remote_choices() if m.startswith("Cloudflare Workers AI:")]
@@ -474,21 +491,21 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                         gr.Markdown(modal_text(lang,5))
                 remote_state=gr.State(value=None)
                 batch_status=gr.Markdown(t_batch(lang,0),elem_classes=["lab-budget"])
-                hosted_status=gr.Markdown("")
+                hosted_status=gr.Markdown("",elem_classes=["bvl-status"])
                 button=gr.Button(t('run'),variant='primary',elem_classes=['lab-run'])
                 open_access=gr.Button(modal_text(lang,1),variant='primary',visible=False,elem_classes=['lab-run'],elem_id="lab-open-access")
-                summary=gr.Markdown(t('empty'))
-                chart=gr.HTML(value='<p>'+t('chart_empty')+'</p>')
-                comparison=gr.Dataframe(headers=[t(k) for k in ['Model','Status','N','Correct','Accuracy','Macro F1','Missed conflicts','False conflict flags','Missed reviews','Invalid','Seconds']],interactive=False)
-                table=gr.Dataframe(headers=[t(k) for k in ['Model']+HEADERS],interactive=False)
-                gr.Markdown('### '+t('matrix'))
-                matrix=gr.Dataframe(headers=[t(k) for k in ['Model','Reference','MATCH','REVIEW','CONFLICT','INVALID']],interactive=False)
+                summary=gr.Markdown(t('empty'),elem_classes=['bvl-status'])
+                chart=gr.HTML(value='<p>'+t('chart_empty')+'</p>',elem_classes=['bvl-chart'])
+                comparison=gr.Dataframe(headers=[t(k) for k in ['Model','Status','N','Correct','Accuracy','Macro F1','Missed conflicts','False conflict flags','Missed reviews','Invalid','Seconds']],interactive=False,elem_classes=["bvl-table"])
+                table=gr.Dataframe(headers=[t(k) for k in ['Model']+HEADERS],interactive=False,elem_classes=["bvl-table"])
+                gr.Markdown('### '+t('matrix'),elem_classes=['bvl-section'])
+                matrix=gr.Dataframe(headers=[t(k) for k in ['Model','Reference','MATCH','REVIEW','CONFLICT','INVALID']],interactive=False,elem_classes=["bvl-table"])
                 with gr.Row():
                     csv_file=gr.File(label=t('csv'),interactive=False)
                     json_file=gr.File(label=t('json'),interactive=False)
-                metrics=gr.JSON(label=t('metrics'))
-                gr.Markdown('### '+t('audit')+'\n\n'+t('audit_note'))
-                audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False)
+                metrics=gr.JSON(label=t('metrics'),elem_classes=['bvl-json'])
+                gr.Markdown('### '+t('audit')+'\n\n'+t('audit_note'),elem_classes=['bvl-section'])
+                audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False,elem_classes=["bvl-table"])
                 for selection in (local_models,nvidia_models,cf_models):
                     selection.change(gateway_ui_selection,inputs=[local_models,nvidia_models,cf_models,size,language,models],
                                      outputs=[models,hosted_auth,size,username,password,credits,batch_status,button,open_access,modal_budget],queue=False,api_name=False)
@@ -500,38 +517,38 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                 # Queue the original GPU work separately; only sanitised remote rows enter State.
                 protected_submit.then(run_suite,inputs=[size,models,language,remote_state],
                     outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file,audit],concurrency_limit=1,api_name=False)
-            with gr.Tab(t('own'),id=3):
-                gr.Markdown(t('own_note'))
+            with gr.Tab(t('own'),id=3,elem_classes=["bvl-panel"]):
+                gr.Markdown(t('own_note'),elem_classes=['bvl-note'])
                 with gr.Row():
-                    with gr.Column():
+                    with gr.Column(elem_classes=["bvl-box"]):
                         gr.Markdown('### '+t('Candidate'))
                         at=gr.Textbox(value='Fictional Oak Atlas',label=t('book_title'),max_lines=1,interactive=True)
                         ay=gr.Textbox(value='2024',label=t('year'),max_lines=1,interactive=True)
                         ap=gr.Textbox(value='120',label=t('pages'),max_lines=1,interactive=True)
-                    with gr.Column():
+                    with gr.Column(elem_classes=["bvl-box"]):
                         gr.Markdown('### '+t('Evidence'))
                         bt=gr.Textbox(value='Fictional Oak Atlas',label=t('book_title'),max_lines=1,interactive=True)
                         by=gr.Textbox(value='2024',label=t('year'),max_lines=1,interactive=True)
                         bp=gr.Textbox(value='125',label=t('pages'),max_lines=1,interactive=True)
                 own_models=gr.CheckboxGroup(choices=MODELS,value=MODELS,label=t('registry'),interactive=True)
-                own_button=gr.Button(t('own_run'),variant='primary')
-                own_ref=gr.Markdown(t('empty'))
-                own_results=gr.Dataframe(headers=[t(k) for k in ['Model','Prediction','Outcome','Seconds','Status']],interactive=False)
-                gr.Markdown('### '+t('audit'))
-                own_audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False)
+                own_button=gr.Button(t('own_run'),variant='primary',elem_classes=['lab-run'])
+                own_ref=gr.Markdown(t('empty'),elem_classes=['bvl-status'])
+                own_results=gr.Dataframe(headers=[t(k) for k in ['Model','Prediction','Outcome','Seconds','Status']],interactive=False,elem_classes=["bvl-table"])
+                gr.Markdown('### '+t('audit'),elem_classes=['bvl-section'])
+                own_audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False,elem_classes=["bvl-table"])
                 own_button.click(run_custom,[at,ay,ap,bt,by,bp,own_models,language],[own_ref,own_results,own_audit],concurrency_limit=1,api_name=False)
-            with gr.Tab(t('dataset'),id=1):
-                gr.Markdown('### '+t('rule')+'\n'+t('rule_explanation')+'\n\n'+RULE)
-                gr.Dataframe(value=[list(r[:4])+[t(r[4])] for r in CASES],headers=[t(k) for k in HEADERS[:5]],interactive=False)
-            with gr.Tab(t('limits'),id=2):
-                gr.Markdown(t('scope'))
-                gr.JSON(value={'loaded_models':list(loaded),'load_failures':load_errors,'dataset':DATASET_VERSION},label=t('startup'))
-                gr.JSON(value=provenance(),label=t('provenance'))
-            with gr.Tab(t('provider_tab'),id=4):
-                gr.Markdown(t('provider_notice'))
+            with gr.Tab(t('dataset'),id=1,elem_classes=["bvl-panel"]):
+                gr.Markdown('### '+t('rule')+'\n'+t('rule_explanation')+'\n\n'+RULE,elem_classes=['bvl-note','bvl-section'])
+                gr.Dataframe(value=[list(r[:4])+[t(r[4])] for r in CASES],headers=[t(k) for k in HEADERS[:5]],interactive=False,elem_classes=["bvl-table"])
+            with gr.Tab(t('limits'),id=2,elem_classes=["bvl-panel"]):
+                gr.Markdown(t('scope'),elem_classes=['bvl-note'])
+                gr.JSON(value={'loaded_models':list(loaded),'load_failures':load_errors,'dataset':DATASET_VERSION},label=t('startup'),elem_classes=["bvl-json"])
+                gr.JSON(value=provenance(),label=t('provenance'),elem_classes=["bvl-json"])
+            with gr.Tab(t('provider_tab'),id=4,elem_classes=["bvl-panel"]):
+                gr.Markdown(t('provider_notice'),elem_classes=['bvl-note'])
                 all_rows=public_rows(loaded,lang)
                 with gr.Tabs():
                     for provider in dict.fromkeys(row[0] for row in all_rows):
                         with gr.Tab(provider):
-                            gr.Dataframe(value=[row for row in all_rows if row[0]==provider],headers=t('provider_headers').split('|'),interactive=False)
+                            gr.Dataframe(value=[row for row in all_rows if row[0]==provider],headers=t('provider_headers').split('|'),interactive=False,elem_classes=["bvl-table"])
 app.queue(max_size=8).launch(css=ACADEMIC_CSS)
