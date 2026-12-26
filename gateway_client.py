@@ -86,12 +86,13 @@ def _safe_audit(value):
     for item in value[:MAX_CASES]:
         if not isinstance(item,dict): continue
         rec={}
-        if item.get("case_id") in validids: rec["case_id"]=item["case_id"]
+        case_id=item.get("case_id",item.get("id"))
+        if case_id in validids: rec["case_id"]=case_id
         for name in ("status","error","finish_reason"):
             obj=item.get(name)
             if isinstance(obj,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",obj):
                 rec[name]=obj
-        actual=item.get("actual_model")
+        actual=item.get("actual_model",item.get("reported_model"))
         if isinstance(actual,str) and re.fullmatch(r"[A-Za-z0-9_@./:+-]{1,200}",actual): rec["actual_model"]=actual
         for name in ("http_status","request_index"):
             obj=item.get(name)
@@ -171,3 +172,36 @@ def submit_remote(size,selected,username,password,confirm,env=None,transport=_ht
         return failed(code)
     except Exception:
         return failed("gateway_error")
+
+MAX_HOSTED_MODELS = 10
+STOP_CODES = {"authentication_failed","payment_required","access_denied","quota_or_rate_limit","operator_credentials_invalid","operator_credentials_required","credit_confirmation_required","gateway_not_configured"}
+
+def submit_many(size,selected,username,password,confirm,env=None,transport=_http_transport,approved=None):
+    """Validate the entire batch first; never start another after a quota/auth failure."""
+    remote=hosted_selected(selected)
+    if not remote: return {"status":"none","models":[],"results":{}}
+    allowed=set(remote_choices(env))
+    if len(set(remote))!=len(remote) or any(m not in allowed for m in remote):
+        return {"status":"failed","models":[],"results":{},"error":"model_not_allowlisted"}
+    if len(remote)>MAX_HOSTED_MODELS:
+        return {"status":"failed","models":remote,"results":{},"error":"too_many_hosted_models"}
+    results={}
+    stop=None
+    for key in remote:
+        if stop:
+            results[key]={"status":"failed","model":key,"error":"not_started_after_stop"}
+            continue
+        result=submit_remote(size,[key],username,password,confirm,env=env,transport=transport,approved=approved)
+        results[key]=result
+        code=result.get("error")
+        if code in STOP_CODES:
+            stop=code
+        if result.get("status")=="partial":
+            stop="partial_provider_response_stop"
+            for entry in result.get("audit",[]):
+                if entry.get("http_status") in {401,402,403,429} or entry.get("error") in STOP_CODES or entry.get("status") in {"provider_http_401","provider_http_402","provider_http_403","provider_http_429","quota_or_rate_limit"}:
+                    stop="quota_or_auth_stop"
+                    break
+    complete=sum(r.get("status")=="complete" for r in results.values())
+    return {"status":"complete" if complete==len(remote) else "partial" if complete or any(r.get("rows") for r in results.values()) else "failed",
+            "models":remote,"results":results,"error":stop or "batch_incomplete"}

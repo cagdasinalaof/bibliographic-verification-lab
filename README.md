@@ -178,7 +178,7 @@ not observed AI performance.
 
 The main Model Comparison list now includes the three original local models
 and 15 current NVIDIA candidates from the validated registry. Select at most
-one hosted model alongside any local models; the comparison is restricted to
+up to ten hosted models alongside any local models; the comparison is restricted to
 the same six fixed cases and a 12-token completion ceiling. For local-only
 runs, 6/12/24 cases remain available. The gateway accepts only approved
 provider/model IDs; no free-text prompt, reference data or arbitrary URL is
@@ -217,3 +217,7 @@ python -m unittest discover -p 'test_*.py' -v
 
 Neither these mocked results nor a catalogue listing constitute observed
 hosted-model accuracy, quota access or independent scientific evidence.
+
+### Grouped academic model registration
+
+Provider-specific accordion sections retain 3 local models, 15 NVIDIA NIM, 29 quota-eligible Cloudflare candidates and 6 disabled Hugging Face hosted definitions. Select-all/clear actions are available for enabled groups; the run button and server both enforce at most ten hosted models. Each remote model uses the same six fixed cases, so ten models reserve 60 gateway calls; remaining daily quota can stop a batch earlier. A partial response or authentication/quota failure stops further hosted requests. All scored results use identical cases, while failures remain unscored. The protected HTTPS endpoint and server-side credentials remain unchanged.

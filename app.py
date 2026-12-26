@@ -11,8 +11,8 @@ import torch
 import transformers
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from benchmark_core import MODELS, DATASET_VERSION, LABELS, HEADERS, CASES, RULE, reference, analyse, pairwise, AUDIT_HEADERS
-from provider_catalog import public_rows
-from gateway_client import remote_choices, hosted_selected, configured_url, submit_remote
+from provider_catalog import public_rows, CATALOG
+from gateway_client import remote_choices, hosted_selected, configured_url, submit_remote, submit_many, MAX_HOSTED_MODELS
 
 # Separate demonstration set: fictional titles; no private research examples.
 
@@ -279,7 +279,7 @@ def chart_html(reports, lang):
 def gateway_ui_prepare(size,selected,username,password,confirm,lang):
     # Runs synchronously without Gradio queue; no credential goes into State or queued GPU callback.
     try:
-        result=submit_remote(size,selected,username,password,confirm)
+        result=submit_many(size,selected,username,password,confirm)
     except Exception:
         result={"status":"failed","models":[],"error":"gateway_error"}
     status=result.get("status")
@@ -291,9 +291,32 @@ def gateway_ui_prepare(size,selected,username,password,confirm,lang):
     return result,"","",False,message
 
 
-def gateway_ui_selection(selected, size):
-    remote=bool(hosted_selected(selected))
-    return gr.update(visible=remote),gr.update(value="6" if remote else size,interactive=not remote),"","",False
+def gateway_ui_selection(local,nvidia,cloudflare,size,lang):
+    selected=(local or [])+(nvidia or [])+(cloudflare or [])
+    count=len(hosted_selected(selected))
+    remote=count>0
+    notice=t_batch(lang,count,len(local or []))
+    return selected,gr.update(visible=remote),gr.update(value="6" if remote else size,interactive=not remote),"","",False,notice,gr.update(interactive=bool(selected) and count<=MAX_HOSTED_MODELS)
+
+
+def t_batch(lang,count,local_count=3):
+    copies={
+        "en":("Selected local: {l} · Hosted: {n}. Estimated API calls: {c}. Daily cap: 60. Select at most 10 hosted models per run; smaller remaining quota may stop the batch."),
+        "tr":("Seçili yerel: {l} · Uzak: {n}. Tahmini API çağrısı: {c}. Günlük sınır: 60. Koşu başına en fazla 10 uzak model; kalan kota yetersizse koşu durur."),
+        "ko":("로컬: {l} · 호스팅: {n}. 예상 API 호출: {c}. 일일 한도: 60. 실행당 최대 10개 모델; 남은 할당량이 부족하면 중단됩니다."),
+        "fr":("Locaux : {l} · Hébergés : {n}. Appels estimés : {c}. Limite quotidienne : 60. Maximum 10 modèles par exécution ; le quota restant peut interrompre le lot."),
+        "zh":("本地：{l} · 托管：{n}。预计 API 调用：{c}。每日上限：60。每次最多 10 个托管模型；剩余额度不足则停止。")}
+    return copies.get(lang,copies["en"]).format(l=local_count,n=count,c=count*6)
+
+
+def group_buttons(group,choices,lang):
+    names={"en":("Select all","Clear"),"tr":("Tümünü seç","Temizle"),"ko":("모두 선택","지우기"),"fr":("Tout sélectionner","Effacer"),"zh":("全选","清除")}
+    a,b=names.get(lang,names["en"])
+    with gr.Row():
+        choose=gr.Button(a,size="sm")
+        clear=gr.Button(b,size="sm")
+    choose.click(lambda:choices,outputs=group,queue=False,api_name=False)
+    clear.click(lambda:[],outputs=group,queue=False,api_name=False)
 
 
 def run_suite(size,selected,lang,remote_bundle=None):
@@ -314,10 +337,11 @@ def run_suite(size,selected,lang,remote_bundle=None):
                 report=analyse(model_id,rows,elapsed)
                 report["source"]="local"
             else:
-                bundle=remote_bundle if isinstance(remote_bundle,dict) else {}
+                root_bundle=remote_bundle if isinstance(remote_bundle,dict) else {}
+                bundle=root_bundle.get("results",{}).get(model_id,{}) if "results" in root_bundle else root_bundle
                 valid_bundle=(bundle.get("models")==[model_id] and bundle.get("model")==model_id and bundle.get("case_count")==6)
-                if len(remote)!=1 or not valid_bundle or bundle.get("status") not in ("complete","partial"):
-                    reason=bundle.get("error","remote_not_validated")
+                if not valid_bundle or bundle.get("status") not in ("complete","partial"):
+                    reason=bundle.get("error",root_bundle.get("error","remote_not_validated"))
                     if not isinstance(reason,str) or not re.fullmatch(r"[a-z_]{1,80}",reason): reason="gateway_error"
                     report={"status":"failed","model":model_id,"source":"protected_gateway","error":reason}
                     rows=[]
@@ -368,10 +392,18 @@ for code, values in PROVIDER_COPY.items():
     TEXT[code].update(dict(zip(("provider_tab","provider_notice","provider_headers"),values)))
 
 
-HOSTED_COPY = {'en': ['Hosted model comparison (protected)', 'Select at most one hosted model. All selected local and hosted models use the same six fixed fictional cases. Hosted execution requires the verified gateway, operator credentials and confirmation of available credits. Cloudflare models remain listed in the catalogue until quota and backend access are enabled. No API key is entered here.', 'Protected gateway configured. Hosted access still subject to authentication and quota.', 'Protected gateway is not configured yet. Hosted models can be selected but will not call a provider.', 'Operator username', 'Operator password', 'I have verified the available credits, provider terms and six-case request limit.', 'Local-only comparison: no hosted request.', 'Hosted six-case response received.', 'Hosted run incomplete: received rows retained, no aggregate score.', 'Hosted request stopped', 'Hosted comparison requires exactly six fixed cases.'], 'tr': ['Uzak model karşılaştırması (korumalı)', 'En fazla bir uzak model seçin. Seçilen tüm yerel ve uzak modeller aynı altı sabit kurmaca vakayı kullanır. Uzak çalıştırma için doğrulanmış ağ geçidi, operatör kimlik bilgileri ve kullanılabilir kota onayı gereklidir. Cloudflare modelleri kota ve sunucu erişimi etkinleştirilene kadar katalogda kalır. Buraya API anahtarı girilmez.', 'Korumalı ağ geçidi yapılandırıldı. Erişim kimlik doğrulaması ve kotaya bağlıdır.', 'Korumalı ağ geçidi henüz yapılandırılmadı. Uzak model seçilebilir ancak API çağrısı yapılmaz.', 'Operatör kullanıcı adı', 'Operatör parolası', 'Kullanılabilir kredileri, sağlayıcı koşullarını ve altı vaka çağrı sınırını doğruladım.', 'Yalnız yerel karşılaştırma: uzak çağrı yok.', 'Uzak modelin altı vaka yanıtı alındı.', 'Uzak koşu eksik: alınan satırlar saklandı, genel puan yok.', 'Uzak istek durduruldu', 'Uzak karşılaştırma tam altı sabit vaka gerektirir.'], 'ko': ['호스팅 모델 비교 (보호됨)', '최대 하나의 호스팅 모델을 선택하세요. 로컬 및 호스팅 모델은 같은 6개 가상 사례를 사용합니다. 보호 게이트웨이, 운영자 자격 증명 및 할당량 확인이 필요합니다. API 키를 입력하지 마세요.', '보호 게이트웨이가 구성되었습니다. 인증 및 할당량 확인이 필요합니다.', '게이트웨이가 구성되지 않았습니다. 외부 호출이 차단됩니다.', '운영자 사용자 이름', '운영자 비밀번호', '할당량 및 6개 사례 제한을 확인했습니다.', '로컬 비교만 실행합니다.', '6개 호스팅 응답을 받았습니다.', '호스팅 실행 불완전: 점수 없음.', '호스팅 요청 중단', '호스팅 비교에는 6개 사례가 필요합니다.'], 'fr': ['Comparaison hébergée (protégée)', 'Sélectionnez un seul modèle hébergé. Tous les modèles utilisent les six mêmes cas fictifs. Accès protégé, identifiants opérateur et confirmation du quota requis. Ne saisissez aucune clé API ici.', 'Passerelle protégée configurée ; authentification et quota requis.', 'Passerelle non configurée ; aucun appel externe.', 'Identifiant opérateur', 'Mot de passe opérateur', 'Je confirme le quota et la limite de six cas.', 'Comparaison locale uniquement.', 'Six réponses hébergées reçues.', 'Exécution incomplète : pas de score agrégé.', 'Requête hébergée interrompue', 'La comparaison hébergée exige exactement six cas.'], 'zh': ['托管模型比较（受保护）', '最多选择一个托管模型。所有模型使用相同六个固定虚构案例。需要受保护网关、操作员凭据和额度确认。请勿在此输入 API 密钥。', '已配置受保护网关；仍需认证和额度确认。', '网关未配置；不会进行外部调用。', '操作员用户名', '操作员密码', '我确认额度和六个案例调用限制。', '仅本地比较。', '已收到六个托管响应。', '托管运行不完整：无总分。', '托管请求已停止', '托管比较需要六个案例。']}
+HOSTED_COPY = {'en': ['Hosted model comparison (protected)', 'Select up to ten hosted models (six calls each). All selected local and hosted models use the same six fixed fictional cases. Hosted execution requires the verified gateway, operator credentials and confirmation of available credits. Cloudflare models remain listed in the catalogue until quota and backend access are enabled. No API key is entered here.', 'Protected gateway configured. Hosted access still subject to authentication and quota.', 'Protected gateway is not configured yet. Hosted models can be selected but will not call a provider.', 'Operator username', 'Operator password', 'I have verified the available credits, provider terms and six-case request limit.', 'Local-only comparison: no hosted request.', 'Hosted six-case response received.', 'Hosted run incomplete: received rows retained, no aggregate score.', 'Hosted request stopped', 'Hosted comparison requires exactly six fixed cases.'], 'tr': ['Uzak model karşılaştırması (korumalı)', 'En fazla on uzak model seçilebilir (model başına altı çağrı). Seçilen tüm yerel ve uzak modeller aynı altı sabit kurmaca vakayı kullanır. Uzak çalıştırma için doğrulanmış ağ geçidi, operatör kimlik bilgileri ve kullanılabilir kota onayı gereklidir. Cloudflare modelleri kota ve sunucu erişimi etkinleştirilene kadar katalogda kalır. Buraya API anahtarı girilmez.', 'Korumalı ağ geçidi yapılandırıldı. Erişim kimlik doğrulaması ve kotaya bağlıdır.', 'Korumalı ağ geçidi henüz yapılandırılmadı. Uzak model seçilebilir ancak API çağrısı yapılmaz.', 'Operatör kullanıcı adı', 'Operatör parolası', 'Kullanılabilir kredileri, sağlayıcı koşullarını ve altı vaka çağrı sınırını doğruladım.', 'Yalnız yerel karşılaştırma: uzak çağrı yok.', 'Uzak modelin altı vaka yanıtı alındı.', 'Uzak koşu eksik: alınan satırlar saklandı, genel puan yok.', 'Uzak istek durduruldu', 'Uzak karşılaştırma tam altı sabit vaka gerektirir.'], 'ko': ['호스팅 모델 비교 (보호됨)', '최대 10개 호스팅 모델을 선택할 수 있습니다. 로컬 및 호스팅 모델은 같은 6개 가상 사례를 사용합니다. 보호 게이트웨이, 운영자 자격 증명 및 할당량 확인이 필요합니다. API 키를 입력하지 마세요.', '보호 게이트웨이가 구성되었습니다. 인증 및 할당량 확인이 필요합니다.', '게이트웨이가 구성되지 않았습니다. 외부 호출이 차단됩니다.', '운영자 사용자 이름', '운영자 비밀번호', '할당량 및 6개 사례 제한을 확인했습니다.', '로컬 비교만 실행합니다.', '6개 호스팅 응답을 받았습니다.', '호스팅 실행 불완전: 점수 없음.', '호스팅 요청 중단', '호스팅 비교에는 6개 사례가 필요합니다.'], 'fr': ['Comparaison hébergée (protégée)', 'Sélection possible de dix modèles hébergés maximum. Tous les modèles utilisent les six mêmes cas fictifs. Accès protégé, identifiants opérateur et confirmation du quota requis. Ne saisissez aucune clé API ici.', 'Passerelle protégée configurée ; authentification et quota requis.', 'Passerelle non configurée ; aucun appel externe.', 'Identifiant opérateur', 'Mot de passe opérateur', 'Je confirme le quota et la limite de six cas.', 'Comparaison locale uniquement.', 'Six réponses hébergées reçues.', 'Exécution incomplète : pas de score agrégé.', 'Requête hébergée interrompue', 'La comparaison hébergée exige exactement six cas.'], 'zh': ['托管模型比较（受保护）', '最多选择十个托管模型。所有模型使用相同六个固定虚构案例。需要受保护网关、操作员凭据和额度确认。请勿在此输入 API 密钥。', '已配置受保护网关；仍需认证和额度确认。', '网关未配置；不会进行外部调用。', '操作员用户名', '操作员密码', '我确认额度和六个案例调用限制。', '仅本地比较。', '已收到六个托管响应。', '托管运行不完整：无总分。', '托管请求已停止', '托管比较需要六个案例。']}
 for code, vals in HOSTED_COPY.items():
     TEXT[code].update(dict(zip(('hosted_title', 'hosted_notice', 'hosted_configured', 'hosted_unconfigured', 'hosted_user', 'hosted_password', 'hosted_confirm', 'hosted_no_selection', 'hosted_complete', 'hosted_partial', 'hosted_failure', 'hosted_six_only'),vals)))
 
+ACADEMIC_CSS = """
+.lab-provider {border:1px solid #d1d5db !important; border-radius:10px !important;}
+.lab-provider > button {font-weight:650 !important;}
+.lab-budget {border-left:4px solid #a31f34;padding:8px 14px;background:rgba(163,31,52,.045);}
+.lab-run {background:#a31f34 !important;color:#fff !important;border-color:#a31f34 !important;}
+.lab-run:disabled {opacity:.55;cursor:not-allowed;}
+.lab-run:focus-visible,.lab-provider button:focus-visible {outline:2px solid #a31f34;outline-offset:3px;}
+"""
 with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) as app:
     language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True)
     @gr.render(inputs=language)
@@ -381,7 +413,21 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
         with gr.Tabs(selected=0):
             with gr.Tab(t('comparison'),id=0):
                 gr.Markdown(t('how'))
-                models=gr.CheckboxGroup(choices=MODELS+remote_choices(),value=MODELS,label=t('registry'),interactive=True)
+                models=gr.State(value=MODELS)
+                nv_choices=[m for m in remote_choices() if m.startswith("NVIDIA NIM:")]
+                cf_choices=[m for m in remote_choices() if m.startswith("Cloudflare Workers AI:")]
+                hf_choices=[m.model for m in CATALOG if m.provider=="Hugging Face Inference Providers"]
+                with gr.Accordion("Hugging Face local · "+str(len(MODELS)),open=True,elem_classes=["lab-provider"]):
+                    local_models=gr.CheckboxGroup(choices=MODELS,value=MODELS,label=t('registry'),interactive=True)
+                    group_buttons(local_models,MODELS,lang)
+                with gr.Accordion("NVIDIA NIM · "+str(len(nv_choices)),open=False,elem_classes=["lab-provider"]):
+                    nvidia_models=gr.CheckboxGroup(choices=nv_choices,value=[],label=t('registry'),interactive=True)
+                    group_buttons(nvidia_models,nv_choices,lang)
+                with gr.Accordion("Cloudflare Workers AI · "+str(len(cf_choices)),open=False,elem_classes=["lab-provider"]):
+                    cf_models=gr.CheckboxGroup(choices=cf_choices,value=[],label=t('registry'),interactive=bool(cf_choices))
+                    if cf_choices: group_buttons(cf_models,cf_choices,lang)
+                with gr.Accordion("Hugging Face hosted API · "+str(len(hf_choices))+" · Not configured",open=False,elem_classes=["lab-provider"]):
+                    gr.CheckboxGroup(choices=hf_choices,value=[],label="Not configured / Yapılandırılmadı",interactive=False)
                 size=gr.Radio(choices=['6','12','24'],value='6',label=t('size'),interactive=True)
                 gr.Markdown("### "+t("hosted_title")+"\n\n"+t("hosted_notice"))
                 gr.Markdown(t("hosted_configured") if configured_url() else t("hosted_unconfigured"))
@@ -390,8 +436,9 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                     password=gr.Textbox(label=t("hosted_password"),type="password",max_lines=1)
                     credits=gr.Checkbox(label=t("hosted_confirm"),value=False)
                 remote_state=gr.State(value=None)
+                batch_status=gr.Markdown(t_batch(lang,0),elem_classes=["lab-budget"])
                 hosted_status=gr.Markdown("")
-                button=gr.Button(t('run'),variant='primary')
+                button=gr.Button(t('run'),variant='primary',elem_classes=['lab-run'])
                 summary=gr.Markdown(t('empty'))
                 chart=gr.HTML(value='<p>'+t('chart_empty')+'</p>')
                 comparison=gr.Dataframe(headers=[t(k) for k in ['Model','Status','N','Correct','Accuracy','Macro F1','Missed conflicts','False conflict flags','Missed reviews','Invalid','Seconds']],interactive=False)
@@ -404,7 +451,8 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                 metrics=gr.JSON(label=t('metrics'))
                 gr.Markdown('### '+t('audit')+'\n\n'+t('audit_note'))
                 audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False)
-                models.change(gateway_ui_selection,inputs=[models,size],outputs=[hosted_auth,size,username,password,credits],queue=False,api_name=False)
+                for selection in (local_models,nvidia_models,cf_models):
+                    selection.change(gateway_ui_selection,inputs=[local_models,nvidia_models,cf_models,size,language],outputs=[models,hosted_auth,size,username,password,credits,batch_status,button],queue=False,api_name=False)
                 protected_submit=button.click(gateway_ui_prepare,inputs=[size,models,username,password,credits,language],
                     outputs=[remote_state,username,password,credits,hosted_status],queue=False,api_name=False)
                 # Queue the original GPU work separately; only sanitised remote rows enter State.
@@ -444,4 +492,4 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                     for provider in dict.fromkeys(row[0] for row in all_rows):
                         with gr.Tab(provider):
                             gr.Dataframe(value=[row for row in all_rows if row[0]==provider],headers=t('provider_headers').split('|'),interactive=False)
-app.queue(max_size=8).launch()
+app.queue(max_size=8).launch(css=ACADEMIC_CSS)

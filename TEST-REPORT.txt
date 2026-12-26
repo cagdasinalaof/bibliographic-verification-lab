@@ -1,3 +1,7 @@
+test_batch_cap_prevalidation (test_gateway.GatewayTests.test_batch_cap_prevalidation) ... ok
+test_batch_invalid_member_no_calls (test_gateway.GatewayTests.test_batch_invalid_member_no_calls) ... ok
+test_batch_partial_quota_stop (test_gateway.GatewayTests.test_batch_partial_quota_stop) ... ok
+test_batch_valid_and_stop (test_gateway.GatewayTests.test_batch_valid_and_stop) ... ok
 test_cloudflare_requires_opt_in_and_exact_model (test_gateway.GatewayTests.test_cloudflare_requires_opt_in_and_exact_model) ... ok
 test_exact_request_and_rows_sanitised (test_gateway.GatewayTests.test_exact_request_and_rows_sanitised) ... ok
 test_fixed_endpoint (test_gateway.GatewayTests.test_fixed_endpoint) ... ok
@@ -27,6 +31,6 @@ test_parse_missing_and_reasoning (test_hosted.TestHosted.test_parse_missing_and_
 test_safety_gate (test_hosted.TestHosted.test_safety_gate) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.044s
+Ran 31 tests in 0.046s
 
 OK

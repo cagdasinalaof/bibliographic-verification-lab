@@ -12,7 +12,7 @@ from unittest.mock import patch
 from benchmark_core import CASES,MODELS,DATASET_VERSION,HEADERS,LABELS,analyse,pairwise,AUDIT_HEADERS
 from gateway_client import (
     APPROVED_GATEWAY_URL,configured_url,remote_choices,submit_remote,
-    GatewayError,MAX_CASES,MAX_TOKENS,NoRedirect
+    GatewayError,MAX_CASES,MAX_TOKENS,NoRedirect,submit_many,MAX_HOSTED_MODELS
 )
 N="NVIDIA NIM:nvidia/nemotron-3.5-lightning-30b-a3b"
 CF="Cloudflare Workers AI:@cf/meta/llama-3.2-1b-instruct"
@@ -36,12 +36,12 @@ def mock_transport(url,payload,auth):
 def ns_for_ui():
     """Compile only pure orchestration functions, not Gradio/GPU runtime."""
     tree=ast.parse((ROOT/"app.py").read_text(encoding="utf-8"))
-    funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in {"gateway_ui_prepare","gateway_ui_selection","run_suite"}]
+    funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in {"gateway_ui_prepare","gateway_ui_selection","run_suite","t_batch"}]
     gr=SimpleNamespace(update=lambda **kw:kw,Error=RuntimeError)
     ns=dict(MODELS=MODELS,CASES=CASES,DATASET_VERSION=DATASET_VERSION,HEADERS=HEADERS,LABELS=LABELS,
             analyse=analyse,pairwise=pairwise,AUDIT_HEADERS=AUDIT_HEADERS,remote_choices=remote_choices,
             hosted_selected=lambda selected:[m for m in selected if m not in MODELS],
-            submit_remote=submit_remote,tr=lambda k,l:k,gr=gr,loaded={m:True for m in MODELS},
+            submit_remote=submit_remote,submit_many=submit_many,MAX_HOSTED_MODELS=MAX_HOSTED_MODELS,tr=lambda k,l:k,gr=gr,loaded={m:True for m in MODELS},
             load_errors={},infer_one=lambda m,n:([[m,*c,c[-1],c[-1],"Correct"] for c in CASES[:int(n)]],1.0),
             chart_html=lambda reports,lang:"chart",provenance=lambda:{},tempfile=tempfile,
             Path=Path,csv=csv,json=json,transformers=SimpleNamespace(__version__="mock"),
@@ -127,13 +127,14 @@ class GatewayTests(unittest.TestCase):
         self.assertIsNone(NoRedirect().redirect_request(None,None,302,"",{},"https://other.example"))
     def test_ui_clears_secrets_and_forces_six(self):
         ns=ns_for_ui()
-        ns["submit_remote"]=lambda *a:make_result()
+        ns["submit_many"]=lambda *a:make_result()
         remote,username,password,credits,msg=ns["gateway_ui_prepare"](6,[N],USER,PASS,True,"en")
         self.assertEqual((username,password,credits),("","",False))
-        visible,size,*clear=ns["gateway_ui_selection"]([MODELS[0],N],"24")
+        selected,visible,size,*clear=ns["gateway_ui_selection"]([MODELS[0]],[N],[],"24","en")
         self.assertEqual(visible,{"visible":True});self.assertEqual(size,{"value":"6","interactive":False})
-        self.assertEqual(clear,["","",False])
-        visible,size,*_=ns["gateway_ui_selection"]([MODELS[0]],"24")
+        self.assertEqual(clear[:3],["","",False])
+        self.assertIn("6",clear[3]);self.assertTrue(clear[4]["interactive"])
+        selected,visible,size,*_=ns["gateway_ui_selection"]([MODELS[0]],[],[],"24","en")
         self.assertEqual(size,{"value":"24","interactive":True});self.assertFalse(visible["visible"])
     def test_mixed_final_metrics_same_cases_and_partial_excluded(self):
         ns=ns_for_ui()
@@ -151,9 +152,41 @@ class GatewayTests(unittest.TestCase):
                 if kind=="complete":self.assertEqual(pairs[0][2],6)
                 else:self.assertIsNone(metrics[1]["score"])
                 self.assertNotIn(PASS,Path(result[7]).read_text(encoding="utf-8"))
+    def test_batch_cap_prevalidation(self):
+        calls=[]
+        def fake(*args): calls.append(args)
+        selected=remote_choices(ENV)[:11]
+        r=submit_many(6,selected,USER,PASS,True,env=ENV,transport=fake)
+        self.assertEqual(r["error"],"too_many_hosted_models")
+        self.assertFalse(calls)
+    def test_batch_valid_and_stop(self):
+        calls=[]
+        chosen=remote_choices(ENV)[:3]
+        def fake(url,payload,auth):
+            key="NVIDIA NIM:"+payload["model"];calls.append(key)
+            if len(calls)==2:raise GatewayError("quota_or_rate_limit")
+            return make_result(key)
+        r=submit_many(6,chosen,USER,PASS,True,env=ENV,transport=fake)
+        self.assertEqual(calls,chosen[:2])
+        self.assertEqual(r["results"][chosen[0]]["status"],"complete")
+        self.assertEqual(r["results"][chosen[2]]["error"],"not_started_after_stop")
+        self.assertNotIn(PASS,json.dumps(r))
+    def test_batch_invalid_member_no_calls(self):
+        r=submit_many(6,[N,"arbitrary"],USER,PASS,True,env=ENV,transport=lambda *_:self.fail("called"))
+        self.assertEqual(r["error"],"model_not_allowlisted")
+    def test_batch_partial_quota_stop(self):
+        chosen=remote_choices(ENV)[:2];calls=[]
+        def fake(url,payload,auth):
+            calls.append(payload)
+            r=make_result(chosen[0],2,"partial");r["audit"][1]["http_status"]=429
+            return r
+        r=submit_many(6,chosen,USER,PASS,True,env=ENV,transport=fake)
+        self.assertEqual(len(calls),1);self.assertEqual(r["results"][chosen[1]]["error"],"not_started_after_stop")
     def test_source_wiring(self):
         s=(ROOT/"app.py").read_text(encoding="utf-8")
-        self.assertIn('choices=MODELS+remote_choices()',s)
+        self.assertIn('with gr.Accordion("NVIDIA NIM',s)
+        self.assertIn('with gr.Accordion("Cloudflare Workers AI',s)
+        self.assertIn('with gr.Accordion("Hugging Face hosted API',s)
         self.assertIn('own_models=gr.CheckboxGroup(choices=MODELS,value=MODELS',s)
         self.assertIn('type="password"',s)
         self.assertIn('analytics_enabled=False',s)
