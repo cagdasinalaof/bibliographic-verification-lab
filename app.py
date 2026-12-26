@@ -606,7 +606,7 @@ ACADEMIC_CSS += """
   width:100%!important; max-width:100%!important; margin:0!important; box-sizing:border-box!important;
 }
 .gradio-container .bvl-topline {
-  display:grid!important; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
   align-items:stretch!important; width:100%!important; min-width:0!important;
   max-width:100%!important; gap:14px!important; margin:0!important; box-sizing:border-box!important;
 }
@@ -626,12 +626,14 @@ ACADEMIC_CSS += """
 .gradio-container #bvl-account .bvl-account-status p {margin:0!important;}
 .gradio-container #bvl-account .bvl-account-actions {
   display:flex!important; flex-wrap:wrap!important; flex-direction:row!important;
+  align-items:stretch!important; align-content:stretch!important;
   width:100%!important; gap:8px!important; min-width:0!important; max-width:100%!important;
 }
 .gradio-container #bvl-account .bvl-account-actions button {
-  flex:1 1 112px!important; min-width:0!important; max-width:100%!important;
-  white-space:normal!important; overflow-wrap:anywhere; min-height:42px!important;
-  padding:8px 10px!important; box-sizing:border-box!important; text-align:center;
+  display:flex!important; align-items:center!important; justify-content:center!important; align-self:stretch!important;
+  flex:1 0 auto!important; min-width:max-content!important; max-width:100%!important;
+  white-space:nowrap!important; overflow-wrap:normal!important; min-height:48px!important; height:auto!important;
+  padding:10px 14px!important; box-sizing:border-box!important; text-align:center; line-height:1.35!important;
 }
 .gradio-container #bvl-account .bvl-account-message:empty {display:none!important;}
 .gradio-container .bvl-nav {width:100%!important; max-width:100%!important; margin:0!important;}
@@ -694,7 +696,7 @@ ACADEMIC_CSS += """
 .gradio-container #bvl-login-submit {
   background:#f4c84b!important; color:#17212d!important;
   border:1px solid #be930c!important; border-radius:7px!important;
-  font-weight:750!important; min-height:42px!important;
+  font-weight:750!important; min-height:48px!important;
 }
 .gradio-container #bvl-account .bvl-account-actions #bvl-login-btn:hover:enabled,
 .gradio-container #bvl-login-submit:hover:enabled {background:#ffd969!important;}
@@ -704,9 +706,16 @@ ACADEMIC_CSS += """
 .gradio-container #bvl-account .bvl-account-actions #bvl-login-btn:disabled {
   background:#b39a56!important;color:#17212d!important;border-color:#b39a56!important;
 }
-@media(max-width:900px){
+@media(max-width:1100px){
   .gradio-container .bvl-topline {grid-template-columns:minmax(0,1fr)!important; gap:10px!important;}
+}
+@media(max-width:900px){
   .gradio-container .bvl-nav > .tab-wrapper > [role="tablist"] > button {flex:0 1 auto!important;}
+}
+@media(max-width:560px){
+  .gradio-container #bvl-account .bvl-account-actions button {
+    flex:1 1 145px!important; min-width:0!important; white-space:normal!important; overflow-wrap:anywhere!important;
+  }
 }
 @media(max-width:480px){
   .gradio-container .bvl-nav > .tab-wrapper {padding:6px!important;}
@@ -860,8 +869,24 @@ def session_modal_prepare(size,selected,user,password,confirm,lang,state):
 
 ACADEMIC_CSS += """
 .gradio-container .bvl-admin-panel {width:100%!important; min-width:0!important; max-width:100%!important; box-sizing:border-box!important; gap:16px!important;}
-.gradio-container .bvl-admin-toolbar {display:flex!important; flex-wrap:wrap!important; justify-content:flex-end!important; gap:8px!important;}
-.gradio-container .bvl-admin-toolbar button {min-height:44px!important; flex:0 1 180px!important; min-width:0!important; white-space:normal!important;}
+.gradio-container #bvl-admin-page .bvl-admin-toolbar {
+  display:flex!important; flex-wrap:wrap!important; justify-content:flex-end!important; align-items:stretch!important;
+  width:100%!important; min-width:0!important; max-width:100%!important; margin:0!important;
+  padding:12px 18px!important; gap:12px!important; box-sizing:border-box!important;
+  background:var(--bvl-paper)!important; border:1px solid var(--bvl-line)!important; border-radius:10px!important;
+}
+.gradio-container #bvl-admin-page .bvl-admin-toolbar button {
+  display:flex!important; flex:0 0 280px!important; align-items:center!important; justify-content:center!important; align-self:stretch!important;
+  min-width:min(100%,280px)!important; max-width:100%!important; min-height:52px!important; height:auto!important; padding:12px 20px!important;
+  white-space:nowrap!important; overflow-wrap:normal!important; text-overflow:clip!important;
+  line-height:1.35!important; font-weight:700!important; text-align:center; box-sizing:border-box!important;
+  background:var(--bvl-bg)!important; color:var(--bvl-ink)!important; border:1px solid var(--bvl-line)!important; border-radius:8px!important;
+}
+.gradio-container #bvl-admin-page .bvl-admin-toolbar button:hover:enabled {background:var(--bvl-accent-tint)!important; border-color:var(--bvl-accent)!important;}
+.gradio-container #bvl-admin-page .bvl-admin-toolbar button.primary {
+  background:var(--bvl-accent)!important; color:#fff!important; border-color:var(--bvl-accent)!important;
+}
+.gradio-container #bvl-admin-page .bvl-admin-toolbar button.primary:hover:enabled {background:var(--bvl-accent-hover)!important;}
 .gradio-container .bvl-admin-dashboard {display:grid; grid-template-columns:minmax(0,1fr); width:100%; min-width:0; gap:16px; color:var(--bvl-ink); box-sizing:border-box;}
 .gradio-container .bvl-admin-heading,.gradio-container .bvl-admin-section,.gradio-container .bvl-admin-metrics article {background:var(--bvl-paper); border:1px solid var(--bvl-line); border-radius:10px; min-width:0; box-sizing:border-box;}
 .gradio-container .bvl-admin-heading {padding:clamp(20px,3vw,34px); border-top:5px solid var(--bvl-accent);}
@@ -885,7 +910,11 @@ ACADEMIC_CSS += """
 .gradio-container .bvl-admin-scroll .bvl-admin-empty {text-align:center; color:var(--bvl-muted); padding:24px!important;}
 .gradio-container .bvl-admin-privacy p {line-height:1.65; color:var(--bvl-muted);}
 .gradio-container .bvl-admin-sr {position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
-@media(max-width:620px){.gradio-container .bvl-admin-toolbar button {flex:1 1 130px!important;}.gradio-container .bvl-admin-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}.gradio-container .bvl-admin-metrics article {padding:12px;}}
+@media(max-width:680px){
+  .gradio-container #bvl-admin-page .bvl-admin-toolbar {padding:10px 12px!important;}
+  .gradio-container #bvl-admin-page .bvl-admin-toolbar button {flex:1 1 100%!important; min-width:0!important; white-space:normal!important; overflow-wrap:anywhere!important;}
+}
+@media(max-width:620px){.gradio-container .bvl-admin-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}.gradio-container .bvl-admin-metrics article {padding:12px;}}
 """
 
 # Dedicated administrative view: server-authenticated, read-only and deliberately data-minimizing.
