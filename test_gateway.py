@@ -36,11 +36,11 @@ def mock_transport(url,payload,auth):
 def ns_for_ui():
     """Compile only pure orchestration functions, not Gradio/GPU runtime."""
     tree=ast.parse((ROOT/"app.py").read_text(encoding="utf-8"))
-    funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in {"gateway_ui_prepare","gateway_ui_selection","run_suite","t_batch","modal_prepare","close_modal","modal_text"}]
+    funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in {"gateway_ui_prepare","gateway_ui_selection","run_suite","t_batch"}]
     gr=SimpleNamespace(update=lambda **kw:kw,Error=RuntimeError)
     ns=dict(MODELS=MODELS,CASES=CASES,DATASET_VERSION=DATASET_VERSION,HEADERS=HEADERS,LABELS=LABELS,
             analyse=analyse,pairwise=pairwise,AUDIT_HEADERS=AUDIT_HEADERS,remote_choices=remote_choices,
-            hosted_selected=lambda selected:[m for m in (selected or []) if m not in MODELS],
+            hosted_selected=lambda selected:[m for m in selected if m not in MODELS],
             submit_remote=submit_remote,submit_many=submit_many,MAX_HOSTED_MODELS=MAX_HOSTED_MODELS,tr=lambda k,l:k,gr=gr,loaded={m:True for m in MODELS},
             load_errors={},infer_one=lambda m,n:([[m,*c,c[-1],c[-1],"Correct"] for c in CASES[:int(n)]],1.0),
             chart_html=lambda reports,lang:"chart",provenance=lambda:{},tempfile=tempfile,
@@ -133,7 +133,7 @@ class GatewayTests(unittest.TestCase):
         selected,visible,size,*clear=ns["gateway_ui_selection"]([MODELS[0]],[N],[],"24","en")
         self.assertEqual(visible,{"visible":True});self.assertEqual(size,{"value":"6","interactive":False})
         self.assertEqual(clear[:3],["","",False])
-        self.assertIn("6",clear[3]);self.assertFalse(clear[4]["visible"]);self.assertTrue(clear[5]["visible"])
+        self.assertIn("6",clear[3]);self.assertTrue(clear[4]["interactive"])
         selected,visible,size,*_=ns["gateway_ui_selection"]([MODELS[0]],[],[],"24","en")
         self.assertEqual(size,{"value":"24","interactive":True});self.assertFalse(visible["visible"])
     def test_mixed_final_metrics_same_cases_and_partial_excluded(self):
@@ -182,21 +182,6 @@ class GatewayTests(unittest.TestCase):
             return r
         r=submit_many(6,chosen,USER,PASS,True,env=ENV,transport=fake)
         self.assertEqual(len(calls),1);self.assertEqual(r["results"][chosen[1]]["error"],"not_started_after_stop")
-    def test_modal_first_selection_close_and_clear(self):
-        ns=ns_for_ui()
-        state=ns["gateway_ui_selection"]([MODELS[0]],[N],[],"24","en",MODELS)
-        self.assertTrue(state[1]["visible"]);self.assertFalse(state[7]["visible"]);self.assertTrue(state[8]["visible"])
-        second=ns["gateway_ui_selection"]([MODELS[0]],[N],[],"6","en",[N])
-        self.assertFalse(second[1]["visible"]);self.assertTrue(second[8]["visible"])
-        self.assertEqual(ns["close_modal"](),({"visible":False},"","",False))
-        ns["submit_many"]=lambda *args:{"status":"complete"}
-        result=ns["modal_prepare"](6,[N],USER,PASS,True,"en")
-        self.assertEqual(result[1:4],("","",False));self.assertEqual(result[-1],{"visible":False})
-    def test_modal_access_disabled(self):
-        s=(ROOT/"app.py").read_text()
-        self.assertIn('request_access=gr.Button(modal_text(lang,4),interactive=False)',s)
-        self.assertIn('aria-modal',s)
-        self.assertNotIn('request_access.click',s)
     def test_source_wiring(self):
         s=(ROOT/"app.py").read_text(encoding="utf-8")
         self.assertIn('with gr.Accordion("NVIDIA NIM',s)
@@ -205,7 +190,7 @@ class GatewayTests(unittest.TestCase):
         self.assertIn('own_models=gr.CheckboxGroup(choices=MODELS,value=MODELS',s)
         self.assertIn('type="password"',s)
         self.assertIn('analytics_enabled=False',s)
-        self.assertIn('outputs=[remote_state,username,password,credits,hosted_status,hosted_auth],queue=False',s)
+        self.assertIn('outputs=[remote_state,username,password,credits,hosted_status],queue=False',s)
         self.assertIn('inputs=[size,models,language,remote_state]',s)
         self.assertNotIn('print(password',s)
 
