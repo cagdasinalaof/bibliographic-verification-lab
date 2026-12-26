@@ -291,12 +291,33 @@ def gateway_ui_prepare(size,selected,username,password,confirm,lang):
     return result,"","",False,message
 
 
-def gateway_ui_selection(local,nvidia,cloudflare,size,lang):
+def gateway_ui_selection(local,nvidia,cloudflare,size,lang,previous=None):
     selected=(local or [])+(nvidia or [])+(cloudflare or [])
     count=len(hosted_selected(selected))
     remote=count>0
     notice=t_batch(lang,count,len(local or []))
-    return selected,gr.update(visible=remote),gr.update(value="6" if remote else size,interactive=not remote),"","",False,notice,gr.update(interactive=bool(selected) and count<=MAX_HOSTED_MODELS)
+    first_remote=remote and not hosted_selected(previous)
+    permitted=bool(selected) and count<=MAX_HOSTED_MODELS
+    return (selected,gr.update(visible=first_remote and permitted),gr.update(value="6" if remote else size,interactive=not remote),
+            "","",False,notice,gr.update(visible=not remote,interactive=permitted),gr.update(visible=remote,interactive=permitted),notice)
+
+
+def modal_text(lang,index):
+    texts={
+        "en":("Protected model access","Review access & run","Sign in and run comparison","Back to model selection","Request access","Access applications are not open yet. No personal data is collected."),
+        "tr":("Korumalı model erişimi","Erişimi incele ve çalıştır","Giriş yap ve karşılaştır","Model seçimine dön","Erişim başvurusu","Erişim başvuruları henüz açık değil. Kişisel veri toplanmaz."),
+        "ko":("보호된 모델 접근","접근 검토 및 실행","로그인 및 비교 실행","모델 선택으로 돌아가기","접근 신청","아직 신청을 받지 않습니다. 개인정보를 수집하지 않습니다."),
+        "fr":("Accès protégé aux modèles","Vérifier l’accès et exécuter","Se connecter et comparer","Revenir à la sélection","Demander un accès","Les demandes ne sont pas encore ouvertes. Aucune donnée personnelle n'est collectée."),
+        "zh":("受保护的模型访问","审核访问并运行","登录并运行比较","返回模型选择","申请访问","访问申请暂未开放。不收集个人数据。")}
+    return texts.get(lang,texts["en"])[index]
+
+
+def close_modal():
+    return gr.update(visible=False),"","",False
+
+
+def modal_prepare(size,selected,username,password,confirm,lang):
+    return (*gateway_ui_prepare(size,selected,username,password,confirm,lang),gr.update(visible=False))
 
 
 def t_batch(lang,count,local_count=3):
@@ -403,6 +424,11 @@ ACADEMIC_CSS = """
 .lab-run {background:#a31f34 !important;color:#fff !important;border-color:#a31f34 !important;}
 .lab-run:disabled {opacity:.55;cursor:not-allowed;}
 .lab-run:focus-visible,.lab-provider button:focus-visible {outline:2px solid #a31f34;outline-offset:3px;}
+.lab-modal-overlay {position:fixed !important;inset:0 !important;width:100vw !important;height:100dvh !important;z-index:9999 !important;
+background:rgba(17,24,39,.68) !important;align-items:center !important;justify-content:center !important;padding:16px !important;box-sizing:border-box !important;overflow:auto !important;}
+.lab-modal-card {width:min(640px,100%) !important;max-height:calc(100dvh - 32px) !important;overflow:auto !important;
+flex:none !important;background:var(--body-background-fill) !important;border:1px solid var(--border-color-primary) !important;box-shadow:0 20px 60px rgba(0,0,0,.3) !important;border-radius:14px !important;padding:24px !important;gap:12px !important;}
+@media(max-width:550px){.lab-modal-card{padding:15px !important;}.lab-modal-overlay{padding:8px !important;}}
 """
 with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) as app:
     language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True)
@@ -431,14 +457,24 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                 size=gr.Radio(choices=['6','12','24'],value='6',label=t('size'),interactive=True)
                 gr.Markdown("### "+t("hosted_title")+"\n\n"+t("hosted_notice"))
                 gr.Markdown(t("hosted_configured") if configured_url() else t("hosted_unconfigured"))
-                with gr.Column(visible=False) as hosted_auth:
-                    username=gr.Textbox(label=t("hosted_user"),max_lines=1)
-                    password=gr.Textbox(label=t("hosted_password"),type="password",max_lines=1)
-                    credits=gr.Checkbox(label=t("hosted_confirm"),value=False)
+                with gr.Column(visible=False,elem_classes=["lab-modal-overlay"],elem_id="lab-access-overlay") as hosted_auth:
+                    with gr.Column(elem_classes=["lab-modal-card"],elem_id="lab-access-dialog"):
+                        gr.Markdown("## "+modal_text(lang,0))
+                        gr.Markdown(t("hosted_notice"))
+                        modal_budget=gr.Markdown(t_batch(lang,0),elem_classes=["lab-budget"])
+                        username=gr.Textbox(label=t("hosted_user"),max_lines=1)
+                        password=gr.Textbox(label=t("hosted_password"),type="password",max_lines=1)
+                        credits=gr.Checkbox(label=t("hosted_confirm"),value=False)
+                        modal_submit=gr.Button(modal_text(lang,2),variant="primary",elem_classes=["lab-run"])
+                        with gr.Row():
+                            modal_close=gr.Button(modal_text(lang,3),elem_id="lab-access-close")
+                            request_access=gr.Button(modal_text(lang,4),interactive=False)
+                        gr.Markdown(modal_text(lang,5))
                 remote_state=gr.State(value=None)
                 batch_status=gr.Markdown(t_batch(lang,0),elem_classes=["lab-budget"])
                 hosted_status=gr.Markdown("")
                 button=gr.Button(t('run'),variant='primary',elem_classes=['lab-run'])
+                open_access=gr.Button(modal_text(lang,1),variant='primary',visible=False,elem_classes=['lab-run'],elem_id="lab-open-access")
                 summary=gr.Markdown(t('empty'))
                 chart=gr.HTML(value='<p>'+t('chart_empty')+'</p>')
                 comparison=gr.Dataframe(headers=[t(k) for k in ['Model','Status','N','Correct','Accuracy','Macro F1','Missed conflicts','False conflict flags','Missed reviews','Invalid','Seconds']],interactive=False)
@@ -452,9 +488,13 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                 gr.Markdown('### '+t('audit')+'\n\n'+t('audit_note'))
                 audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False)
                 for selection in (local_models,nvidia_models,cf_models):
-                    selection.change(gateway_ui_selection,inputs=[local_models,nvidia_models,cf_models,size,language],outputs=[models,hosted_auth,size,username,password,credits,batch_status,button],queue=False,api_name=False)
-                protected_submit=button.click(gateway_ui_prepare,inputs=[size,models,username,password,credits,language],
-                    outputs=[remote_state,username,password,credits,hosted_status],queue=False,api_name=False)
+                    selection.change(gateway_ui_selection,inputs=[local_models,nvidia_models,cf_models,size,language,models],
+                                     outputs=[models,hosted_auth,size,username,password,credits,batch_status,button,open_access,modal_budget],queue=False,api_name=False)
+                open_access.click(lambda:gr.update(visible=True),outputs=hosted_auth,queue=False,api_name=False)
+                modal_close.click(close_modal,outputs=[hosted_auth,username,password,credits],queue=False,api_name=False)
+                button.click(run_suite,inputs=[size,models,language],outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file,audit],concurrency_limit=1,api_name=False)
+                protected_submit=modal_submit.click(modal_prepare,inputs=[size,models,username,password,credits,language],
+                    outputs=[remote_state,username,password,credits,hosted_status,hosted_auth],queue=False,api_name=False)
                 # Queue the original GPU work separately; only sanitised remote rows enter State.
                 protected_submit.then(run_suite,inputs=[size,models,language,remote_state],
                     outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file,audit],concurrency_limit=1,api_name=False)
@@ -492,4 +532,30 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                     for provider in dict.fromkeys(row[0] for row in all_rows):
                         with gr.Tab(provider):
                             gr.Dataframe(value=[row for row in all_rows if row[0]==provider],headers=t('provider_headers').split('|'),interactive=False)
-app.queue(max_size=8).launch(css=ACADEMIC_CSS)
+MODAL_JS = r"""
+() => {
+  let previousFocus=null, wasOpen=false;
+  const lookup=(id)=>document.querySelector('#'+id);
+  const active=()=>{const e=lookup('lab-access-overlay');return e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';};
+  const scan=()=>{
+    const d=lookup('lab-access-dialog');const open=!!active();
+    if(d){d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Protected model access');}
+    if(open&&!wasOpen){previousFocus=document.activeElement;requestAnimationFrame(()=>d?.querySelector('input,button')?.focus());}
+    if(!open&&wasOpen){requestAnimationFrame(()=>{if(previousFocus?.isConnected)previousFocus.focus();});}
+    wasOpen=open;
+  };
+  const observer=new MutationObserver(scan);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
+  document.addEventListener('keydown',(e)=>{
+    if(!active())return;
+    const d=lookup('lab-access-dialog');if(!d)return;
+    if(e.key==='Escape'){e.preventDefault();const close=lookup('lab-access-close');(close?.matches('button')?close:close?.querySelector('button'))?.click();}
+    if(e.key==='Tab'){const controls=[...d.querySelectorAll('button,input,textarea,select,[tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);
+      if(!controls.length)return;const first=controls[0],last=controls[controls.length-1];
+      if(e.shiftKey&&(document.activeElement===first||!d.contains(document.activeElement))){e.preventDefault();last.focus();}
+      if(!e.shiftKey&&(document.activeElement===last||!d.contains(document.activeElement))){e.preventDefault();first.focus();}
+    }
+  });
+  scan();
+}
+"""
+app.queue(max_size=8).launch(css=ACADEMIC_CSS,js=MODAL_JS)
