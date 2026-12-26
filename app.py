@@ -77,9 +77,9 @@ for model_id in MODELS:
 
 @spaces.GPU(duration=40)
 @torch.inference_mode()
-def infer_one(model_id, size):
+def infer_one(model_id, size, custom_cases=None):
     tokenizer, llm = loaded[model_id]
-    cases=CASES[:int(size)]
+    cases=CASES[:int(size)] if custom_cases is None else custom_cases
     rows=[]
     start=time.monotonic()
     for offset in range(0,len(cases),6):
@@ -112,6 +112,217 @@ def analyse(model_id,rows,elapsed):
 
 
 from locales import LANGUAGES, tr
+# Additional research interface translations.
+from locales import TEXT, LANG_CODES
+EXTRA_ROWS = [
+  [
+    "own",
+    "Try your own fictional record",
+    "Kendi kurmaca kaydını dene",
+    "가상 기록 직접 테스트",
+    "Tester une notice fictive",
+    "测试自定义虚构记录"
+  ],
+  [
+    "own_note",
+    "Enter fictional book metadata only. No real people, personal or confidential information. Blank fields mean missing; this is an illustrative comparison, not part of the fixed benchmark.",
+    "Yalnızca kurmaca kitap bilgisi girin; kişisel veya gizli veri girmeyin. Boş alan eksik bilgi demektir. Bu karşılaştırma sabit test veri setine dahil değildir.",
+    "가상 도서 정보만 입력하세요. 개인 정보나 기밀 정보는 입력하지 마세요. 빈 칸은 누락으로 처리되며 고정 벤치마크에 포함되지 않습니다.",
+    "N’utilisez que des métadonnées de livres fictifs, sans données personnelles ou confidentielles. Un champ vide est manquant. Ce test ne fait pas partie du benchmark fixe.",
+    "仅输入虚构图书信息，不含个人或机密信息。空字段视为缺失；此测试不属于固定基准。"
+  ],
+  [
+    "book_title",
+    "Book title",
+    "Kitap başlığı",
+    "도서 제목",
+    "Titre du livre",
+    "书名"
+  ],
+  [
+    "year",
+    "Publication year",
+    "Yayın yılı",
+    "발행 연도",
+    "Année de publication",
+    "出版年份"
+  ],
+  [
+    "pages",
+    "Pages",
+    "Sayfa sayısı",
+    "페이지 수",
+    "Pages",
+    "页数"
+  ],
+  [
+    "own_run",
+    "Compare this record",
+    "Bu kaydı karşılaştır",
+    "이 기록 비교",
+    "Comparer cette notice",
+    "比较此记录"
+  ],
+  [
+    "own_invalid",
+    "Use short fictional titles without semicolons/newlines and valid positive years/pages, or leave fields blank.",
+    "Noktalı virgül veya satır sonu içermeyen kısa kurmaca başlık, pozitif yıl/sayfa sayısı girin veya boş bırakın.",
+    "세미콜론 또는 줄바꿈 없는 짧은 가상 제목과 양의 연도 및 페이지 수를 입력하거나 비워 두세요.",
+    "Saisissez des titres fictifs courts sans point-virgule ni saut de ligne, et des nombres positifs, ou laissez vide.",
+    "请输入不含分号或换行的简短虚构标题及正整数，或留空。"
+  ],
+  [
+    "audit",
+    "Model agreement and joint errors",
+    "Model uyumu ve ortak hatalar",
+    "모델 일치 및 공동 오류",
+    "Accord et erreurs conjointes",
+    "模型一致性与共同错误"
+  ],
+  [
+    "audit_note",
+    "Agreement is not proof of correctness. Pairwise counts compare complete runs on common cases; invalid output counts as incorrect. No human results are claimed.",
+    "Uzlaşma doğruluk kanıtı değildir. İkili sayımlar ortak vakalardaki tamamlanmış çalışmaları karşılaştırır; geçersiz yanıtlar yanlış sayılır. İnsan sonucu iddiası yoktur.",
+    "일치는 정답을 보장하지 않습니다. 공통 사례의 완료된 실행을 비교하며 무효 출력은 오답입니다. 인간 결과에 대한 주장은 없습니다.",
+    "Un accord ne prouve pas la justesse. Les paires comparent les exécutions terminées sur des cas communs ; les sorties invalides sont des erreurs. Aucun résultat humain.",
+    "一致不代表正确。两两比较共同案例上的已完成运行；无效输出计为错误。没有人类实验结论。"
+  ],
+  [
+    "model_a",
+    "Model A",
+    "Model A",
+    "모델 A",
+    "Modèle A",
+    "模型 A"
+  ],
+  [
+    "model_b",
+    "Model B",
+    "Model B",
+    "모델 B",
+    "Modèle B",
+    "模型 B"
+  ],
+  [
+    "common",
+    "Common cases",
+    "Ortak vakalar",
+    "공통 사례",
+    "Cas communs",
+    "共同案例"
+  ],
+  [
+    "agree",
+    "Same prediction",
+    "Aynı tahmin",
+    "동일 예측",
+    "Même prédiction",
+    "预测相同"
+  ],
+  [
+    "both_correct",
+    "Both correct",
+    "İkisi de doğru",
+    "둘 다 정답",
+    "Tous deux corrects",
+    "均正确"
+  ],
+  [
+    "both_wrong",
+    "Both wrong",
+    "İkisi de yanlış",
+    "둘 다 오답",
+    "Tous deux incorrects",
+    "均错误"
+  ],
+  [
+    "a_only",
+    "Only A correct",
+    "Yalnız A doğru",
+    "A만 정답",
+    "A seul correct",
+    "仅 A 正确"
+  ],
+  [
+    "b_only",
+    "Only B correct",
+    "Yalnız B doğru",
+    "B만 정답",
+    "B seul correct",
+    "仅 B 正确"
+  ],
+  [
+    "provenance",
+    "Reproducibility metadata",
+    "Tekrarlanabilirlik bilgileri",
+    "재현성 메타데이터",
+    "Métadonnées de reproductibilité",
+    "可复现性元数据"
+  ],
+  [
+    "reference_only",
+    "Rule-based reference",
+    "Kural tabanlı referans",
+    "규칙 기반 기준",
+    "Référence par règles",
+    "基于规则的参考"
+  ]
+]
+for i, code in enumerate(LANG_CODES):
+    TEXT[code].update({row[0]:row[i+1] for row in EXTRA_ROWS})
+
+
+def pairwise(rows):
+    from itertools import combinations
+    by_model={}
+    for r in rows:
+        by_model.setdefault(r[0],{})[r[1]]=(r[5],r[6])
+    output=[]
+    for a,b in combinations(by_model,2):
+        pairs=[(by_model[a][k],by_model[b][k]) for k in sorted(by_model[a].keys() & by_model[b].keys())]
+        ac=[x[0]==x[1] for x,y in pairs]; bc=[y[0]==y[1] for x,y in pairs]
+        output.append([a,b,len(pairs),sum(x[1]==y[1] for x,y in pairs),sum(x and y for x,y in zip(ac,bc)),sum(not x and not y for x,y in zip(ac,bc)),sum(x and not y for x,y in zip(ac,bc)),sum(y and not x for x,y in zip(ac,bc))])
+    return output
+
+AUDIT_HEADERS=['model_a','model_b','common','agree','both_correct','both_wrong','a_only','b_only']
+
+def provenance():
+    import hashlib
+    return {'dataset_version':DATASET_VERSION,'rule_sha256':hashlib.sha256(RULE.encode()).hexdigest(),'model_revisions':{m:getattr(llm.config,'_commit_hash',None) for m,(_,llm) in loaded.items()},'max_new_tokens':12,'decoding':'greedy','transformers':transformers.__version__,'torch':str(torch.__version__)}
+
+def custom_record(title,year,pages):
+    title=(title or '').strip()
+    if len(title)>150 or ';' in title or any(ord(c)<32 for c in title): raise ValueError('title')
+    def integer(value):
+        value=(value or '').strip()
+        if value in ('','-'): return '-'
+        if not re.fullmatch(r'[0-9]{1,6}',value) or int(value)<1: raise ValueError('integer')
+        return value
+    return '; '.join([title or '-',integer(year),integer(pages)])
+
+def run_custom(at,ay,ap,bt,by,bp,selected,lang):
+    t=lambda k: tr(k,lang)
+    try:
+        a=custom_record(at,ay,ap); b=custom_record(bt,by,bp)
+    except ValueError:
+        raise gr.Error(t('own_invalid'))
+    selected=[m for m in MODELS if m in selected]
+    if not selected: raise gr.Error(t('choose'))
+    gold=reference(a,b)
+    case=[('U01','Custom fictional example',a,b,gold)]
+    rows=[]; results=[]
+    for model in selected:
+        try:
+            if model not in loaded: raise RuntimeError('unavailable')
+            pred,elapsed=infer_one(model,1,case)
+            r=pred[0]
+            rows.append(r)
+            results.append([model,t(r[6]),t(r[8]),round(elapsed,3),t('complete')])
+        except Exception as e:
+            results.append([model,None,None,None,t('failure')+': '+type(e).__name__])
+    return t('reference_only')+': **'+t(gold)+'**',results,pairwise(rows)
+
+
 
 def chart_html(reports, lang):
     from html import escape
@@ -156,11 +367,15 @@ def run_suite(size,selected,lang):
         csv_path=run_folder/(prefix+'_cases.csv'); json_path=run_folder/(prefix+'_metrics.json')
         with csv_path.open('w',encoding='utf-8-sig',newline='') as f:
             w=csv.writer(f); w.writerow(['Model']+HEADERS); w.writerows(all_rows)
-        json_path.write_text(json.dumps({'dataset':DATASET_VERSION,'transformers':transformers.__version__,'torch':str(torch.__version__),'request_n':int(size),'selected_models':selected,'decoding':'greedy','results':reports,'limitation':'Illustrative synthetic cases only; no claims of generalisation or human performance.'},ensure_ascii=False,indent=2),encoding='utf-8')
+        json_path.write_text(json.dumps({'dataset':DATASET_VERSION,'transformers':transformers.__version__,'torch':str(torch.__version__),'request_n':int(size),'selected_models':selected,'decoding':'greedy','provenance':provenance(),'pairwise_headers':AUDIT_HEADERS,'pairwise':pairwise(all_rows),'results':reports,'limitation':'Illustrative synthetic cases only; no claims of generalisation or human performance.'},ensure_ascii=False,indent=2),encoding='utf-8')
         summary_text=f'{tr("progress",lang)}: **{index}/{len(selected)}** · {tr("complete",lang)}: {sum(r["status"]=="complete" for r in reports)} · {tr("failure",lang)}: {sum(r["status"]=="failed" for r in reports)}'
         display_rows=[r[:5]+[tr(r[5],lang),tr(r[6],lang),r[7],tr(r[8],lang)] for r in all_rows]
         display_matrices=[[r[0],tr(r[1],lang)]+r[2:] for r in matrices]
-        yield (summary_text,chart_html(reports,lang),comparison,display_rows,display_matrices,reports,str(csv_path),str(json_path))
+        yield (summary_text,chart_html(reports,lang),comparison,display_rows,display_matrices,reports,str(csv_path),str(json_path),pairwise(all_rows))
+
+assert custom_record('Fictional Oak Atlas','2024','120') == 'Fictional Oak Atlas; 2024; 120'
+assert custom_record('', '', '') == '-; -; -'
+assert reference('Fictional Oak Atlas; 2024; 120','Fictional Oak Atlas; 2024; 125') == 'CONFLICT'
 
 with gr.Blocks(title='Bibliographic Verification Lab') as app:
     language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True)
@@ -184,11 +399,34 @@ with gr.Blocks(title='Bibliographic Verification Lab') as app:
                     csv_file=gr.File(label=t('csv'),interactive=False)
                     json_file=gr.File(label=t('json'),interactive=False)
                 metrics=gr.JSON(label=t('metrics'))
-                button.click(run_suite,inputs=[size,models,language],outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file],concurrency_limit=1,api_name=False)
+                gr.Markdown('### '+t('audit')+'\n\n'+t('audit_note'))
+                audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False)
+                button.click(run_suite,inputs=[size,models,language],outputs=[summary,chart,comparison,table,matrix,metrics,csv_file,json_file,audit],concurrency_limit=1,api_name=False)
+            with gr.Tab(t('own'),id=3):
+                gr.Markdown(t('own_note'))
+                with gr.Row():
+                    with gr.Column():
+                        gr.Markdown('### '+t('Candidate'))
+                        at=gr.Textbox(value='Fictional Oak Atlas',label=t('book_title'),max_lines=1,interactive=True)
+                        ay=gr.Textbox(value='2024',label=t('year'),max_lines=1,interactive=True)
+                        ap=gr.Textbox(value='120',label=t('pages'),max_lines=1,interactive=True)
+                    with gr.Column():
+                        gr.Markdown('### '+t('Evidence'))
+                        bt=gr.Textbox(value='Fictional Oak Atlas',label=t('book_title'),max_lines=1,interactive=True)
+                        by=gr.Textbox(value='2024',label=t('year'),max_lines=1,interactive=True)
+                        bp=gr.Textbox(value='125',label=t('pages'),max_lines=1,interactive=True)
+                own_models=gr.CheckboxGroup(choices=MODELS,value=MODELS,label=t('registry'),interactive=True)
+                own_button=gr.Button(t('own_run'),variant='primary')
+                own_ref=gr.Markdown(t('empty'))
+                own_results=gr.Dataframe(headers=[t(k) for k in ['Model','Prediction','Outcome','Seconds','Status']],interactive=False)
+                gr.Markdown('### '+t('audit'))
+                own_audit=gr.Dataframe(headers=[t(k) for k in AUDIT_HEADERS],interactive=False)
+                own_button.click(run_custom,[at,ay,ap,bt,by,bp,own_models,language],[own_ref,own_results,own_audit],concurrency_limit=1,api_name=False)
             with gr.Tab(t('dataset'),id=1):
                 gr.Markdown('### '+t('rule')+'\n'+t('rule_explanation')+'\n\n'+RULE)
                 gr.Dataframe(value=[list(r[:4])+[t(r[4])] for r in CASES],headers=[t(k) for k in HEADERS[:5]],interactive=False)
             with gr.Tab(t('limits'),id=2):
                 gr.Markdown(t('scope'))
                 gr.JSON(value={'loaded_models':list(loaded),'load_failures':load_errors,'dataset':DATASET_VERSION},label=t('startup'))
+                gr.JSON(value=provenance(),label=t('provenance'))
 app.queue(max_size=8).launch()
