@@ -1,0 +1,11 @@
+/* Opt-in notice in native details/summary; no overlay or tab-layout overrides. */
+.gradio-container .bvl-privacy {border:1px solid var(--bvl-line,#d7dce3);border-radius:8px;background:var(--bvl-paper,var(--body-background-fill));color:var(--bvl-ink,var(--body-text-color));padding:12px 16px;}
+.gradio-container .bvl-privacy summary{font-weight:700;cursor:pointer;min-height:32px;line-height:1.6;}
+.gradio-container .bvl-privacy-body{padding:12px 0 2px;line-height:1.6}
+.gradio-container .bvl-privacy-body h3{font-weight:700;margin:0 0 5px}
+.gradio-container .bvl-privacy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 4px}
+.gradio-container .bvl-privacy-actions button{border:1px solid var(--bvl-line,#d7dce3);border-radius:7px;min-height:44px;background:var(--bvl-paper,var(--body-background-fill));color:var(--bvl-ink,var(--body-text-color));font-weight:650;padding:9px 12px;cursor:pointer;white-space:normal}
+.gradio-container .bvl-privacy-actions button:hover{background:var(--bvl-accent-tint,var(--background-fill-secondary))}
+.gradio-container .bvl-privacy :is(button,summary,a):focus-visible{outline:3px solid var(--bvl-focus,#0759a5);outline-offset:3px}
+.gradio-container .bvl-privacy-status{font-size:.875rem}
+@media(max-width:405px){.gradio-container .bvl-privacy-actions{grid-template-columns:1fr;gap:7px}}

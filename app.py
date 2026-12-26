@@ -5,6 +5,8 @@ import tempfile
 import time
 from collections import Counter
 from pathlib import Path
+from evidence_network import evidence_network_html
+from analytics_consent import consent_html, consent_head
 import gradio as gr
 import spaces
 import torch
@@ -446,14 +448,17 @@ def bvl_hero(lang):
     return f'<section class="bvl-feature"><h2>{question}</h2><p>{description}</p><div class="bvl-facts"><div><strong>{len(CASES)}</strong><span>{cases}</span></div><div><strong>{len(MODELS)}</strong><span>{models}</span></div><div><strong>{len(CATALOG)}</strong><span>{catalog}</span></div></div><div class="bvl-links"><span>{method} ↓</span><a href="https://github.com/cagdasinalaof/bibliographic-verification-lab" target="_blank" rel="noopener noreferrer">{source} ↗</a></div></section>'
 
 
+ACADEMIC_CSS += "\n" + Path(__file__).with_name("evidence_network.css").read_text(encoding="utf-8")
+
 with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) as app:
     gr.HTML('<div class="bvl-masthead"><span class="bvl-mark" aria-hidden="true">BVL</span><span class="bvl-wordmark">Bibliographic Verification Lab</span></div>')
     language=gr.Radio(choices=[tuple(row) for row in LANGUAGES],value='en',label='Language / Dil / 언어 / Langue / 语言',interactive=True,elem_classes=['bvl-language'])
     @gr.render(inputs=language)
     def interface(lang):
         t=lambda key: tr(key,lang)
-        gr.Markdown('# '+t('title')+'\n**Çağdaş İNAL**\n\n'+t('intro'),elem_classes=['bvl-hero'])
+        gr.HTML(evidence_network_html(lang,t('title'),t('intro')))
         gr.HTML(bvl_hero(lang))
+        gr.HTML(consent_html(lang))
         with gr.Tabs(selected=0,elem_classes=["bvl-nav"]):
             with gr.Tab(t('comparison'),id=0,elem_classes=["bvl-panel"]):
                 gr.Markdown(t('how'),elem_classes=['bvl-note'])
@@ -551,4 +556,4 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
                     for provider in dict.fromkeys(row[0] for row in all_rows):
                         with gr.Tab(provider):
                             gr.Dataframe(value=[row for row in all_rows if row[0]==provider],headers=t('provider_headers').split('|'),interactive=False,elem_classes=["bvl-table"])
-app.queue(max_size=8).launch(css=ACADEMIC_CSS)
+app.queue(max_size=8).launch(css=ACADEMIC_CSS+"\n"+Path(__file__).with_name("analytics_consent.css").read_text(encoding="utf-8"),head=consent_head())
