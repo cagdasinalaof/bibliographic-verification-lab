@@ -7,7 +7,7 @@
   --bvl-accent-on:#fff; --bvl-shadow:0 4px 18px rgba(32,38,50,.06);
   --font:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans","Noto Sans KR","Microsoft YaHei",sans-serif;
   --font-mono:ui-monospace,"Cascadia Code",Consolas,monospace;
-  --body-text-color:var(--bvl-ink);--body-background-fill:var(--bvl-bg);
+  --color-accent:var(--bvl-accent);--body-text-color:var(--bvl-ink);--body-background-fill:var(--bvl-bg);
   --body-text-color-subdued:var(--bvl-muted);
   --background-fill-primary:var(--bvl-paper);--background-fill-secondary:var(--bvl-bg);
   --border-color-primary:var(--bvl-line);--block-background-fill:var(--bvl-paper);
@@ -41,11 +41,8 @@
 .gradio-container .bvl-hero strong {color:var(--bvl-accent);font-weight:700}
 .dark .gradio-container .bvl-hero strong,.gradio-container.dark .bvl-hero strong{color:#ffb8cc}
 .gradio-container .bvl-nav {background:var(--bvl-paper)!important;border:1px solid var(--bvl-line)!important;border-radius:10px!important;padding:6px!important;box-shadow:var(--bvl-shadow)}
-.gradio-container .bvl-nav [role="tablist"]{border-bottom:1px solid var(--bvl-line)!important;gap:4px;padding:4px 5px!important;flex-wrap:wrap}
-.gradio-container .bvl-nav [role="tab"] {min-height:44px;padding:10px 14px!important;font-weight:650!important;
- color:var(--bvl-muted)!important;white-space:normal!important;text-align:left;line-height:1.35!important;border-radius:5px 5px 0 0}
-.gradio-container .bvl-nav [role="tab"][aria-selected="true"]{border-bottom:3px solid var(--bvl-accent)!important;color:var(--bvl-ink)!important;background:var(--bvl-accent-tint)!important}
-.gradio-container .bvl-panel {padding:clamp(10px,2vw,24px)!important;gap:12px!important;min-width:0}
+/* Native Gradio tab geometry preserved for correct indicator alignment. */
+.gradio-container .bvl-panel {min-width:0!important;}
 .gradio-container .bvl-note{border:1px solid var(--bvl-line)!important;border-radius:8px!important;padding:12px 16px!important;background:var(--bvl-bg)!important;line-height:1.6}
 .gradio-container .bvl-note p,.gradio-container .bvl-note li{line-height:1.65}
 .gradio-container .bvl-section h2,.gradio-container .bvl-section h3 {font-weight:760!important;color:var(--bvl-ink);letter-spacing:-.012em;border-bottom:1px solid var(--bvl-line);padding:8px 0}
@@ -77,7 +74,7 @@
 .gradio-container .bvl-donut {width:96px;height:96px;border-radius:50%;border:1px solid var(--bvl-line);flex:none;background:conic-gradient(#147d6f 0 var(--correct),#d88a25 var(--correct) var(--through-wrong),#bb4960 var(--through-wrong) 100%)}
 .gradio-container .bvl-positive {color:var(--bvl-positive)}.gradio-container .bvl-warn{color:var(--bvl-warn)}.gradio-container .bvl-danger{color:var(--bvl-danger)}
 .gradio-container .bvl-card small{color:var(--bvl-muted);line-height:1.6}
-@media(max-width:640px){.gradio-container{padding:9px!important}.gradio-container .bvl-panel{padding:7px!important}.gradio-container .bvl-nav [role="tab"]{font-size:.85rem;padding:8px 10px!important}.gradio-container .bvl-hero h1{font-size:1.65rem!important}.gradio-container .bvl-box{padding:10px!important}.gradio-container .bvl-card{padding:12px}.gradio-container .bvl-nav [role="tablist"]{gap:2px}}
+@media(max-width:640px){.gradio-container{padding:9px!important}.gradio-container .bvl-hero h1{font-size:1.65rem!important}.gradio-container .bvl-box{padding:10px!important}.gradio-container .bvl-card{padding:12px}}
 @media(prefers-reduced-motion:reduce){.gradio-container .bvl-action,.gradio-container .bvl-nav [role="tab"]{animation:none!important;transition:none!important}}
 .gradio-container .bvl-kpi{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:10px 0 4px}
 .gradio-container .bvl-kpi strong{font-size:2.15rem;line-height:1.2;font-weight:800;letter-spacing:-.035em;color:var(--bvl-ink);font-variant-numeric:tabular-nums}
@@ -92,3 +89,43 @@
 .gradio-container .bvl-links{display:flex;gap:20px;flex-wrap:wrap;color:var(--bvl-muted);font-weight:650;font-size:.9rem}
 .gradio-container .bvl-links a{color:var(--bvl-ink);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:440px){.gradio-container .bvl-facts{grid-template-columns:1fr;gap:6px}.gradio-container .bvl-facts>div{flex-direction:row;align-items:center;gap:10px;padding:9px 11px}.gradio-container .bvl-facts strong{font-size:1.45rem}}
+
+/* Responsive correction: constrain presentation containers; preserve native tab layout. */
+.gradio-container {width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+.gradio-container :is(.bvl-masthead,.bvl-language,.bvl-hero,.bvl-feature,.bvl-nav,.bvl-panel,.bvl-note,.bvl-box,.lab-provider,.lab-budget,.bvl-status) {
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+.gradio-container .bvl-nav {padding:0!important;overflow:visible!important;}
+
+.gradio-container .lab-provider {overflow-x:clip!important;}
+.gradio-container .lab-provider :is(label,span) {max-width:100%;overflow-wrap:anywhere;white-space:normal;}
+.gradio-container .lab-provider :is(.wrap,.row,.form,.block) {min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+.gradio-container .lab-modal-overlay {overflow-x:hidden!important;overscroll-behavior:contain;}
+.gradio-container .lab-modal-card {min-width:0!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;}
+.gradio-container .bvl-hero h1,.gradio-container .bvl-feature h2 {overflow-wrap:anywhere;word-break:normal;}
+.gradio-container .bvl-hero p,.gradio-container .bvl-feature p {max-width:100%;overflow-wrap:anywhere;}
+@media(max-width:640px){
+  html,body {max-width:100vw!important;overflow-x:hidden;}
+  .gradio-container {max-width:100vw!important;padding:8px!important;}
+  .gradio-container :is(.contain,.main,.wrap,.column,.row,.form,.block,.tabs,.tabitem) {min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+  .gradio-container .bvl-language .wrap {flex-wrap:wrap!important;}
+  .gradio-container .bvl-hero {padding:12px!important;}
+  .gradio-container .bvl-hero h1{font-size:1.45rem!important;line-height:1.2!important;}
+  .gradio-container .bvl-feature {padding:12px!important;}
+  .gradio-container .bvl-feature h2{font-size:1.25rem!important;}
+  .gradio-container .bvl-masthead {padding:10px!important;gap:8px;}
+  .gradio-container .bvl-mark{font-size:.8rem;padding:7px;}
+  .gradio-container .bvl-wordmark{font-size:.83rem;}
+  .gradio-container .bvl-table {overflow-x:auto!important;max-width:100%!important;}
+  .gradio-container .lab-modal-card{max-height:calc(100dvh - 24px)!important;}
+}
+/* Protected modal: one scroll surface and responsive fields. */
+.gradio-container .lab-modal-card > :is(.block,.form,.row,button) {flex-shrink:0!important;min-height:max-content!important;max-width:100%!important;overflow:visible!important;}
+.gradio-container .lab-modal-card .form {display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;}
+.gradio-container .lab-modal-card .form > * {flex:0 0 auto!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;}
+.gradio-container .lab-modal-card :is(.prose,.wrap,.row,.block,.form,label,input,textarea) {min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere;}
+.gradio-container .lab-modal-card .lab-budget,.gradio-container .lab-modal-card .lab-budget p {color:var(--bvl-ink)!important;}
+/* Provider headers and clearly delineated selection actions. */
+.gradio-container .lab-provider > button.label-wrap {background:var(--bvl-bg)!important;color:var(--bvl-ink)!important;border:1px solid var(--bvl-line)!important;border-radius:6px!important;padding:10px 12px!important;cursor:pointer!important;min-height:44px!important;}
+.gradio-container .lab-provider button.bvl-action {background:var(--bvl-bg)!important;color:var(--bvl-ink)!important;border:1px solid var(--bvl-line)!important;cursor:pointer;}
+.gradio-container .lab-provider > button.label-wrap:hover,.gradio-container .lab-provider button.bvl-action:hover:enabled {background:var(--bvl-accent-tint)!important;border-color:var(--bvl-accent)!important;}
