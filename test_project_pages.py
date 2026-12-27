@@ -78,6 +78,38 @@ class ProjectPageTests(unittest.TestCase):
             self.assertIn('https://github.com/cagdasinalaof/bibliographic-verification-lab/discussions',guest)
             self.assertNotIn('data-member-archive=',guest)
 
+    def test_support_groups_are_native_collapsed_disclosures(self):
+        from html.parser import HTMLParser
+        from collections import Counter
+        class Groups(HTMLParser):
+            def __init__(self):
+                super().__init__();self.stack=[];self.groups={};self.current=None;self.counts=Counter()
+            def handle_starttag(self,tag,attrs):
+                d=dict(attrs)
+                if tag=="details":
+                    code=d.get("data-support-group")
+                    self.stack.append(code)
+                    if code is not None:
+                        self.current=code;self.groups[code]=d
+                if tag=="article" and "bvl-support-provider" in d.get("class","").split():
+                    self.counts[self.current]+=1
+            def handle_endtag(self,tag):
+                if tag=="details" and self.stack:
+                    if self.stack.pop() is not None:self.current=None
+        for lang in LANGS:
+            guest=self.ns["project_pages_html"](lang,None,"content")
+            parsed=Groups();parsed.feed(guest)
+            expected={"0":5,"1":2,"2":1,"3":1,"4":3,"9":63,"11":1,"5":1,"8":1,"10":1,"6":1,"7":1}
+            self.assertEqual(dict(parsed.counts),expected)
+            self.assertEqual(list(parsed.groups),list(expected))
+            self.assertTrue(all("open" not in a for a in parsed.groups.values()))
+            self.assertEqual(guest.count('class="bvl-support-group-title"'),12)
+            self.assertEqual(guest.count('class="bvl-support-group-count"'),12)
+            self.assertEqual(sum(parsed.counts.values()),81)
+            self.assertIn('class="bvl-support-group-hint"',guest)
+            self.assertIn('class="bvl-support-overview"',guest)
+            self.assertIn('class="bvl-support-cta"',guest)
+
     def test_support_copy_and_authentic_brand_assets(self):
         import base64
         import hashlib
