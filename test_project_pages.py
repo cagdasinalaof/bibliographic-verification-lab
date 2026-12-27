@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 LANGS=("en","tr","ko","fr","zh")
 NAMES={"PROJECT_PAGES","PROJECT_LOCK","ARCHIVED_RUNS","ARCHIVED_CASES","ARCHIVED_REPEAT",
-       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY","PUBLIC_BUDGET_BREAKDOWN_CENTS","PUBLIC_BUDGET_BREAKDOWN_COPY"}
-FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html","public_budget_breakdown_html"}
+       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY","PUBLIC_BUDGET_BREAKDOWN_CENTS","PUBLIC_BUDGET_BREAKDOWN_COPY","PUBLIC_INFOGRAPHIC_COPY","PUBLIC_INFOGRAPHIC_SECONDARY_COPY"}
+FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html","public_budget_breakdown_html","public_globe_motion_html","public_infographic_html"}
 
 
 class ProjectPageTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class ProjectPageTests(unittest.TestCase):
         nodes=[n for n in tree.body if (isinstance(n,ast.Assign) and
             any(isinstance(t,ast.Name) and t.id in NAMES for t in n.targets)) or
             (isinstance(n,ast.FunctionDef) and n.name in FUNCTIONS)]
-        cls.ns={"json":json,"logo_masthead":lambda:'<div class="masthead">Laboratory</div>'}
+        cls.ns={"__file__":str(ROOT/"app.py"),"json":json,"logo_masthead":lambda:'<div class="masthead">Laboratory</div>'}
         exec(compile(ast.Module(body=nodes,type_ignores=[]),"app.py","exec"),cls.ns)
 
     def test_five_languages_share_navigation_and_keep_member_payload_out_of_header(self):
@@ -210,7 +210,11 @@ class ProjectPageTests(unittest.TestCase):
             self.assertEqual(guest.count("ModelBest / OpenBMB"),1)
             self.assertEqual(guest.count(escape(reasons["ModelBest / OpenBMB"][lang],quote=True)),1)
             self.assertEqual(guest.count('class="bvl-support-provider"'),81)
-        self.assertEqual(reasons["ModelBest / OpenBMB"]["tr"],"MiniCPM Spark Academic Track programına e-postayla davet aldık. Başvurumuzu hazırlıyoruz.")
+        self.assertEqual(reasons["ModelBest / OpenBMB"]["tr"],"MiniCPM Spark Academic Track programına e-postayla davet aldık. Başvurumuzu 27 Aralık 2026’da gönderdik. Başvurumuz alındı; ön değerlendirme sonucu 15 iş günü içinde bildirilecek.")
+        self.assertEqual(reasons["ModelBest / OpenBMB"]['en'],'We received an email invitation to the MiniCPM Spark Academic Track programme. We submitted our application on 27 December 2026. Our application has been received; the preliminary review result will be communicated within 15 business days.')
+        self.assertEqual(reasons["ModelBest / OpenBMB"]['ko'],'MiniCPM Spark Academic Track 프로그램의 이메일 초대를 받았습니다. 2026년 12월 27일에 신청서를 제출했습니다. 신청이 접수되었으며, 예비 심사 결과는 영업일 기준 15일 이내에 안내됩니다.')
+        self.assertEqual(reasons["ModelBest / OpenBMB"]['fr'],'Nous avons reçu une invitation par e-mail au programme MiniCPM Spark Academic Track. Nous avons envoyé notre candidature le 27 décembre 2026. Notre candidature a bien été reçue ; le résultat de l’examen préliminaire nous sera communiqué sous 15 jours ouvrés.')
+        self.assertEqual(reasons["ModelBest / OpenBMB"]['zh'],'我们通过电子邮件收到了 MiniCPM Spark Academic Track 计划的邀请。我们于2026年12月27日提交了申请。申请已被接收，初步审核结果将在15个工作日内通知我们。')
 
     def test_budget_categories_reconcile_exactly(self):
         from html import escape
@@ -230,3 +234,46 @@ class ProjectPageTests(unittest.TestCase):
             self.assertEqual(detail.count('scope="row"'),15)
             self.assertIn(escape(self.ns["PUBLIC_BUDGET_BREAKDOWN_COPY"][lang][9],quote=True),detail)
             self.assertNotIn('data-member-archive',detail)
+
+    def test_separate_globe_pause_control(self):
+        for lang in LANGS:
+            globe=self.ns["public_globe_motion_html"](lang)
+            self.assertIn('id="bvl-globe-pause"',globe)
+            self.assertIn('aria-pressed="false"',globe)
+            self.assertNotIn('bvl-map-pause',globe)
+        source=(ROOT/"app.py").read_text(encoding="utf8")
+        self.assertIn("html[data-bvl-globe-paused=",source)
+        self.assertIn("html[data-bvl-map-paused=",source)
+        self.assertIn("budgetDisclosureIntent",source)
+
+    def test_infographic_is_local_and_accessible(self):
+        from html import escape
+        import base64
+        asset=ROOT/"bvl-research-infographic.webp"
+        self.assertTrue(asset.is_file(),"Approved infographic asset must be present")
+        raw=asset.read_bytes()
+        self.assertEqual(raw[:4],b"RIFF")
+        self.assertEqual(raw[8:12],b"WEBP")
+        self.assertLess(len(raw),500000)
+        supplement=(ROOT/"bvl-decision-scrutiny-infographic.webp").read_bytes()
+        self.assertEqual(supplement[:4],b"RIFF")
+        self.assertEqual(supplement[8:12],b"WEBP")
+        self.assertLess(len(supplement),500000)
+        self.assertEqual(__import__("hashlib").sha256(supplement).hexdigest(),"1fde2039f964ef34edf1334036dd5812c8deca6ca0b1c962379dee63b2432436")
+        import hashlib
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),"0b73e7769fe27acd5b1765e71911d2ef9fe7b882db0af920c97764f66a2c16c7")
+        for lang in LANGS:
+            rendered=self.ns["public_infographic_html"](lang)
+            text=self.ns["PUBLIC_INFOGRAPHIC_COPY"][lang]
+            self.assertIn('id="bvl-infographic-detail"',rendered)
+            self.assertIn('id="bvl-infographic-secondary-detail"',rendered)
+            self.assertIn('data:image/webp;base64,'+base64.b64encode(supplement).decode("ascii"),rendered)
+            self.assertIn(escape(self.ns["PUBLIC_INFOGRAPHIC_SECONDARY_COPY"][lang][2],quote=True),rendered)
+            self.assertIn('width="1530" height="2720"',rendered)
+            self.assertIn('alt="'+escape(text[2],quote=True)+'"',rendered)
+            self.assertIn(escape(text[3],quote=True),rendered)
+            self.assertIn('data:image/webp;base64,'+base64.b64encode(raw).decode("ascii"),rendered)
+            guest=self.ns["project_pages_html"](lang,None,"content")
+            self.assertEqual(guest.count('id="bvl-infographic"'),1)
+            self.assertLess(guest.index('id="bvl-infographic"'),guest.index('id="bvl-about-budget"'))
+            self.assertNotIn('data-member-archive=',guest)

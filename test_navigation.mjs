@@ -16,7 +16,7 @@ function setup(hash='',mobile=true,embedded=false){
   matches(){return false;} querySelector(s){return s==='span'?this.span:null;} closest(s){return this.selectors?.includes(s)?this:null;}
  }
  const nav=['lab','about','results','dataset','protocol','support'].map(view=>{let e=new E('nav-'+view,{projectPage:view});e.classList={contains:k=>k==='bvl-project-open'};e.selectors=['.bvl-project-open,.bvl-archive-download'];return e;});
- for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-support-title','bvl-scroll-top','bvl-map-pause','bvl-budget-open','bvl-budget-breakdown','bvl-budget-breakdown-heading']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
+ for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-support-title','bvl-scroll-top','bvl-map-pause','bvl-globe-pause','bvl-budget-open','bvl-budget-breakdown','bvl-budget-breakdown-heading']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
  nodes['bvl-menu-items'].dataset.bvlLocale='ko';
  const loc={hash,pathname:'/',search:'?example=1'};
  const callbacks={}; const winCallbacks={};
@@ -94,3 +94,35 @@ const budgetScrollBefore=embeddedBudget.scrollCount();
 for(const t of embeddedBudget.timers.splice(0))t.f();
 assert.equal(embeddedBudget.scrollCount(),budgetScrollBefore);
 console.log('PASS: budget detail shortcut from six views; focus, scroll, native disclosure, history, bounded embedded correction/cancellation.');
+
+// Globally shared globe pause is independent of the map and retained on rerender.
+const motion=setup();
+motion.click(motion.nodes['bvl-globe-pause']);
+assert.equal(motion.nodes['bvl-globe-pause'].attrs['aria-pressed'],'true');
+assert.equal(motion.nodes['bvl-map-pause'].attrs['aria-pressed'],'false');
+motion.click(motion.nodes['bvl-map-pause']);
+assert.equal(motion.nodes['bvl-map-pause'].attrs['aria-pressed'],'true');
+assert.equal(motion.nodes['bvl-globe-pause'].attrs['aria-pressed'],'true');
+motion.click(motion.nodes['bvl-globe-pause']);
+assert.equal(motion.nodes['bvl-globe-pause'].attrs['aria-pressed'],'false');
+assert.equal(motion.nodes['bvl-map-pause'].attrs['aria-pressed'],'true');
+motion.nodes['bvl-menu-items'].dataset.bvlLocale='fr';motion.callbacks.mutation();motion.flush();
+assert.equal(motion.nodes['bvl-globe-pause'].attrs['aria-pressed'],'false');
+assert.equal(motion.nodes['bvl-map-pause'].attrs['aria-pressed'],'true');
+// A language/content replacement while the user has opened the budget target
+// retains the disclosure. A deliberate collapse cancels that intent.
+const reloadBudget=setup();
+reloadBudget.click(reloadBudget.nodes['bvl-budget-open']);
+const old=reloadBudget.nodes['bvl-budget-breakdown'];
+reloadBudget.nodes['bvl-budget-breakdown']=new old.constructor('bvl-budget-breakdown');
+reloadBudget.nodes['bvl-budget-breakdown'].open=false;
+reloadBudget.callbacks.mutation();reloadBudget.flush();
+assert.equal(reloadBudget.nodes['bvl-budget-breakdown'].open,true);
+assert.equal(reloadBudget.focus(),'bvl-budget-breakdown-heading');
+reloadBudget.click(reloadBudget.nodes['bvl-budget-breakdown-heading']);
+reloadBudget.nodes['bvl-budget-breakdown'].open=false;
+reloadBudget.nodes['bvl-budget-breakdown']=new old.constructor('bvl-budget-breakdown');
+reloadBudget.nodes['bvl-budget-breakdown'].open=false;
+reloadBudget.callbacks.mutation();reloadBudget.flush();
+assert.equal(reloadBudget.nodes['bvl-budget-breakdown'].open,false);
+console.log('PASS: independent globe/map pause and budget disclosure survives locale rerender, respecting deliberate collapse.');

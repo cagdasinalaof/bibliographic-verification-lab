@@ -955,7 +955,7 @@ ACADEMIC_CSS += """
 }
 .gradio-container #bvl-admin-page .bvl-admin-toolbar button {
   display:flex!important; flex:0 0 280px!important; align-items:center!important; justify-content:center!important; align-self:stretch!important;
-  min-width:min(100%,280px)!important; max-width:100%!important; min-height:52px!important; height:auto!important; padding:12px 20px!important;
+  min-width:min(100%,300px)!important; max-width:100%!important; min-height:52px!important; height:auto!important; padding:12px 20px!important;
   white-space:nowrap!important; overflow-wrap:normal!important; text-overflow:clip!important;
   line-height:1.35!important; font-weight:700!important; text-align:center; box-sizing:border-box!important;
   background:var(--bvl-bg)!important; color:var(--bvl-ink)!important; border:1px solid var(--bvl-line)!important; border-radius:8px!important;
@@ -1365,6 +1365,11 @@ def public_budget_breakdown_html(lang):
     totals=[(c[19],direct,False),(c[20],archive,False),(c[21],total_direct,False),(c[22],reserve,False),(c[23],target,True)]
     return '<details id="bvl-budget-breakdown"><summary id="bvl-budget-breakdown-heading">'+e(c[1])+'</summary><p>'+e(c[24])+'</p><p class="bvl-budget-table-hint">'+e(c[26])+'</p>'+table(c[1],c[2:6],rows)+table(c[16],(c[2],c[17],c[18]),totals)+'</details>'
 
+def public_globe_motion_html(lang):
+    from html import escape
+    labels={'en': 'Pause globe animation', 'tr': 'Küre animasyonunu duraklat', 'ko': '지구본 애니메이션 일시 정지', 'fr': 'Mettre en pause l’animation du globe', 'zh': '暂停地球动画'}
+    return '<button type="button" id="bvl-globe-pause" aria-pressed="false">'+escape(labels.get(lang,labels["en"]),quote=True)+'</button>'
+
 def public_budget_html(lang, placement="banner"):
     from html import escape
     c=PUBLIC_BUDGET_COPY.get(lang,PUBLIC_BUDGET_COPY["en"])
@@ -1374,6 +1379,30 @@ def public_budget_html(lang, placement="banner"):
     if placement!="banner":
         raise ValueError("unsupported budget placement")
     return '<section id="bvl-budget-counter" class="bvl-budget-counter" aria-label="'+e(c[7])+'"><div class="bvl-budget-target"><span>'+e(c[0])+'</span><strong>'+e(c[1])+'</strong><button type="button" id="bvl-budget-open" aria-controls="bvl-budget-breakdown">'+e(PUBLIC_BUDGET_BREAKDOWN_COPY.get(lang,PUBLIC_BUDGET_BREAKDOWN_COPY["en"])[0])+'</button></div><div class="bvl-budget-founder"><span>'+e(c[2])+'</span><strong>'+e(c[3])+'</strong><a href="https://www.cagdasinal.com.tr/" target="_blank" rel="noopener noreferrer">Çağdaş İNAL ↗</a></div><div class="bvl-budget-external"><strong>'+e(c[4])+': '+e(c[5])+'</strong><span>'+e(c[6])+'</span></div></section>'
+
+
+PUBLIC_INFOGRAPHIC_COPY={'en': ('Research at a glance', 'Research overview · expand or collapse', 'Portrait infographic on the BVL research question, conceptual decision process, illustrative historical model tests and the two planned phases.', 'We created this overview with NotebookLM from public research materials. The conceptual diagrams are not measured decision thresholds. Historical tests are illustrative: TinyLlama returned no valid labels, so no accuracy is reported. Our second phase requires appropriate ethics review and participant consent. We aim for early completion in six months if conditions permit, within the primary nine-month plan. In the historical set of 24 fictional cases (72 responses), Qwen classified 11/24 correctly; SmolLM2 classified 8/24 correctly while returning MATCH every time; TinyLlama produced zero valid labels.'), 'tr': ('Araştırmaya Bir Bakış', 'Araştırma özeti · büyüt veya küçült', 'BVL araştırma sorusunu, kavramsal karar sürecini, geçmiş örnek model testlerini ve planlanan iki fazı gösteren dikey infografik.', 'Bu özeti kamuya açık araştırma materyallerimizden NotebookLM ile hazırladık. Kavramsal grafikler ölçülmüş karar eşikleri değildir. Geçmiş testler örnek niteliğindedir: TinyLlama hiç geçerli etiket üretmediği için doğruluk oranı vermiyoruz. İkinci fazımız uygun etik değerlendirme ve katılımcı onamı gerektiriyor. Dokuz aylık ana planımızı koşullar elverirse altı ayda tamamlamayı hedefliyoruz. 24 kurgusal vakadan oluşan geçmiş denemede (72 yanıt), Qwen 11/24 doğru sınıflandırdı; SmolLM2 her seferinde MATCH etiketi vererek 8/24 doğru sınıflandırdı; TinyLlama sıfır geçerli etiket üretti.'), 'ko': ('연구 한눈에 보기', '연구 개요 · 확대 또는 축소', 'BVL 연구 질문, 개념적 결정 과정, 예시용 과거 모델 시험 및 계획된 두 단계를 보여 주는 세로 인포그래픽.', '공개 연구 자료를 바탕으로 NotebookLM에서 이 개요를 만들었습니다. 개념도는 실제로 측정한 결정 임계값이 아닙니다. 과거 시험은 예시이며 TinyLlama는 유효한 레이블을 반환하지 않아 정확도를 보고하지 않습니다. 2단계에는 적절한 윤리 심의와 참여자 동의가 필요합니다. 기본 9개월 계획에서 여건이 허락하면 6개월 조기 완료를 목표로 합니다. 24개 가상 사례(총 72개 응답)의 과거 시험에서 Qwen은 11/24를 정확히 분류했고, SmolLM2는 항상 MATCH를 반환해 8/24를 정확히 분류했으며, TinyLlama의 유효 레이블은 0개였습니다.'), 'fr': ('La recherche en un coup d’œil', 'Présentation de la recherche · agrandir ou réduire', 'Infographie verticale présentant la question de recherche de BVL, le processus conceptuel de décision, des essais historiques illustratifs et les deux phases prévues.', 'Nous avons préparé cet aperçu avec NotebookLM à partir de ressources de recherche publiques. Les schémas conceptuels ne correspondent pas à des seuils de décision mesurés. Les essais historiques sont illustratifs : TinyLlama n’a produit aucune étiquette valide, donc nous ne publions pas de taux d’exactitude. Notre deuxième phase nécessite un examen éthique approprié et le consentement des participants. Nous visons un achèvement anticipé en six mois si les conditions le permettent, dans le cadre du programme de neuf mois. Dans l’essai historique de 24 cas fictifs (72 réponses), Qwen a correctement classé 11/24 cas ; SmolLM2, qui a toujours répondu MATCH, en a correctement classé 8/24 ; TinyLlama n’a produit aucune étiquette valide.'), 'zh': ('研究概览', '研究概览 · 展开或收起', '展示 BVL 研究问题、概念性决策过程、说明性历史模型测试和两个计划阶段的竖版信息图。', '我们使用公开研究材料，通过 NotebookLM 制作了这份概览。概念图不代表实际测得的决策阈值。历史测试仅作说明：TinyLlama 未输出有效标签，因此不报告其准确率。第二阶段需要适当的伦理审查和参与者知情同意。我们以九个月为主要计划，条件允许时力争六个月提前完成。 历史测试包含24个虚构案例（72次响应）：Qwen 正确分类11/24；SmolLM2 每次均返回 MATCH，正确分类8/24；TinyLlama 有效标签数为零。')}
+PUBLIC_INFOGRAPHIC_SECONDARY_COPY={'en': ('Human–AI scrutiny · expand or collapse', 'Supplementary portrait infographic showing a conceptual balance between human scrutiny and AI evaluation, illustrative historical pilot results and the planned two research phases.', 'Supplementary illustration from publicly available project material, prepared with NotebookLM. The historical pilot can illustrate shared mistakes, not establish a general proof. SmolLM2 returned MATCH for every case. Our nine-month programme remains the primary plan; early six-month completion depends on conditions, and the human–AI study still requires ethics review and participant consent.'), 'tr': ('İnsan ve yapay zekâ · büyüt veya küçült', 'İnsan değerlendirmesi ile yapay zekâ değerlendirmesini kavramsal bir teraziyle gösteren, örnek geçmiş test sonuçlarını ve iki araştırma fazını içeren tamamlayıcı dikey infografik.', 'Kamuya açık proje materyallerimizden NotebookLM ile hazırladığımız tamamlayıcı görseldir. Geçmiş denememiz ortak hatalara örnek sunuyor; genellenebilir bir bilimsel ispat oluşturmuyor. SmolLM2 her vakada MATCH etiketi verdi. Dokuz aylık planımız esas; koşullar elverirse altı ayda tamamlamayı hedefliyoruz. İnsan ve yapay zekâ çalışmamız uygun etik değerlendirme ve katılımcı onamı gerektiriyor.'), 'ko': ('인간과 AI 검토 · 확대 또는 축소', '인간 검토와 AI 평가를 개념적 저울로 보여 주고, 예시용 과거 시험 결과와 계획된 두 연구 단계를 포함한 보충 세로 인포그래픽.', '공개 프로젝트 자료를 바탕으로 NotebookLM에서 만든 보충 그림입니다. 과거 시험은 공유 오류의 사례를 보여 줄 수 있지만 일반적인 증명이 아닙니다. SmolLM2는 모든 사례에 MATCH를 반환했습니다. 기본 계획은 9개월이며 여건에 따라 6개월 조기 완료를 목표로 하고, 인간-AI 연구에는 윤리 심의와 참여자 동의가 필요합니다.'), 'fr': ('Examen humains–IA · agrandir ou réduire', 'Infographie verticale complémentaire présentant une balance conceptuelle entre l’examen humain et l’évaluation par l’IA, des résultats historiques illustratifs et les deux phases prévues.', 'Illustration complémentaire préparée avec NotebookLM à partir de ressources publiques. Notre essai historique illustre des erreurs partagées ; il ne constitue pas une preuve généralisable. SmolLM2 a répondu MATCH pour chaque cas. Le programme de neuf mois reste notre plan principal ; un achèvement anticipé en six mois dépend des conditions, et l’étude humains–IA exige un examen éthique et le consentement des participants.'), 'zh': ('人类与人工智能审视 · 展开或收起', '补充竖版信息图，以概念性天平展示人工审视和人工智能评估，以及说明性历史测试结果和两个计划阶段。', '这是一份根据公开项目材料通过 NotebookLM 制作的补充图。历史测试能够举例说明共同错误，并非可推广的科学证明。SmolLM2 对每个案例均返回 MATCH。九个月仍是主要计划，条件允许时力争六个月提前完成；人类与人工智能研究仍需适当伦理审查及参与者知情同意。')}
+
+def public_infographic_html(lang):
+    from html import escape
+    from pathlib import Path
+    import base64
+    c=PUBLIC_INFOGRAPHIC_COPY.get(lang,PUBLIC_INFOGRAPHIC_COPY["en"])
+    other=PUBLIC_INFOGRAPHIC_SECONDARY_COPY.get(lang,PUBLIC_INFOGRAPHIC_SECONDARY_COPY["en"])
+    e=lambda value:escape(str(value),quote=True)
+    def render(filename,element_id,label,alt):
+        try:
+            asset=Path(__file__).with_name(filename).read_bytes()
+        except FileNotFoundError:
+            return ""
+        image="data:image/webp;base64,"+base64.b64encode(asset).decode("ascii")
+        return '<details class="bvl-infographic-detail" id="'+element_id+'"><summary><span>'+e(label)+'</span><img src="'+image+'" alt="'+e(alt)+'" width="1530" height="2720" loading="lazy" decoding="async"></summary></details>'
+    primary=render("bvl-research-infographic.webp","bvl-infographic-detail",c[1],c[2])
+    supplement=render("bvl-decision-scrutiny-infographic.webp","bvl-infographic-secondary-detail",other[0],other[1])
+    if not primary or not supplement:
+        return ""
+    return '<section class="bvl-infographic" id="bvl-infographic" aria-labelledby="bvl-infographic-heading"><h2 id="bvl-infographic-heading">'+e(c[0])+'</h2><div class="bvl-infographic-grid">'+primary+supplement+'</div><p class="bvl-infographic-caption">'+e(c[3])+'</p><p class="bvl-infographic-caption">'+e(other[2])+'</p></section>'
 
 def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     from html import escape
@@ -1388,7 +1417,8 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     links=links.replace("</nav>",discovery_links+"</nav>")
     def dialog(key,title,content):
         return '<section class="bvl-project-page" id="bvl-'+key+'-page" aria-labelledby="bvl-'+key+'-title"><div class="bvl-project-inner"><h1 id="bvl-'+key+'-title">'+e(title)+'</h1>'+content+links+'</div></section>'
-    about=''.join('<section><h2>'+e(h)+'</h2><p>'+e(p)+'</p></section>' for h,p in zip(c["questions"],c["body"]))
+    about_sections=['<section><h2>'+e(h)+'</h2><p>'+e(p)+'</p></section>' for h,p in zip(c["questions"],c["body"])]
+    about=''.join(about_sections[:1])+public_infographic_html(lang)+''.join(about_sections[1:])
     lock_title,lock_description=PROJECT_LOCK.get(lang,PROJECT_LOCK["en"])
     lock_html='<div class="bvl-project-lock"><strong>🔒 '+e(lock_title)+'</strong><p>'+e(lock_description)+'</p><div class="bvl-project-locked-preview" aria-hidden="true"><i></i><i></i><i></i></div></div>'
     result_rows=[(d,p+" · "+m,n,v,k,i) for d,p,m,n,v,k,i in ARCHIVED_RUNS]
@@ -2042,7 +2072,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
         "research": '<svg class="bvl-support-illustration" viewBox="0 0 104 52" width="104" height="52" aria-hidden="true" focusable="false"><g fill="none" stroke="#222222" stroke-width="1.4"><path d="M14 9h18l7 6h12m-37-6v33h18l7-6h12m2-21h12l7-6h18v33H72l-7-6H53"/><rect x="44" y="17" width="16" height="18" rx="2" fill="#ffffff" stroke="#222222"/><path d="M47 23h10m-10 6h10" stroke="#222222"/><circle cx="14" cy="9" r="3" fill="#ffffff" stroke="#222222"/><circle cx="14" cy="42" r="3" fill="#ffffff" stroke="#222222"/><circle cx="90" cy="9" r="3" fill="#ffffff" stroke="#222222"/><circle cx="90" cy="42" r="3" fill="#ffffff" stroke="#222222"/><path d="M52 5v9m0 24v9" stroke="#222222"/></g></svg>'
     }
     support_declined_label={'en': 'Request declined', 'tr': 'Destek talebimiz reddedildi', 'ko': '지원 요청 거절', 'fr': 'Demande de soutien refusée', 'zh': '资助请求遭拒'}
-    support_provider_reasons={'ModelBest / OpenBMB':{'en': 'We received an email invitation to the MiniCPM Spark Academic Track programme. We are preparing our application.', 'tr': 'MiniCPM Spark Academic Track programına e-postayla davet aldık. Başvurumuzu hazırlıyoruz.', 'ko': 'MiniCPM Spark Academic Track 프로그램의 이메일 초대를 받았습니다. 신청서를 준비하고 있습니다.', 'fr': 'Nous avons reçu une invitation par e-mail au programme MiniCPM Spark Academic Track. Nous préparons notre candidature.', 'zh': '我们通过电子邮件收到了 MiniCPM Spark Academic Track 计划的邀请，目前正在准备申请。'}}
+    support_provider_reasons={'ModelBest / OpenBMB': {'en': 'We received an email invitation to the MiniCPM Spark Academic Track programme. We submitted our application on 27 December 2026. Our application has been received; the preliminary review result will be communicated within 15 business days.', 'tr': 'MiniCPM Spark Academic Track programına e-postayla davet aldık. Başvurumuzu 27 Aralık 2026’da gönderdik. Başvurumuz alındı; ön değerlendirme sonucu 15 iş günü içinde bildirilecek.', 'ko': 'MiniCPM Spark Academic Track 프로그램의 이메일 초대를 받았습니다. 2026년 12월 27일에 신청서를 제출했습니다. 신청이 접수되었으며, 예비 심사 결과는 영업일 기준 15일 이내에 안내됩니다.', 'fr': 'Nous avons reçu une invitation par e-mail au programme MiniCPM Spark Academic Track. Nous avons envoyé notre candidature le 27 décembre 2026. Notre candidature a bien été reçue ; le résultat de l’examen préliminaire nous sera communiqué sous 15 jours ouvrés.', 'zh': '我们通过电子邮件收到了 MiniCPM Spark Academic Track 计划的邀请。我们于2026年12月27日提交了申请。申请已被接收，初步审核结果将在15个工作日内通知我们。'}}
     support_groups='' 
     for code in (12,0,1,2,3,4,9,11,5,8,10,6,7):
         status=support["rows"][code]
@@ -2108,6 +2138,7 @@ def project_pages_js():
         const localeNames={en:'Language',tr:'Dil',ko:'언어',fr:'Langue','zh-Hans':'语言'};
         const focusToggle=(id)=>document.getElementById(id)?.focus({preventScroll:true});
         let initialRoute=html.dataset.bvlView!=='lab';
+        let budgetDisclosureIntent=false,budgetJumpIntent=false,budgetDisclosureNode=null;
         const select=(view)=>{
            html.dataset.bvlView=view;
            for(const b of document.querySelectorAll('#bvl-menu-items [data-project-page]')){
@@ -2122,6 +2153,19 @@ def project_pages_js():
           document.getElementById('bvl-lang-toggle')?.setAttribute('aria-expanded',html.dataset.bvlLang==='1'?'true':'false');
           for(const status of document.querySelectorAll('.bvl-status')){status.setAttribute('role','status');status.setAttribute('aria-live','polite');}
           const pause=document.getElementById('bvl-map-pause');if(pause){pause.setAttribute('aria-pressed',html.dataset.bvlMapPaused==='1'?'true':'false');}
+          const globe=document.getElementById('bvl-globe-pause');if(globe){globe.setAttribute('aria-pressed',html.dataset.bvlGlobePaused==='1'?'true':'false');}
+          const disclosure=document.getElementById('bvl-budget-breakdown');
+          if(disclosure && disclosure!==budgetDisclosureNode){
+            budgetDisclosureNode=disclosure;
+            if(html.dataset.bvlView==='about' && budgetDisclosureIntent){
+              disclosure.open=true;
+              if(budgetJumpIntent)requestAnimationFrame(()=>{
+                if(html.dataset.bvlView!=='about'||!budgetDisclosureIntent||document.getElementById('bvl-budget-breakdown')!==disclosure)return;
+                const summary=document.getElementById('bvl-budget-breakdown-heading');
+                summary?.focus({preventScroll:true});summary?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+              });
+            }
+          }
           if(initialRoute && document.getElementById('bvl-'+html.dataset.bvlView+'-title')){initialRoute=false;requestAnimationFrame(()=>showRoute(html.dataset.bvlView));}
         };
         let pending=false;
@@ -2139,12 +2183,15 @@ def project_pages_js():
         }
         function showRoute(view, budgetRequested=false){
           const epoch=++routeScrollEpoch;
+          if(view!=='about'){budgetDisclosureIntent=false;budgetJumpIntent=false;}
+          else if(budgetRequested){budgetDisclosureIntent=true;budgetJumpIntent=true;}
           select(views.has(view)?view:'lab');
           html.dataset.bvlMenu='0';html.dataset.bvlLang='0';refresh();
           requestAnimationFrame(()=>{
+            if(epoch!==routeScrollEpoch)return;
             if(html.dataset.bvlView==='lab'){focusHeader();toTop();return;}
             const budget=budgetRequested && html.dataset.bvlView==='about';
-            if(budget){const disclosure=document.getElementById('bvl-budget-breakdown');if(disclosure)disclosure.open=true;}
+            if(budget){const disclosure=document.getElementById('bvl-budget-breakdown');if(disclosure){budgetDisclosureNode=disclosure;disclosure.open=true;}}
             const heading=budget?document.getElementById('bvl-budget-breakdown-heading'):document.getElementById('bvl-'+html.dataset.bvlView+'-title');
             if(!budget)heading?.setAttribute('tabindex','-1');
             heading?.focus({preventScroll:true});
@@ -2178,7 +2225,9 @@ def project_pages_js():
         window.addEventListener('scroll',scrollStatus,{passive:true});scrollStatus();
         document.addEventListener('click',event=>{
            const e=event.target instanceof Element?event.target:null;
+           if(e?.closest('#bvl-budget-breakdown-heading')){const disclosure=document.getElementById('bvl-budget-breakdown');if(disclosure){budgetDisclosureNode=disclosure;budgetDisclosureIntent=!disclosure.open;budgetJumpIntent=false;}return;}
            if(e?.closest('#bvl-budget-open')){navigate('about',true);return;}
+           if(e?.closest('#bvl-globe-pause')){html.dataset.bvlGlobePaused=html.dataset.bvlGlobePaused==='1'?'0':'1';refresh();return;}
            if(e?.closest('#bvl-map-pause')){html.dataset.bvlMapPaused=html.dataset.bvlMapPaused==='1'?'0':'1';refresh();return;}
            if(e?.closest('#bvl-scroll-top')){html.dataset.bvlMenu='0';html.dataset.bvlLang='0';refresh();toTop();focusHeader();return;}
            if(e?.closest('#bvl-menu-toggle')){html.dataset.bvlMenu=html.dataset.bvlMenu==='1'?'0':'1';html.dataset.bvlLang='0';refresh();}
@@ -2392,6 +2441,25 @@ ACADEMIC_CSS += """
 .gradio-container .bvl-budget-table .bvl-budget-total :is(th,td){font-weight:750;background:#182d4d!important;color:#ffe2a4!important}
 .gradio-container .bvl-budget-table-hint{display:none;font-size:.84rem;color:var(--bvl-ink)!important}@media(max-width:700px){.gradio-container .bvl-budget-table-hint{display:block}}
 
+
+.gradio-container .bvn-copy #bvl-globe-pause{min-height:44px;width:auto!important;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;margin:0 0 10px;border:1px solid #a68a52;border-radius:6px;background:#132337;color:#f5deb0!important;font:inherit;font-size:.84rem!important;text-align:left;cursor:pointer}
+.gradio-container .bvn-copy #bvl-globe-pause[aria-pressed="true"]{color:#ffe3a3!important;border-color:#edcb81}
+.gradio-container .bvn-copy #bvl-globe-pause:focus-visible{outline:2px solid #edcb81;outline-offset:3px}
+html[data-bvl-globe-paused="1"] .bvn-svg,html[data-bvl-globe-paused="1"] .bvn-svg *{animation-play-state:paused!important}
+
+
+.gradio-container #bvl-infographic{margin:20px 0 26px}
+.gradio-container .bvl-infographic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.gradio-container .bvl-infographic-grid>.bvl-infographic-detail[open]{grid-column:1/-1}.gradio-container .bvl-infographic-grid>.bvl-infographic-detail{min-width:0}
+.gradio-container .bvl-infographic-detail{border:1px solid var(--bvl-line);border-radius:9px;background:var(--bvl-paper);padding:0!important}
+.gradio-container .bvl-infographic-detail>summary{display:flex;flex-direction:column;align-items:center;gap:12px;list-style:none;cursor:zoom-in;padding:14px!important;min-height:44px;color:var(--bvl-ink)!important}
+.gradio-container .bvl-infographic-detail>summary::-webkit-details-marker{display:none}
+.gradio-container .bvl-infographic-detail>summary:focus-visible{outline:3px solid #c9a55f;outline-offset:3px}
+.gradio-container .bvl-infographic-detail>summary>span{overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;color:#ffe2a4!important;background:#182d4d;border:1px solid #b99956;border-radius:5px;padding:7px 12px;font-weight:650;text-align:center}
+.gradio-container .bvl-infographic-detail>summary img{display:block;width:min(100%,300px);max-width:100%;height:auto;object-fit:contain;border:1px solid #a98a4b;border-radius:5px}
+.gradio-container .bvl-infographic-detail[open]>summary{cursor:zoom-out}
+.gradio-container .bvl-infographic-detail[open]>summary img{width:min(100%,1530px)}
+.gradio-container #bvl-infographic .bvl-infographic-caption{padding:12px 2px 0;color:var(--bvl-ink)!important;font-size:.92rem!important}
+
 /* Shared native banner follows the approved muted gold/navy palette in every locale and theme. */
 .gradio-container .bvn-copy .bvn-author,.gradio-container .bvn-copy .bvn-eyebrow{color:#edcb81!important}
 .gradio-container .bvn-feature{--bvn-signal:#edcb81;border-top-color:#b58a3f!important}
@@ -2574,6 +2642,7 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
             beta_label={"en":"BETA status","tr":"BETA durumu","ko":"BETA 상태","fr":"Statut BETA","zh":"BETA 状态"}.get(lang,"BETA status")
             beta_svg='<svg class="bvl-beta-svg" xmlns="http://www.w3.org/2000/svg" width="78" height="24" viewBox="0 0 78 24" role="img" aria-label="BETA status"><title>BETA status</title><path d="M5.5 0.5H76L77.5 2V18.5L72.5 23.5H2L0.5 22V5.5Z" fill="#0B162C" stroke="#A3884D" stroke-width="1"/><path d="M0.5 9V5.5L5.5 0.5H9.5M77.5 15V18.5L72.5 23.5H68.5" fill="none" stroke="#E0BF6E" stroke-width="1.25" stroke-linecap="square"/><path d="M6.5 9H11L13 11H15M8.5 15H11L13 13H15" fill="none" stroke="#A3884D" stroke-width="1" stroke-linecap="square"/><circle cx="6.5" cy="9" r="1" fill="#E0BF6E"/><circle cx="8.5" cy="15" r="0.9" fill="#A3884D"/><circle cx="17" cy="12" r="2.25" fill="#0B162C" stroke="#E0BF6E" stroke-width="1"/><circle cx="17" cy="12" r="0.85" fill="#E0BF6E"/><line x1="23.5" y1="6" x2="23.5" y2="18" stroke="#A3884D" stroke-opacity="0.55" stroke-width="1"/><text x="51" y="15.8" text-anchor="middle" fill="#E0BF6E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \'Liberation Mono\', monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BETA</text></svg>'.replace("BETA status",escape(beta_label))
             banner=banner.replace(marker,marker+'<span class="bvl-badge-pair"><span class="bvl-prototype-badge">'+escape(badge)+'</span>'+beta_svg+'</span>',1)
+            banner=banner.replace('<p class="bvn-disclaimer">',public_globe_motion_html(lang)+'<p class="bvn-disclaimer">',1)
             gr.HTML(banner+public_budget_html(lang),elem_classes=["bvl-shell"])
             gr.HTML(bvl_hero(lang),elem_classes=["bvl-shell"])
         project_content=gr.HTML(project_pages_html("en",part="content"),elem_classes=["bvl-shell"],elem_id="bvl-project-content")
