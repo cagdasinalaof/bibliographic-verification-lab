@@ -117,5 +117,8 @@
   "offline-package/src/bvl_offline/__init__.py",
   "offline-package/src/bvl_offline/cli.py",
   "scripts/build_offline_package.py",
-  "scripts/verify_offline_package.py"
+  "scripts/verify_offline_package.py",
+  ".github/workflows/pypi-publish.yml",
+  "test_pypi_publish.py",
+  "PYPI-PUBLICATION.md"
 ]
