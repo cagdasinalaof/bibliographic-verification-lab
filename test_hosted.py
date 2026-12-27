@@ -1,10 +1,13 @@
 import ast
+import csv
+from collections import Counter
+from urllib.parse import urlsplit
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from benchmark_core import CASES, MODELS, RULE, reference
-from hosted_operator import (run_benchmark, ProviderError, discover, NIM, HF, CF, parse_content, provider_config)
+from hosted_operator import (run_benchmark, ProviderError, discover, NIM, HF, CF, parse_content, provider_config, spreadsheet_safe_cell)
 from provider_catalog import CATALOG, REGISTRY, SNAPSHOT, CF_PAID, public_rows
 
 N=NIM+":nvidia/nemotron-3.5-lightning-30b-a3b"
@@ -83,9 +86,17 @@ class TestHosted(unittest.TestCase):
             self.assertEqual(len(out["request_audit"]),18)
             self.assertEqual(out["request_audit"][0]["usage"]["total_tokens"],103)
             self.assertNotIn("dummy-",json.dumps(out))
-            self.assertTrue(any("api.cloudflare.com" in url for url in observed))
-            self.assertTrue(any("integrate.api.nvidia.com" in url for url in observed))
-            self.assertTrue(any("router.huggingface.co" in url for url in observed))
+            # Check parsed exact scheme, host, path and absence of credentials,
+            # query, fragment or port; a substring match would accept lookalikes.
+            parsed=[urlsplit(url) for url in observed]
+            self.assertTrue(all(x.scheme=="https" and x.username is None and x.password is None
+                                and x.port is None and not x.query and not x.fragment for x in parsed))
+            expected=Counter({
+                ("integrate.api.nvidia.com","/v1/chat/completions"):6,
+                ("router.huggingface.co","/v1/chat/completions"):6,
+                ("api.cloudflare.com","/client/v4/accounts/"+("a"*32)+"/ai/v1/chat/completions"):6,
+            })
+            self.assertEqual(Counter((x.netloc,x.path) for x in parsed),expected)
     def test_api_failure_not_zero_accuracy_no_retry(self):
         with tempfile.TemporaryDirectory() as d:
             calls=[]
@@ -122,6 +133,38 @@ class TestHosted(unittest.TestCase):
         with self.assertRaises(ProviderError):parse_content({})
         raw,model,finish,u=parse_content({"choices":[{"message":{"content":None,"reasoning":"not exported"},"finish_reason":"length"}]})
         self.assertEqual(raw,"");self.assertEqual(finish,"length")
+    def test_spreadsheet_export_preserves_canonical_json_and_never_echoes_token(self):
+        key=N;fake="fictional-provider-token-only"
+        e=env([key]);e["NVIDIA_API_KEY"]=fake
+        responses=["=2+2","+3","-4","@formula","   =3","X"*4090+fake]
+        n=0
+        def mock(*args):
+            nonlocal n
+            raw=responses[n];n+=1
+            return {"choices":[{"message":{"content":raw},"finish_reason":fake}],
+                    "model":fake,"usage":{"prompt_tokens":1,"completion_tokens":1,"other":fake}}
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)/"run"
+            _,rows,reports=run_benchmark([key],6,12,execute=True,confirm_credits=True,
+                                          transport=mock,env=e,output_dir=folder)
+            out=json.loads((folder/"metrics.json").read_text())
+            with (folder/"cases.csv").open(encoding="utf-8-sig",newline="") as f:
+                csv_rows=list(csv.reader(f))[1:]
+            self.assertEqual(n,6)
+            self.assertEqual([r[7] for r in csv_rows[:5]],["'=2+2","'+3","'-4","'@formula","'=3"])
+            self.assertEqual([r[7] for r in out["rows"][:5]],["=2+2","+3","-4","@formula","=3"])
+            self.assertEqual(out["rows"],rows)
+            self.assertNotIn(fake,json.dumps(out));self.assertNotIn(fake,(folder/"cases.csv").read_text())
+            self.assertNotIn(fake[:6],rows[-1][7])
+            self.assertTrue(out["request_audit"][-1]["raw_redacted"])
+            self.assertTrue(out["request_audit"][-1]["raw_truncated"])
+            self.assertTrue(all(a["actual_model"] is None and a["finish_reason"] is None for a in out["request_audit"]))
+            self.assertEqual(reports[0]["invalid_outputs"],6)
+        for raw in ("=formula","+formula","-formula","@formula","  =formula","\tword","\rword","\nword","\u200b=formula","\uff1d1+1","\u202e-1"):
+            self.assertEqual(spreadsheet_safe_cell(raw),"'"+raw)
+        self.assertEqual(spreadsheet_safe_cell("-"),"-")
+        self.assertEqual(spreadsheet_safe_cell("MATCH"),"MATCH")
+        self.assertEqual(spreadsheet_safe_cell(5),5)
     def test_no_calls_if_output_folder_exists(self):
         with tempfile.TemporaryDirectory() as d:
             def never(*args):self.fail("unexpected network call")

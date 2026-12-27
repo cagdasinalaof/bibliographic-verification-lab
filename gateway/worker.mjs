@@ -23,7 +23,7 @@ async function authenticate(request,env){
   let guest;try{guest=await env.DB.prepare("SELECT username,salt,password_hash FROM guest_access WHERE username=?1 AND revoked=0 AND expires>?2 AND used_calls < max_calls").bind(username,new Date().toISOString()).first()}catch{return {status:503}}
   const actual=await guestDigest(guest?.salt||"unused-dummy-salt",password);
   if(!guest||!(await fixedEqual(actual,guest.password_hash)))return {status:401};
-  return {status:200,guest:guest.username,username:guest.username};
+  return {status:200,guest:guest.username,username:guest.username,guestSalt:guest.salt};
 }
 // Server-issued random bearer tokens; only SHA-256 digests are stored. No full IP or passwords.
 const SESSION_MS=30*60*1000;
@@ -36,27 +36,97 @@ async function sessionAuth(request,env){
  const row=await env.DB.prepare("SELECT session_id,username,signed_in,expires,last_seen FROM operator_sessions WHERE token_hash=?1 AND signed_out IS NULL AND expires>?2").bind(hash,now).first();
  if(!row)return {status:401};
  if(row.username!=="admin"){
-  const g=await env.DB.prepare("SELECT username FROM guest_access WHERE username=?1 AND revoked=0 AND expires>?2").bind(row.username,now).first();
-  if(!g)return {status:401};
+  const g=await env.DB.prepare("SELECT username,salt FROM guest_access WHERE username=?1 AND revoked=0 AND expires>?2").bind(row.username,now).first();
+  if(!g?.salt)return {status:401};
+  // Bind each guest bearer to its credential epoch on every session route.
+  // A revoked or reissued account may not inherit an earlier authenticated session.
+  const owner=await tokenHash("bvl-member-dataset-v1:"+row.username+"\0"+g.salt);
+  const binding=await env.DB.prepare("SELECT owner_key FROM member_dataset_sessions WHERE session_id=?1").bind(row.session_id).first();
+  if(!binding||!(await fixedEqual(binding.owner_key,owner)))return {status:401};
  }
  return {status:200,username:row.username,guest:row.username==="admin"?undefined:row.username,session:row,hash};
 }
+// Private, explicitly saved fictional catalogue datasets. One bounded dataset per account.
+// No username, session token, or credentials are stored in this table.
+const DATASET_BODY_LIMIT=350000;
+async function privateDatasetOwner(env,auth,now){
+ if(auth.username==="admin")return tokenHash("bvl-member-dataset-v1:admin");
+ // Credential reissue receives a new salt/owner; another account cannot inherit the old dataset.
+ const row=await env.DB.prepare("SELECT salt FROM guest_access WHERE username=?1 AND revoked=0 AND expires>?2").bind(auth.username,now).first();
+ if(!row?.salt)return null;
+ return tokenHash("bvl-member-dataset-v1:"+auth.username+"\0"+row.salt);
+}
+async function boundedRequestJSON(request,limit){
+ const declared=request.headers.get("Content-Length");
+ if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>limit))throw Error("request_too_large");
+ if(!request.body)throw Error("invalid_json");
+ const reader=request.body.getReader(),chunks=[];let n=0;
+ try{while(true){const {value,done}=await reader.read();if(done)break;n+=value.byteLength;if(n>limit){try{await reader.cancel()}catch{}throw Error("request_too_large")}chunks.push(value)}}finally{reader.releaseLock()}
+ const all=new Uint8Array(n);let offset=0;for(const chunk of chunks){all.set(chunk,offset);offset+=chunk.byteLength}
+ return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(all));
+}
+async function boundedDatasetJSON(request){return boundedRequestJSON(request,DATASET_BODY_LIMIT)}
+function validatedDataset(records){
+ if(!Array.isArray(records)||records.length<1||records.length>150)throw Error("invalid_dataset");
+ const ids=new Set(),pairs=new Set();
+ return records.map(row=>{
+  if(!Array.isArray(row)||row.length!==7||row.some(x=>typeof x!=="string"))throw Error("invalid_dataset");
+  const checked=row.map((raw,i)=>{
+   const v=raw.trim();
+   if(i===0){if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,49}$/.test(v))throw Error("invalid_dataset");return v}
+   if(v===""||v==="-")return "-";
+   if(/^[=+@-]/.test(v)||/[\u0000-\u001f\u007f]/.test(v))throw Error("invalid_dataset");
+   if(i===1||i===4){if(v.length>200||v.includes(";")||/\bhttps?:\/\/|\b[^\s@]+@[^\s@]+\.[^\s@]+\b/i.test(v))throw Error("invalid_dataset");return v}
+   if(!/^[0-9]{1,12}$/.test(v))throw Error("invalid_dataset");
+   return v;
+  });
+  const pair=JSON.stringify(checked.slice(1).map((v,i)=>v==="-"?null:i%3===0?v.replace(/\s+/gu," ").toLowerCase():BigInt(v).toString()));
+  if(ids.has(checked[0])||pairs.has(pair))throw Error("invalid_dataset");ids.add(checked[0]);pairs.add(pair);
+  return checked;
+ });
+}
+async function privateDatasetRoute(path,request,env,auth,now){
+ const owner=await privateDatasetOwner(env,auth,now);
+ const binding=owner&&await env.DB.prepare("SELECT owner_key FROM member_dataset_sessions WHERE session_id=?1").bind(auth.session.session_id).first();
+ if(!owner||!binding||!(await fixedEqual(binding.owner_key,owner)))return reply({error:"authentication_required"},401);
+ if(path==="/v1/session/datasets/load"){
+  const row=await env.DB.prepare("SELECT records_json,updated_at FROM member_datasets WHERE owner_key=?1").bind(owner).first();
+  if(!row)return reply({ok:true,records:[],updated_at:null});
+  let records;try{records=validatedDataset(JSON.parse(row.records_json))}catch{return reply({error:"dataset_integrity_failed"},503)}
+  return reply({ok:true,records,updated_at:row.updated_at});
+ }
+ if(path==="/v1/session/datasets/delete"){
+  await env.DB.prepare("DELETE FROM member_datasets WHERE owner_key=?1").bind(owner).run();
+  return reply({ok:true});
+ }
+ if(path==="/v1/session/datasets/save"){
+  let records;try{const body=await boundedDatasetJSON(request);if(body.synthetic_only!==true)throw Error("invalid_dataset");records=validatedDataset(body.records)}catch{return reply({error:"invalid_dataset"},400)}
+  await env.DB.prepare("INSERT INTO member_datasets(owner_key,records_json,records_count,updated_at) VALUES(?1,?2,?3,?4) ON CONFLICT(owner_key) DO UPDATE SET records_json=excluded.records_json,records_count=excluded.records_count,updated_at=excluded.updated_at").bind(owner,JSON.stringify(records),records.length,now).run();
+  return reply({ok:true,records_count:records.length,updated_at:now});
+ }
+ return reply({error:"not_found"},404);
+}
+
 async function sessionRoute(path,request,env){
  if(path==="/v1/session/login"){
   const auth=await authenticate(request,env);if(auth.status!==200)return reply({error:"authentication_required"},auth.status);
   const now=new Date(), signed_in=now.toISOString(), expires=new Date(now.getTime()+SESSION_MS).toISOString();
   const token=hex(crypto.getRandomValues(new Uint8Array(32))), hash=await tokenHash(token), session_id=crypto.randomUUID();
+  const datasetOwner=await tokenHash("bvl-member-dataset-v1:"+auth.username+(auth.username==="admin"?"":"\0"+auth.guestSalt));
   // Limited operational records. Expired sessions are closed at their last observed activity, not claimed as actual logout.
   await env.DB.batch([
    env.DB.prepare("UPDATE operator_sessions SET signed_out=last_seen,end_reason='expired' WHERE signed_out IS NULL AND expires<=?1").bind(signed_in),
    env.DB.prepare("DELETE FROM operator_session_runs WHERE created<?1").bind(new Date(now.getTime()-30*86400000).toISOString()),
    env.DB.prepare("DELETE FROM operator_sessions WHERE signed_in<?1").bind(new Date(now.getTime()-30*86400000).toISOString()),
-   env.DB.prepare("INSERT INTO operator_sessions(token_hash,session_id,username,signed_in,expires,last_seen) VALUES(?1,?2,?3,?4,?5,?4)").bind(hash,session_id,auth.username,signed_in,expires)
+   env.DB.prepare("INSERT INTO operator_sessions(token_hash,session_id,username,signed_in,expires,last_seen) VALUES(?1,?2,?3,?4,?5,?4)").bind(hash,session_id,auth.username,signed_in,expires),
+   env.DB.prepare("DELETE FROM member_dataset_sessions WHERE created_at<?1").bind(new Date(now.getTime()-30*86400000).toISOString()),
+   env.DB.prepare("INSERT INTO member_dataset_sessions(session_id,owner_key,created_at) VALUES(?1,?2,?3)").bind(session_id,datasetOwner,signed_in)
   ]);
   return reply({username:auth.username,signed_in,expires,token,remaining_daily_calls:await remaining(env,auth.username)});
  }
  const auth=await sessionAuth(request,env);if(auth.status!==200)return reply({error:"authentication_required"},401);
  const now=new Date().toISOString();
+ if(path.startsWith("/v1/session/datasets/"))return privateDatasetRoute(path,request,env,auth,now);
  if(path==="/v1/session/logout"){
   await env.DB.prepare("UPDATE operator_sessions SET signed_out=?1,last_seen=?1,end_reason='logout' WHERE token_hash=?2 AND signed_out IS NULL").bind(now,auth.hash).run();
   return reply({signed_out:now});
@@ -157,16 +227,19 @@ function cfError(e){
  if(/timeout/i.test(msg))return "provider_http_408";
  return "provider_call_failed";
 }
-function safeRaw(v,env){if(typeof v!=="string")return "";let raw=v.slice(0,4000).trim();for(const s of [env.NVIDIA_API_KEY,env.LAB_ACCESS_PASSWORD])if(typeof s==="string"&&s.length>=8)raw=raw.split(s).join("[redacted]");return raw}
-async function infer(provider,model,a,b,env){const messages=[{role:"user",content:RULE+"\nCandidate: "+a+"\nEvidence: "+b}];if(provider==="nvidia"){const result=await fetch("https://integrate.api.nvidia.com/v1/chat/completions",{method:"POST",redirect:"error",headers:{"Authorization":"Bearer "+env.NVIDIA_API_KEY,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({model,messages,max_tokens:MAX_TOKENS,temperature:0,stream:false}),signal:AbortSignal.timeout(15000)});if(!result.ok)return {error:"provider_http_"+result.status};const j=await result.json();return {text:j?.choices?.[0]?.message?.content,reported_model:typeof j?.model==="string"?j.model:null,usage:j?.usage?{prompt_tokens:Number(j.usage.prompt_tokens)||0,completion_tokens:Number(j.usage.completion_tokens)||0}:null}}const result=await env.AI.run(model,{messages,max_tokens:MAX_TOKENS,temperature:0});return {text:result?.response??result?.choices?.[0]?.message?.content,reported_model:null,usage:result?.usage?{prompt_tokens:Number(result.usage.prompt_tokens)||0,completion_tokens:Number(result.usage.completion_tokens)||0}:null};}
+function activeSecrets(env){return [env.NVIDIA_API_KEY,env.LAB_ACCESS_PASSWORD].filter(s=>typeof s==="string"&&s.length>=8)}
+function safeRaw(v,env){if(typeof v!=="string")return "";let raw=v;for(const s of activeSecrets(env))raw=raw.split(s).join("[redacted]");return raw.slice(0,4000).trim()}
+function safeReportedModel(v,env,requested){return typeof v==="string"&&v.length<=200&&(v===requested||NVA.has(v)||CF_CURRENT.has(v))&&!activeSecrets(env).some(s=>v.includes(s))?v:null}
+function safeUsage(v){if(!v||typeof v!=="object")return null;const out={};for(const k of ["prompt_tokens","completion_tokens","total_tokens"])if(Number.isSafeInteger(v[k])&&v[k]>=0&&v[k]<=10000000)out[k]=v[k];return out}
+async function infer(provider,model,a,b,env){const messages=[{role:"user",content:RULE+"\nCandidate: "+a+"\nEvidence: "+b}];if(provider==="nvidia"){const result=await fetch("https://integrate.api.nvidia.com/v1/chat/completions",{method:"POST",redirect:"error",headers:{"Authorization":"Bearer "+env.NVIDIA_API_KEY,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({model,messages,max_tokens:MAX_TOKENS,temperature:0,stream:false}),signal:AbortSignal.timeout(15000)});if(!result.ok)return {error:"provider_http_"+result.status};const j=await result.json();return {text:j?.choices?.[0]?.message?.content,reported_model:typeof j?.model==="string"?j.model:null,usage:j?.usage??null}}const result=await env.AI.run(model,{messages,max_tokens:MAX_TOKENS,temperature:0});return {text:result?.response??result?.choices?.[0]?.message?.content,reported_model:null,usage:result?.usage??null};}
 export default {async fetch(request,env){const u=new URL(request.url);if(u.pathname==="/health"&&request.method==="GET")return reply({service:"bibliographic-verification-operator",auth_required:true,case_count:BATCH,daily_call_limit:LIMIT,daily_limit_scope:"per_user",cloudflare_safety_limit:CF_SAFETY_LIMIT,cloudflare_enabled:env.CF_FREE_ENABLED==="true",dataset:DATASET});if(u.protocol!=="https:")return reply({error:"https_required"},403);if(request.method==="POST"&&u.pathname.startsWith("/v1/session/")){try{return await sessionRoute(u.pathname,request,env)}catch{return reply({error:"session_unavailable"},503)}}if(request.method!=="POST"||u.pathname!=="/v1/compare")return reply({error:"not_found"},404);
-const auth=(request.headers.get("Authorization")||"").startsWith("Bearer ")?await sessionAuth(request,env):await authenticate(request,env);if(auth.status!==200)return reply({error:auth.status===401?"authentication_required":auth.status===429?"login_rate_limit":"service_locked"},auth.status);if(!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))return reply({error:"json_required"},415);const len=Number(request.headers.get("Content-Length")||0);if(len>1024)return reply({error:"request_too_large"},413);let body;try{const raw=await request.text();if(raw.length>1024)return reply({error:"request_too_large"},413);body=JSON.parse(raw)}catch{return reply({error:"invalid_json"},400)}
+const auth=(request.headers.get("Authorization")||"").startsWith("Bearer ")?await sessionAuth(request,env):await authenticate(request,env);if(auth.status!==200)return reply({error:auth.status===401?"authentication_required":auth.status===429?"login_rate_limit":"service_locked"},auth.status);if(!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))return reply({error:"json_required"},415);let body;try{body=await boundedRequestJSON(request,1024)}catch(e){return e?.message==="request_too_large"?reply({error:"request_too_large"},413):reply({error:"invalid_json"},400)}
 if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(",")!=="case_count,max_tokens,model,provider"||body.case_count!==BATCH||body.max_tokens!==MAX_TOKENS)return reply({error:"fixed_six_cases_only"},400);
 const {provider,model}=body;if(provider==="nvidia"){if(model==="google/gemma-3-4b-it"||model==="google/gemma-3-12b-it")return reply({error:"model_endpoint_unavailable"},404);if(!NVA.has(model)||!env.NVIDIA_API_KEY)return reply({error:"unavailable_model_or_provider"},403)}else if(provider==="cloudflare"){if(CF_UNAVAILABLE.has(model))return reply({error:"model_endpoint_unavailable"},404);if(!CF_CURRENT.has(model)||!CFA.has(model)||env.CF_FREE_ENABLED!=="true"||!env.AI)return reply({error:"cloudflare_free_access_not_enabled"},403)}else return reply({error:"unavailable_provider"},403);
 let quota;try{quota=await reserveUser(env,auth,provider)}catch{return reply({error:"quota_unavailable"},503)}if(quota.error)return reply({error:quota.error},quota.error==="quota_unavailable"?503:429);const start=Date.now(),run_id=crypto.randomUUID();const rows=[],audit=[];
 if(auth.session){try{await env.DB.batch([env.DB.prepare("UPDATE operator_sessions SET remote_runs=remote_runs+1,reserved_calls=reserved_calls+6,last_seen=?1 WHERE token_hash=?2").bind(new Date().toISOString(),auth.hash),env.DB.prepare("INSERT INTO operator_session_runs(run_id,session_id,created,provider,model,status,calls_reserved) VALUES(?1,?2,?3,?4,?5,'started',6)").bind(run_id,auth.session.session_id,new Date().toISOString(),provider,model)]);}catch{try{await refund(env,auth,quota.day,6,quota.cf,quota.guest)}catch{}return reply({error:"session_log_unavailable"},503)}}
 const qualified=(provider==="nvidia"?"NVIDIA NIM:":"Cloudflare Workers AI:")+model;
-for(const [id,category,a,b,gold] of CASES){let r;try{r=await infer(provider,model,a,b,env)}catch(e){r={error:provider==="cloudflare"?cfError(e):"provider_call_failed"}}if(r.error){audit.push({id,status:r.error});break}const raw=safeRaw(r.text,env);const label=/^(MATCH|REVIEW|CONFLICT)$/.test(raw.toUpperCase())?raw.toUpperCase():"INVALID";rows.push([qualified,id,category,a,b,gold,label,raw,label===gold?"Correct":"Incorrect"]);audit.push({id,status:"complete",reported_model:r.reported_model,usage:r.usage});}
+for(const [id,category,a,b,gold] of CASES){let r;try{r=await infer(provider,model,a,b,env)}catch(e){r={error:provider==="cloudflare"?cfError(e):"provider_call_failed"}}if(r.error){audit.push({id,status:r.error});break}const raw=safeRaw(r.text,env);const label=/^(MATCH|REVIEW|CONFLICT)$/.test(raw.toUpperCase())?raw.toUpperCase():"INVALID";rows.push([qualified,id,category,a,b,gold,label,raw,label===gold?"Correct":"Incorrect"]);audit.push({id,status:"complete",reported_model:safeReportedModel(r.reported_model,env,model),usage:safeUsage(r.usage)});}
 // Reserve six to prevent concurrent overrun, return only the unattempted portion after a partial response.
 try{await refund(env,auth,quota.day,BATCH-audit.length,quota.cf,quota.guest)}catch{return reply({error:"quota_unavailable"},503)}
 const response={dataset:DATASET,provider,requested_model:model,status:rows.length===BATCH?"complete":"partial",rows,audit,elapsed_seconds:(Date.now()-start)/1000,run_id,remaining_daily_calls:await remaining(env,auth.username,quota.day),settings:{max_tokens:MAX_TOKENS,temperature:0,case_count:BATCH}};

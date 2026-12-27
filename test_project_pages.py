@@ -1,0 +1,63 @@
+"""Offline rendering tests. Import no GPU or Gradio code."""
+import ast
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parent
+LANGS=("en","tr","ko","fr","zh")
+NAMES={"PROJECT_PAGES","PROJECT_LOCK","ARCHIVED_RUNS","ARCHIVED_CASES","ARCHIVED_REPEAT",
+       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML"}
+FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js"}
+
+
+class ProjectPageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tree=ast.parse((ROOT/"app.py").read_text(encoding="utf-8"))
+        nodes=[n for n in tree.body if (isinstance(n,ast.Assign) and
+            any(isinstance(t,ast.Name) and t.id in NAMES for t in n.targets)) or
+            (isinstance(n,ast.FunctionDef) and n.name in FUNCTIONS)]
+        cls.ns={"json":json,"logo_masthead":lambda:'<div class="masthead">Laboratory</div>'}
+        exec(compile(ast.Module(body=nodes,type_ignores=[]),"app.py","exec"),cls.ns)
+
+    def test_five_languages_share_navigation_and_keep_member_payload_out_of_header(self):
+        render=self.ns["project_pages_html"]
+        for lang in LANGS:
+            with self.subTest(lang=lang):
+                header=render(lang,None,"header")
+                self.assertEqual(header,render(lang,"member-fixture","header"))
+                self.assertEqual(re.findall(r'data-project-page="([^"]+)',header),
+                                 ["lab","about","results","dataset","protocol"])
+                self.assertNotIn("data-member-archive=",header)
+                self.assertNotIn("data-member-view=",header)
+                full=render(lang,None,"all")
+                self.assertIn(header,full)
+                self.assertIn('id="bvl-scroll-top"',full)
+
+    def test_guest_member_rendering_is_server_side_gated(self):
+        render=self.ns["project_pages_html"]
+        for lang in LANGS:
+            with self.subTest(lang=lang):
+                guest=render(lang,None,"content")
+                member=render(lang,"member-fixture","content")
+                for key in ("data-member-archive=","data-member-view=","data-ds-action="):
+                    self.assertNotIn(key,guest)
+                    self.assertIn(key,member)
+                self.assertNotIn("member-fixture",guest)
+                self.assertIn("member-fixture",member)
+                # The conceptual graph is public, independent of member state.
+                graph=self.ns["BVL_MINDMAP_HTML"][lang]
+                self.assertIn(graph,guest)
+                self.assertIn(graph,member)
+                self.assertEqual(graph.count('xmlns="http://www.w3.org/2000/svg"'),1)
+                self.assertEqual(graph.count('href="https://www.cagdasinal.com.tr/"'),1)
+                self.assertIn('target="_blank" rel="noopener noreferrer"',graph)
+                # Static SVG namespace is not fetched; the sole authorised link
+                # is the project owner's designer-credit page, activated by click.
+                safe_graph=graph.replace('xmlns="http://www.w3.org/2000/svg"','').replace('href="https://www.cagdasinal.com.tr/"','')
+                self.assertNotRegex(safe_graph,r"<(?:script|iframe|img|link)\b|https?://|\bon[a-z]+\s*=")
+                for section in ("about","results","dataset","protocol"):
+                    self.assertIn('id="bvl-'+section+'-page"',guest)
+                    self.assertIn('id="bvl-'+section+'-page"',member)

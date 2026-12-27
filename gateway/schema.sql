@@ -18,3 +18,18 @@ CREATE INDEX IF NOT EXISTS operator_session_runs_session ON operator_session_run
 
 CREATE TABLE IF NOT EXISTS user_daily_quota (day TEXT NOT NULL, username TEXT NOT NULL, calls INTEGER NOT NULL DEFAULT 0 CHECK(calls>=0), PRIMARY KEY(day,username));
 CREATE TABLE IF NOT EXISTS cf_safety_quota (day TEXT PRIMARY KEY,calls INTEGER NOT NULL DEFAULT 0 CHECK(calls>=0));
+
+-- Reconstructed from deployed Worker v49cb923f… prepared SQL for offline tests.
+-- DDL only: no production records or secret-bearing configuration.
+CREATE TABLE IF NOT EXISTS member_datasets (
+ owner_key TEXT PRIMARY KEY NOT NULL,
+ records_json TEXT NOT NULL,
+ records_count INTEGER NOT NULL CHECK(records_count BETWEEN 1 AND 150),
+ updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS member_dataset_sessions (
+ session_id TEXT PRIMARY KEY NOT NULL,
+ owner_key TEXT NOT NULL,
+ created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS member_dataset_sessions_created ON member_dataset_sessions(created_at);
