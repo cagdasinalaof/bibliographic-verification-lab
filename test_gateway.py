@@ -6,8 +6,10 @@ import re
 import csv
 import tempfile
 import unittest
+import unicodedata
 from pathlib import Path
 from types import SimpleNamespace
+from datetime import datetime, timezone
 from unittest.mock import patch
 from benchmark_core import CASES,MODELS,DATASET_VERSION,HEADERS,LABELS,analyse,pairwise,AUDIT_HEADERS
 from gateway_client import (
@@ -36,7 +38,7 @@ def mock_transport(url,payload,auth):
 def ns_for_ui():
     """Compile only pure orchestration functions, not Gradio/GPU runtime."""
     tree=ast.parse((ROOT/"app.py").read_text(encoding="utf-8"))
-    funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in {"gateway_ui_prepare","gateway_ui_selection","run_suite","t_batch","modal_prepare","close_modal","modal_text"}]
+    funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in {"gateway_ui_prepare","gateway_ui_selection","run_suite","t_batch","modal_prepare","close_modal","modal_text","valid_session","session_modal_open","session_modal_prepare","hosted_begin","hosted_finish","sc","project_member_key","project_member_status","validate_member_records","dataset_storage","sanitize_model_text","sanitize_model_result","csv_safe_cell","csv_safe_rows"}]
     gr=SimpleNamespace(update=lambda **kw:kw,Error=RuntimeError)
     ns=dict(MODELS=MODELS,CASES=CASES,DATASET_VERSION=DATASET_VERSION,HEADERS=HEADERS,LABELS=LABELS,
             analyse=analyse,pairwise=pairwise,AUDIT_HEADERS=AUDIT_HEADERS,remote_choices=remote_choices,
@@ -45,7 +47,13 @@ def ns_for_ui():
             load_errors={},infer_one=lambda m,n:([[m,*c,c[-1],c[-1],"Correct"] for c in CASES[:int(n)]],1.0),
             chart_html=lambda reports,lang:"chart",provenance=lambda:{},tempfile=tempfile,
             Path=Path,csv=csv,json=json,transformers=SimpleNamespace(__version__="mock"),
-            torch=SimpleNamespace(__version__="mock"),re=re)
+            torch=SimpleNamespace(__version__="mock"),re=re,datetime=datetime,timezone=timezone,unicodedata=unicodedata,GatewayError=GatewayError,
+            SESSION_COPY={"en":tuple(str(i) for i in range(12))},
+            RUN_STATE_COPY={"en":("busy","ready")},configured_url=lambda:APPROVED_GATEWAY_URL,
+            header_update=lambda state,lang:("account-status",),
+            session_request=lambda *_: (_ for _ in ()).throw(AssertionError("unexpected session request")),
+            session_login=lambda *_: (_ for _ in ()).throw(AssertionError("unexpected login")),
+            quota_transport=lambda *_: (_ for _ in ()).throw(AssertionError("unexpected transport")))
     exec(compile(ast.Module(body=funcs,type_ignores=[]),str(ROOT/"app.py"),"exec"),ns)
     return ns
 
@@ -136,17 +144,30 @@ class GatewayTests(unittest.TestCase):
         r=submit_remote(6,[N],USER,PASS,True,env=ENV,transport=fake)
         self.assertEqual(r["error"],"authentication_failed");self.assertEqual(len(calls),1)
         self.assertIsNone(NoRedirect().redirect_request(None,None,302,"",{},"https://other.example"))
+
     def test_ui_clears_secrets_and_forces_six(self):
         ns=ns_for_ui()
         ns["submit_many"]=lambda *a:make_result()
         remote,username,password,credits,msg=ns["gateway_ui_prepare"](6,[N],USER,PASS,True,"en")
         self.assertEqual((username,password,credits),("","",False))
-        selected,visible,size,*clear=ns["gateway_ui_selection"]([MODELS[0]],[N],[],"24","en")
-        self.assertEqual(visible,{"visible":True});self.assertEqual(size,{"value":"6","interactive":False})
+        state=ns["gateway_ui_selection"]([MODELS[0]],[N],[],"24","en")
+        selected,visible,size,*clear=state
+        self.assertEqual(selected,[MODELS[0],N])
+        self.assertEqual(visible,{"visible":False})
+        self.assertEqual(size,{"value":"6","interactive":False})
         self.assertEqual(clear[:3],["","",False])
-        self.assertIn("6",clear[3]);self.assertFalse(clear[4]["visible"]);self.assertTrue(clear[5]["visible"])
-        selected,visible,size,*_=ns["gateway_ui_selection"]([MODELS[0]],[],[],"24","en")
-        self.assertEqual(size,{"value":"24","interactive":True});self.assertFalse(visible["visible"])
+        self.assertIn("6",clear[3])
+        self.assertFalse(clear[4]["visible"])
+        self.assertEqual(clear[5],{"value":ns["modal_text"]("en",1),"visible":True,"interactive":True})
+        selected,visible,size,*clear=ns["gateway_ui_selection"]([MODELS[0]],[],[],"24","en")
+        self.assertEqual(size,{"value":"24","interactive":True})
+        self.assertFalse(visible["visible"])
+        self.assertTrue(clear[4]["visible"] and clear[4]["interactive"])
+        self.assertFalse(clear[5]["visible"])
+        over=ns["gateway_ui_selection"]([],remote_choices(ENV)[:11],[],"24","en")
+        self.assertFalse(over[8]["interactive"])
+        self.assertFalse(ns["gateway_ui_selection"]([],[],[],"24","en")[7]["interactive"])
+
     def test_mixed_final_metrics_same_cases_and_partial_excluded(self):
         ns=ns_for_ui()
         for kind,n in (("complete",6),("partial",2)):
@@ -193,36 +214,155 @@ class GatewayTests(unittest.TestCase):
             return r
         r=submit_many(6,chosen,USER,PASS,True,env=ENV,transport=fake)
         self.assertEqual(len(calls),1);self.assertEqual(r["results"][chosen[1]]["error"],"not_started_after_stop")
+
     def test_modal_first_selection_close_and_clear(self):
         ns=ns_for_ui()
-        state=ns["gateway_ui_selection"]([MODELS[0]],[N],[],"24","en",MODELS)
-        self.assertTrue(state[1]["visible"]);self.assertFalse(state[7]["visible"]);self.assertTrue(state[8]["visible"])
-        second=ns["gateway_ui_selection"]([MODELS[0]],[N],[],"6","en",[N])
-        self.assertFalse(second[1]["visible"]);self.assertTrue(second[8]["visible"])
-        other=next(x for x in remote_choices({}) if x!=N)
-        added=ns["gateway_ui_selection"]([MODELS[0]],[N,other],[],"6","en",[N])
-        self.assertTrue(added[1]["visible"])
+        for previous,selection in ((MODELS,[N]),([N],[N]),([N],[N,UNLISTED])):
+            state=ns["gateway_ui_selection"]([MODELS[0]],selection,[],"24","en",previous)
+            self.assertFalse(state[1]["visible"], "Selecting remote models must not open credential dialog")
+            self.assertTrue(state[8]["visible"])
+            self.assertEqual(state[3:6],("","",False))
+        inactive=ns["session_modal_open"](None,"en")
+        self.assertTrue(inactive[0]["visible"] and inactive[1]["visible"] and inactive[2]["visible"])
+        active={"username":USER,"token":"a"*64,"expires":"2999-12-31T23:59:59Z"}
+        signed=ns["session_modal_open"](active,"en")
+        self.assertTrue(signed[0]["visible"])
+        self.assertFalse(signed[1]["visible"] or signed[2]["visible"])
         self.assertEqual(ns["close_modal"](),({"visible":False},"","",False))
         ns["submit_many"]=lambda *args:{"status":"complete"}
         result=ns["modal_prepare"](6,[N],USER,PASS,True,"en")
-        self.assertEqual(result[1:4],("","",False));self.assertEqual(result[-1],{"visible":False})
-    def test_modal_access_disabled(self):
-        s=(ROOT/"app.py").read_text()
-        self.assertIn('request_access=gr.Button(modal_text(lang,4),interactive=False)',s)
-        self.assertNotIn('MutationObserver',s)
-        self.assertNotIn('js=MODAL_JS',s)
-        self.assertIn('lab-modal-overlay',s)
-        self.assertNotIn('request_access.click',s)
-    def test_source_wiring(self):
+        self.assertEqual(result[1:4],("","",False))
+        self.assertEqual(result[-1],{"visible":False})
+
+    def test_session_modal_requires_confirmation_and_sanitizes_credentials(self):
+        ns=ns_for_ui()
+        active={"username":USER,"token":"a"*64,"expires":"2999-12-31T23:59:59Z"}
+        calls=[]
+        def fail(*args,**kwargs):self.fail("network/login attempted before confirmation")
+        ns["session_login"]=fail;ns["submit_many"]=fail
+        for session in (None,active):
+            result=ns["session_modal_prepare"](6,[N],USER,PASS,False,"en",session)
+            self.assertEqual(result[0]["error"],"credit_confirmation_required")
+            self.assertEqual(result[1:4],("","",False))
+            self.assertEqual(result[5],{"visible":False})
+        def mock_login(user,pw):
+            self.assertEqual((user,pw),(USER,PASS))
+            calls.append("login");return active
+        def mock_submit(size,selected,user,token,confirm,transport):
+            self.assertEqual((size,selected,user,token,confirm),(6,[N],USER,active["token"],True))
+            transport(APPROVED_GATEWAY_URL,{"synthetic_fixture":True},"unused-Basic")
+            return {"status":"complete","rows":[]}
+        def mock_transport(url,payload,auth):
+            self.assertEqual(auth,"Bearer "+active["token"]);calls.append("transport")
+        ns.update(session_login=mock_login,submit_many=mock_submit,quota_transport=mock_transport)
+        for session in (None,active):
+            result=ns["session_modal_prepare"](6,[N],USER,PASS,True,"en",session)
+            self.assertEqual(result[1:4],("","",False))
+            self.assertEqual(result[5],{"visible":False})
+            self.assertEqual(result[6],active)
+            self.assertNotIn(PASS,json.dumps(result))
+        self.assertEqual(calls,["login","transport","transport"])
+        ns["submit_many"]=lambda *a,**kw:{"status":"failed","error":"authentication_failed"}
+        result=ns["session_modal_prepare"](6,[N],USER,PASS,True,"en",active)
+        self.assertIsNone(result[6]);self.assertEqual(result[1:4],("","",False))
+
+
+    def test_modal_access_form_gate(self):
+        from access_forms import FORM_STATUS, FORM_URLS, access_form
+        tree=ast.parse((ROOT/"app.py").read_text(encoding="utf-8"))
+        form_bindings=[n for n in ast.walk(tree) if isinstance(n,ast.Assign) and
+            isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Name) and n.value.func.id=="access_form"]
+        self.assertEqual(len(form_bindings),1)
+        self.assertEqual(ast.unparse(form_bindings[0]),"form_label, form_notice, form_link = access_form(lang)")
+        buttons=[n.value for n in ast.walk(tree) if isinstance(n,ast.Assign) and
+            any(isinstance(t,ast.Name) and t.id=="request_access" for t in n.targets)]
+        self.assertEqual(len(buttons),1)
+        self.assertEqual(ast.unparse(buttons[0].func),"gr.Button")
+        kwargs={k.arg:ast.unparse(k.value) for k in buttons[0].keywords}
+        self.assertEqual(kwargs["link"],"form_link")
+        self.assertEqual(kwargs["interactive"],"bool(form_link)")
+        self.assertEqual(ast.literal_eval(kwargs["link_target"]),"_blank")
+        for lang in FORM_URLS:
+            for status,enabled in (("draft",False),("unrecognised",False),("preview_closed",True),("open",True)):
+                with patch.dict(FORM_STATUS,{lang:status}):
+                    _,notice,url=access_form(lang)
+                    self.assertTrue(notice);self.assertEqual(bool(url),enabled)
+                    if url:self.assertEqual(url,FORM_URLS[lang])
         s=(ROOT/"app.py").read_text(encoding="utf-8")
-        self.assertIn('with gr.Accordion("NVIDIA NIM',s)
-        self.assertIn('with gr.Accordion("Cloudflare Workers AI',s)
-        self.assertIn('with gr.Accordion("Hugging Face hosted API',s)
-        self.assertIn('own_models=gr.CheckboxGroup(choices=MODELS,value=MODELS',s)
-        self.assertIn('type="password"',s)
-        self.assertIn('analytics_enabled=False',s)
-        self.assertIn('outputs=[remote_state,username,password,credits,hosted_status,hosted_auth],queue=False',s)
-        self.assertIn('inputs=[size,models,language,remote_state]',s)
-        self.assertNotIn('print(password',s)
+        self.assertNotIn("js=MODAL_JS",s)
+        self.assertIn("lab-modal-overlay",s)
+        self.assertNotIn("request_access.click",s)
+
+
+    def test_source_wiring(self):
+        source=(ROOT/"app.py").read_text(encoding="utf-8")
+        for needle in ('with gr.Accordion("NVIDIA NIM','with gr.Accordion("Cloudflare Workers AI',
+                       'with gr.Accordion("Hugging Face hosted API','own_models=gr.CheckboxGroup(choices=MODELS,value=MODELS',
+                       'type="password"','analytics_enabled=False'):
+            self.assertIn(needle,source)
+        tree=ast.parse(source)
+        calls={}
+        for n in ast.walk(tree):
+            if isinstance(n,ast.Assign) and isinstance(n.value,ast.Call):
+                for target in n.targets:
+                    if isinstance(target,ast.Name):calls[target.id]=n.value
+        # Session-aware gateway callback is unqueued and not exposed as a named API.
+        for name,callback,inputs in (
+            ("protected_submit","session_modal_prepare",
+             "[size, models, username, password, credits, language, session_state]"),
+            ("hosted_run","guarded_suite","[size, models, language, suite_state, remote_state]"),
+            ("hosted_lock","hosted_begin","language"),
+            ("local_run","guarded_local","[size, local_models, language, suite_state]")):
+            call=calls[name]
+            self.assertEqual(ast.unparse(call.args[0]),callback)
+            kw={k.arg:ast.unparse(k.value) for k in call.keywords}
+            self.assertEqual(kw["inputs"],inputs)
+            self.assertEqual(kw["api_name"],"False")
+            if name in ("protected_submit","hosted_lock"):
+                self.assertEqual(kw["queue"],"False")
+            else:
+                self.assertNotIn("password",kw["inputs"]);self.assertNotIn("username",kw["inputs"])
+        kw={k.arg:ast.unparse(k.value) for k in calls["protected_submit"].keywords}
+        self.assertEqual(kw["outputs"],"[remote_state, username, password, credits, hosted_status, hosted_auth, session_state, *account_outputs]")
+        open_calls=[n for n in ast.walk(tree) if isinstance(n,ast.Call) and ast.unparse(n.func)=="open_access.click"]
+        self.assertEqual(len(open_calls),1)
+        self.assertEqual(ast.unparse(open_calls[0].args[0]),"session_modal_open")
+        kw={k.arg:ast.unparse(k.value) for k in open_calls[0].keywords}
+        self.assertEqual(kw["inputs"],"[session_state, language]")
+        self.assertEqual(kw["api_name"],"False")
+        self.assertNotIn("print(password",source)
+
+    def test_member_dataset_requires_live_session_and_valid_synthetic_payload(self):
+        ns=ns_for_ui()
+        token="a"*64; state={"username":"test-user","token":token,"expires":"2999-12-31T23:59:59Z"}
+        row=["S1","Fictional Title","2024","10","Fictional Title","2024","11"]
+        calls=[]
+        def session_status(path,auth):
+            self.assertEqual((path,auth),("status","Bearer "+token))
+            return {"username":"test-user"}
+        def fake_transport(url,payload,auth):
+            self.assertEqual(auth,"Bearer "+token)
+            self.assertTrue(url.startswith(APPROVED_GATEWAY_URL.rsplit("/compare",1)[0]+"/session/datasets/"))
+            self.assertNotIn("owner",payload)
+            calls.append((url,payload))
+            if url.endswith("/load"):return {"ok":True,"records":[row]}
+            if url.endswith("/save"):return {"ok":True,"records_count":1}
+            return {"ok":True}
+        ns.update(session_request=session_status,quota_transport=fake_transport)
+        for command in ({"action":"load"},{"action":"delete"},{"action":"save","synthetic_only":True,"records":[row]}):
+            self.assertFalse(json.loads(ns["dataset_storage"](None,json.dumps(command)))["ok"])
+        self.assertEqual(calls,[])
+        for records in ([],[row,row],[[*row[:1],"=formula",*row[2:]]],[[*row[:1],"x@example.invalid",*row[2:]]],[row]*151):
+            self.assertFalse(json.loads(ns["dataset_storage"](state,json.dumps({"action":"save","synthetic_only":True,"records":records})))["ok"])
+        self.assertFalse(json.loads(ns["dataset_storage"](state,json.dumps({"action":"save","records":[row]})))["ok"])
+        self.assertEqual(calls,[])
+        for command in ({"action":"save","synthetic_only":True,"records":[row],"owner":"not-trusted"},{"action":"load"},{"action":"delete"}):
+            result=json.loads(ns["dataset_storage"](state,json.dumps(command)))
+            self.assertTrue(result["ok"]);self.assertNotIn(token,json.dumps(result))
+            if command["action"]=="load":self.assertEqual(result["records"],[row])
+        self.assertEqual(len(calls),3)
+        ns["session_request"]=lambda *_:{"username":"different-user"}
+        self.assertFalse(json.loads(ns["dataset_storage"](state,json.dumps({"action":"load"})))["ok"])
+        self.assertEqual(len(calls),3)
 
 if __name__=="__main__":unittest.main()
