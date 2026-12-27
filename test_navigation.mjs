@@ -1,52 +1,51 @@
-/* Run actual static app navigation JavaScript in a synthetic DOM, never a live endpoint. */
-import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import {execFileSync} from 'node:child_process';
 
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 const source=execFileSync('python3',['-c',`import ast,pathlib
 tree=ast.parse(pathlib.Path("app.py").read_text(encoding="utf-8"))
 fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="project_pages_js")
-print(ast.literal_eval(fn.body[0].value))`],{encoding:'utf8'});
-const events={},winEvents={},attrs={},scrolls=[];
-class Element {
- constructor(page,id){this.dataset=page?{projectPage:page}:{};this.id=id;this.classList={contains:(x)=>x==='bvl-project-open'&&!!page};this.attributes={};}
- closest(s){if(s==='#'+this.id)return this;if(s==='.bvl-project-open,.bvl-archive-download'&&this.dataset.projectPage)return this;if(s==='.bvl-language'&&this.id==='language-radio')return this;return null;}
- matches(){return false;}
- setAttribute(name,value){this.attributes[name]=value;}
- removeAttribute(name){delete this.attributes[name];}
+print(ast.literal_eval(fn.body[-1].value))`],{encoding:'utf8'});
+const code='('+source+');';
+function setup(hash=''){
+ const h={dataset:{},lang:'tr'}, listeners={}, nodes={}; let focus='', scrolled='', historyCalls=0, raf=[];
+ class E {
+  constructor(id,props={}) {this.id=id;this.dataset=props;this.attrs={};this.textContent=id;this.span={textContent:'Language'};}
+  setAttribute(k,v){this.attrs[k]=v;} removeAttribute(k){delete this.attrs[k];}
+  focus(){focus=this.id;} scrollIntoView(){scrolled=this.id;}
+  matches(){return false;} querySelector(s){return s==='span'?this.span:null;} closest(s){return this.selectors?.includes(s)?this:null;}
+ }
+ const nav=['lab','about','results','dataset','protocol'].map(view=>{let e=new E('nav-'+view,{projectPage:view});e.classList={contains:k=>k==='bvl-project-open'};e.selectors=['.bvl-project-open,.bvl-archive-download'];return e;});
+ for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-scroll-top']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
+ nodes['bvl-menu-items'].dataset.bvlLocale='ko';
+ const loc={hash,pathname:'/',search:'?example=1'};
+ const callbacks={}; const winCallbacks={};
+ const ctx={Element:E,document:{documentElement:h,body:{},getElementById:id=>nodes[id],querySelectorAll:s=>s.includes('[data-project-page]')?nav:[],querySelector:s=>s.includes('lab')?nav[0]:null,addEventListener:(name,fn)=>((listeners[name]??=[]).push(fn)),scrollingElement:{scrollTo:()=>{}}},location:loc,history:{pushState:(_a,_b,u)=>{historyCalls++;loc.hash=u.startsWith('#')?u:'';}},window:{scrollY:0,scrollTo:()=>{scrolled='top'},matchMedia:()=>({matches:true}),addEventListener:(k,f)=>{winCallbacks[k]=f;}},addEventListener:(k,f)=>{callbacks[k]=f;},requestAnimationFrame:f=>raf.push(f),MutationObserver:class {constructor(f){this.f=f;} observe(){callbacks.mutation=this.f;}},getComputedStyle:()=>({display:'block'})};
+ vm.runInNewContext(code,ctx)();
+ const flush=()=>{for(let i=0;raf.length&&i<20;i++)raf.shift()();assert.equal(raf.length,0);};
+ const click=el=>{for(const f of listeners.click??[])f({target:el});flush();};
+ const escape=()=>{for(const f of listeners.keydown??[])f({key:'Escape'});flush();};
+ flush();
+ return {h,nodes,nav,click,escape,loc,callbacks,flush,ctx,winCallbacks,listeners,focus:()=>focus,scrolled:()=>scrolled,calls:()=>historyCalls};
 }
-const buttons=['lab','about','results','dataset','protocol'].map(p=>new Element(p));
-const menu=new Element(null,'bvl-menu-toggle'), lang=new Element(null,'bvl-lang-toggle'), up=new Element(null,'bvl-scroll-top'), radio=new Element(null,'language-radio');
-const html={dataset:{},scrollTop:0};
-const pages=Object.fromEntries(buttons.slice(1).map(b=>['bvl-'+b.dataset.projectPage+'-page',{scrollIntoView:(options)=>scrolls.push([b.dataset.projectPage,options])}]));
-const document={documentElement:html,body:{},scrollingElement:{scrollTo:()=>scrolls.push(['document-top'])},
- querySelectorAll:(s)=>s==='[data-project-page]'?buttons:[],
- getElementById:(id)=>id===menu.id?menu:id===lang.id?lang:pages[id],
- addEventListener:(name,fn)=>(events[name]??=[]).push(fn)};
-const window={scrollY:0,addEventListener:(name,fn)=>winEvents[name]=fn,scrollTo:(options)=>scrolls.push(['top',options]),matchMedia:()=>({matches:false})};
-class MutationObserver{constructor(){} observe(){}}
-const ctx={document,window,Element,MutationObserver,requestAnimationFrame:fn=>fn(),URL};
-vm.createContext(ctx);vm.runInContext('('+source+')()',ctx);
-function fire(name,target,key){for(const fn of events[name]??[])fn({target,key});}
-assert.equal(html.dataset.bvlView,'lab');
-assert.equal(buttons[0].attributes['aria-current'],'page');
-fire('click',menu);assert.equal(menu.attributes['aria-expanded'],'true');
-for(const b of buttons.slice(1)){
- fire('click',b);
- assert.equal(html.dataset.bvlView,b.dataset.projectPage);
- assert.equal(b.attributes['aria-current'],'page');
- assert.equal(menu.attributes['aria-expanded'],'false');
- assert.equal(scrolls.at(-1)[0],b.dataset.projectPage);
- assert.equal(buttons.filter(x=>x.attributes['aria-current']==='page').length,1);
+let t=setup();assert.equal(t.h.lang,'ko');assert.equal(t.nav[0].attrs['aria-current'],'page');assert.equal(t.nodes['bvl-lang-toggle'].span.textContent,'\uC5B8\uC5B4');
+t.click(t.nodes['bvl-menu-toggle']);assert.equal(t.h.dataset.bvlMenu,'1');
+t.click(t.nodes['bvl-lang-toggle']);assert.equal(t.h.dataset.bvlMenu,'0');assert.equal(t.h.dataset.bvlLang,'1');t.escape();assert.equal(t.focus(),'bvl-lang-toggle');
+t.click(t.nav[2]);assert.equal(t.loc.hash,'#bvl-results');assert.equal(t.focus(),'bvl-results-title');assert.equal(t.calls(),1);
+t.click(t.nav[2]);assert.equal(t.calls(),1);
+t.loc.hash='#bvl-about';t.callbacks.popstate();t.flush();assert.equal(t.h.dataset.bvlView,'about');assert.equal(t.focus(),'bvl-about-title');
+for(const lang of ['en','tr','fr','zh-Hans']){t.nodes['bvl-menu-items'].dataset.bvlLocale=lang;t.callbacks.mutation();t.flush();assert.equal(t.h.lang,lang);assert.equal(t.h.dataset.bvlView,'about');}
+t.click(t.nav[0]);assert.equal(t.loc.hash,'');assert.equal(t.scrolled(),'top');
+t.ctx.window.scrollY=300;t.winCallbacks.scroll();assert.equal(t.h.dataset.bvlScrolled,'1');
+t.click(t.nodes['bvl-scroll-top']);assert.equal(t.scrolled(),'top');
+t.click(t.nodes['bvl-lang-toggle']);// actual language change event uses a native Element
+t.nodes['bvl-menu-toggle'].selectors.push('.bvl-language');
+for(const fn of t.listeners.change??[])fn({target:t.nodes['bvl-menu-toggle']});t.flush();
+assert.equal(t.h.dataset.bvlLang,'0');assert.equal(t.focus(),'bvl-lang-toggle');
+for(const [i,name] of ['about','results','dataset','protocol'].entries()){
+ t.click(t.nav[i+1]);assert.equal(t.h.dataset.bvlView,name);assert.equal(t.nav.filter(n=>n.attrs['aria-current']==='page').length,1);assert.equal(t.focus(),'bvl-'+name+'-title');
 }
-fire('click',buttons[0]);
-assert.equal(html.dataset.bvlView,'lab');
-assert.equal(scrolls.at(-2)[0],'top');assert.equal(scrolls.at(-2)[1].top,0);
-assert.equal(buttons[0].attributes['aria-current'],'page');
-window.scrollY=300;winEvents.scroll();assert.equal(html.dataset.bvlScrolled,'1');
-fire('click',up);assert.equal(scrolls.at(-2)[0],'top');
-fire('click',lang);assert.equal(lang.attributes['aria-expanded'],'true');
-fire('change',radio);assert.equal(lang.attributes['aria-expanded'],'false');
-fire('click',menu);fire('click',lang);fire('keydown',null,'Escape');
-assert.equal(menu.attributes['aria-expanded'],'false');assert.equal(lang.attributes['aria-expanded'],'false');
-console.log('PASS actual project navigation JS: five sections, aria-current, mobile menus, escape, back-to-lab and scroll-to-top');
+t=setup('#bvl-protocol');assert.equal(t.h.dataset.bvlView,'protocol');assert.equal(t.focus(),'bvl-protocol-title');assert.equal(t.calls(),0);
+t=setup('#bvl-unknown');assert.equal(t.h.dataset.bvlView,'lab');
+console.log('PASS: initial deep links, unknown route, 5 locales, route history, focus, menu exclusivity, Escape, home, no duplicate history.');
+
