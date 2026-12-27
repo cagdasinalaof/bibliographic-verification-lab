@@ -67,7 +67,11 @@ jobs:
             ${{ runner.temp }}/reviewed-bvl-source/bvl-public-source.zip
             ${{ runner.temp }}/reviewed-bvl-source/bvl-source-manifest.json
           push-to-registry: false
-          create-storage-record: true
+          # Native attestations are persisted by attestations: write. This separate
+          # option is for registry storage metadata on organization-owned repositories,
+          # not local ZIP files. Keep registry and artifact-metadata access disabled.
+          # See the pinned actions/attest README, Artifact Metadata Storage Records.
+          create-storage-record: false
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: provenance-bundle
