@@ -90,6 +90,59 @@ def api(path):
     return json.loads(subprocess.check_output(['gh', 'api', '--hostname', 'github.com', 'repos/' + REPO + '/' + path], timeout=45))
 
 
+def list_releases():
+    pages = json.loads(subprocess.check_output(
+        ['gh', 'api', '--hostname', 'github.com', '--paginate', '--slurp',
+         'repos/' + REPO + '/releases?per_page=100'], timeout=60))
+    if not isinstance(pages, list) or any(not isinstance(page, list) for page in pages):
+        raise ValueError('Unexpected release listing response')
+    return [release for page in pages for release in page]
+
+
+def resolve_empty_draft(tag, commit):
+    matches = [release for release in list_releases() if release.get('tag_name') == tag]
+    if len(matches) != 1 or type(matches[0].get('id')) is not int or matches[0]['id'] <= 0:
+        raise ValueError('Expected exactly one existing intended draft')
+    release = matches[0]
+    guard_release(release, release['id'], tag, {})
+    if release.get('target_commitish') not in ('main', commit):
+        raise ValueError('Draft target does not match approved main')
+    return release['id']
+
+
+def create_draft_tag(tag, commit, ref, approved_commit):
+    # Only create an absent, explicitly named tag at the current tested main.
+    # Never update an existing tag, create/publish a release, or bypass rules.
+    if (ref != 'refs/heads/main' or not TAG.fullmatch(tag) or tag == OLD_TAG
+            or not SHA.fullmatch(approved_commit) or approved_commit != commit):
+        raise ValueError('Exact approved new tag and main commit required')
+    if api('git/ref/heads/main')['object']['sha'] != commit:
+        raise ValueError('Approved main moved')
+    release_id = resolve_empty_draft(tag, commit)
+    refs = api('git/matching-refs/tags/' + tag)
+    if not isinstance(refs, list) or refs:
+        raise ValueError('Existing matching tag; no update or overwrite permitted')
+    if api('git/ref/heads/main')['object']['sha'] != commit:
+        raise ValueError('Approved main moved before tag creation')
+    current_draft = api(f'releases/{release_id}')
+    guard_release(current_draft, release_id, tag, {})
+    if current_draft.get('target_commitish') not in ('main', commit):
+        raise ValueError('Draft target moved before tag creation')
+    created = json.loads(subprocess.check_output(
+        ['gh', 'api', '--hostname', 'github.com', '--method', 'POST',
+         'repos/' + REPO + '/git/refs', '-f', 'ref=refs/tags/' + tag, '-f', 'sha=' + commit],
+        timeout=45))
+    if created.get('ref') != 'refs/tags/' + tag or created.get('object', {}).get('sha') != commit:
+        raise ValueError('New tag creation not confirmed')
+    assert_tag(tag, commit)
+    if api('git/ref/heads/main')['object']['sha'] != commit:
+        raise ValueError('Main moved after tag creation; stop release and inspect')
+    if resolve_empty_draft(tag, commit) != release_id:
+        raise ValueError('Draft identity changed after tag creation')
+    print(f'Verified exact new tag {tag} at {commit}; unpublished empty draft ID: {release_id}')
+    return release_id
+
+
 def assert_tag(tag, commit):
     if not TAG.fullmatch(tag) or not SHA.fullmatch(commit):
         raise ValueError('Invalid tag or commit')
@@ -231,16 +284,20 @@ def attach(directory, commit, ref, release_id, historical=False):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('operation', choices=['check-future-ref', 'check-old-release', 'check-files', 'export-provenance', 'verify', 'attach'])
+    p.add_argument('operation', choices=['check-future-ref', 'check-old-release', 'check-files', 'export-provenance', 'verify', 'attach', 'create-draft-tag'])
     p.add_argument('--directory', type=Path)
     p.add_argument('--commit', required=True)
     p.add_argument('--ref', required=True)
     p.add_argument('--historical', action='store_true')
     p.add_argument('--release-id', type=int)
+    p.add_argument('--tag', default='')
+    p.add_argument('--approved-commit', default='')
     a = p.parse_args()
     if not SHA.fullmatch(a.commit):
         raise ValueError('Full commit SHA required')
-    if a.operation == 'check-future-ref':
+    if a.operation == 'create-draft-tag':
+        create_draft_tag(a.tag, a.commit, a.ref, a.approved_commit)
+    elif a.operation == 'check-future-ref':
         guard_future_ref(a.ref, a.commit)
     elif a.operation == 'check-old-release':
         assert_tag(OLD_TAG, OLD_COMMIT)
