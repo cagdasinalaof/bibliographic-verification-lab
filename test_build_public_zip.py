@@ -1,5 +1,6 @@
 import contextlib
 import io
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -44,6 +45,18 @@ class PublicZipTests(unittest.TestCase):
             self.assertEqual(z.read("sample.py"),b"print('synthetic fixture')\n")
         manifest=json.loads((first/"bvl-source-manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["commit"],self.commit)
+        expected_names = ("bvl-public-source.zip", "bvl-source-manifest.json")
+        sums_text = (first / "SHA256SUMS.txt").read_text(encoding="ascii")
+        self.assertEqual(sums_text, "".join(
+            f"{hashlib.sha256((first / name).read_bytes()).hexdigest()}  {name}\n"
+            for name in expected_names))
+        with zipfile.ZipFile(first / "bvl-public-source.zip") as z:
+            entries = manifest["files"]
+            self.assertEqual([entry["path"] for entry in entries], z.namelist())
+            for entry in entries:
+                data = z.read(entry["path"])
+                self.assertEqual(entry["size"], len(data))
+                self.assertEqual(entry["sha256"], hashlib.sha256(data).hexdigest())
     def test_rejects_unreviewed_or_missing_paths(self):
         for names in (["README.md"],["README.md","sample.py","extra.txt"],
                       ["README.md","sample.py","../outside"],["README.md","sample.py","sample.py"]):
