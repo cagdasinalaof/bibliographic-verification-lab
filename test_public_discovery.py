@@ -74,8 +74,14 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertEqual(locations,['https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html'])
         rss=ET.parse(ROOT/'rss.xml').getroot()
         items=rss.findall('channel/item')
-        self.assertEqual(len(items),9)
-        self.assertEqual(items[0].findtext("pubDate"),"Sun, 27 Dec 2026 13:28:37 GMT")
+        self.assertEqual(len(items),15)
+        self.assertEqual(items[0].findtext("pubDate"),"Sun, 27 Dec 2026 15:13:18 GMT")
+        from email.utils import parsedate_to_datetime
+        dated=[parsedate_to_datetime(i.findtext("pubDate")) for i in items if i.find("pubDate") is not None]
+        self.assertEqual(len(dated),14)
+        self.assertEqual(dated,sorted(dated,reverse=True))
+        self.assertEqual(sum(i.find("pubDate") is None for i in items),1)
+        self.assertIn("/collections/",items[-1].findtext("link"))
         self.assertEqual(len({e.findtext('guid') for e in items}),len(items))
         for item in items:self.assertEqual(item.findtext('guid'),item.findtext('link'))
         self.assertIn('/rss.xml',discovery_head())
