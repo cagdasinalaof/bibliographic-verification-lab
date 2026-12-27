@@ -21,6 +21,11 @@ def sample_release(release_id=23, tag=TAG, draft=True, assets=None):
 
 
 class ReleaseAssetTests(unittest.TestCase):
+    def test_short_predicate_identifier_matches_workflow(self):
+        self.assertLessEqual(len(r.PREDICATE.encode('ascii')), 50)
+        workflow = (Path(__file__).parent / '.github/workflows/release-assets.yml').read_text(encoding='utf-8')
+        self.assertIn('predicate-type: ' + r.PREDICATE, workflow)
+
     def test_draft_requires_exact_empty_unpublished_release(self):
         r.guard_release(sample_release(), 23, TAG, {})
         for key, value in [('id', 24), ('tag_name', 'v0.1.0-beta.3'), ('immutable', True), ('draft', False), ('published_at', r.OLD_PUBLISHED)]:
@@ -74,7 +79,7 @@ class ReleaseAssetTests(unittest.TestCase):
     def fixture(self, p):
         (p / r.FUTURE[0]).write_bytes(b'fixture source bytes')
         (p / r.FUTURE[1]).write_text(json.dumps({'commit': COMMIT}))
-        (p / r.FUTURE[2]).write_text(''.join(f'{r.digest(p/n)}  {n}\n' for n in r.FUTURE[:2]))
+        (p / r.FUTURE[2]).write_bytes(''.join(f'{r.digest(p/n)}  {n}\n' for n in r.FUTURE[:2]).encode('ascii'))
 
     def test_future_manifest_digests_and_unexpected_file(self):
         with tempfile.TemporaryDirectory() as d:

@@ -23,13 +23,13 @@ gh attestation verify bvl-public-source.zip \
 
 ## Retrospective release asset verification v1
 
-The originally published v0.1.0-beta.1 tag at `5f2faf9115287ac5d996ad0d2e613e2e433a8456` remains unchanged. Its three original asset digests and original publication timestamp are pinned in the helper. With explicit maintainer authorization, `retrospective-beta` on `main` retrieves exactly those already published bytes, checks their SHA-256 values, and signs them at the **current** signing time with this custom predicate URI. It neither recreates the original archive nor claims SLSA build provenance for the original release. It attaches only the new `v0.1.0-beta.1-retrospective-release-assets.sigstore.json` to the verified old, non-immutable release. All original assets, publication date and source tag remain unchanged. A changed/immutable release, conflict or failed signature verification stops the workflow. The signed predicate explains this limited assertion; verify using the specific custom predicate URI:
+The originally published v0.1.0-beta.1 tag at `5f2faf9115287ac5d996ad0d2e613e2e433a8456` remains unchanged. Its three original asset digests and original publication timestamp are pinned in the helper. With explicit maintainer authorization, `retrospective-beta` on `main` retrieves exactly those already published bytes, checks their SHA-256 values, and signs them at the **current** signing time with this short, stable custom predicate identifier (a URI identifier, not a required web endpoint). This shorter identifier avoids the GitHub attestation persistence field limit; its schema and limited assertion are documented here. It neither recreates the original archive nor claims SLSA build provenance for the original release. It attaches only the new `v0.1.0-beta.1-retrospective-release-assets.sigstore.json` to the verified old, non-immutable release. All original assets, publication date and source tag remain unchanged. A changed/immutable release, conflict or failed signature verification stops the workflow. The signed predicate explains this limited assertion; verify using the specific custom predicate URI:
 
 ```sh
 gh attestation verify bibliographic-verification-lab-v0.1.0-beta.1-public-source.zip \
   --repo cagdasinalaof/bibliographic-verification-lab \
   --bundle v0.1.0-beta.1-retrospective-release-assets.sigstore.json \
-  --predicate-type 'https://github.com/cagdasinalaof/bibliographic-verification-lab/blob/main/RELEASE-ASSET-SIGNING.md#retrospective-release-asset-verification-v1' \
+  --predicate-type 'https://www.cagdasinal.com.tr/bvl/retrospective-v1' \
   --source-ref refs/heads/main --source-digest SIGNING_WORKFLOW_COMMIT \
   --signer-workflow cagdasinalaof/bibliographic-verification-lab/.github/workflows/release-assets.yml \
   --deny-self-hosted-runners
