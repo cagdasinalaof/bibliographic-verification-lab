@@ -72,7 +72,11 @@ class ProjectPageTests(unittest.TestCase):
             self.assertEqual(guest.count('id="bvl-metrics-glossary"'),1)
             self.assertEqual(guest.count('id="bvl-glossary-title"'),1)
             self.assertIn(escape(title,quote=True),guest)
-            self.assertEqual(len(terms),8)
+            self.assertEqual(len(terms),9)
+            self.assertEqual(sum(term.startswith("DEFER") for term, _ in terms),1)
+            self.assertEqual(guest.count('id="bvl-archive-coverage-note"'),1)
+            self.assertIn('href="https://huggingface.co/datasets/cagdasinal/bibliographic-verification-smoke-test-aggregates"', guest)
+            self.assertEqual(len(self.ns["ARCHIVED_RUNS"]),5)
             for term,definition in terms:
                 self.assertIn("<dt>"+escape(term,quote=True)+"</dt>",guest)
                 self.assertIn("<dd>"+escape(definition,quote=True)+"</dd>",guest)
