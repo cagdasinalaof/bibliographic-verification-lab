@@ -2,6 +2,7 @@
 
 No credentials, inference, member data, temporary-run scans, or dynamic URLs.
 New source revisions must be reviewed and explicitly added to APPROVED_SOURCES.
+Exact export bytes and counts must also match the repository-owned approval manifest.
 """
 from __future__ import annotations
 import argparse
@@ -19,6 +20,12 @@ BASE = "https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo
 FILES = ("public-results.json", "public-results.csv")
 MAX_BYTES = 128_000
 MAX_ROWS = 500
+APPROVAL_NAME = "public-results-approval.json"
+APPROVAL_MAX_BYTES = 16_000
+APPROVAL_FIELDS = ("manifest_version", "publication_scope", "immutable_hf_commit", "sha256", "expected")
+EXPECTED_FIELDS = ("records", "completed", "failed_quota_unscored", "planned_cases",
+                   "scored_cases", "correct", "known_valid_labels", "known_invalid_labels",
+                   "completed_unknown_valid", "completed_unknown_invalid")
 TOP = ("schema_version", "publication_scope", "null_semantics", "records")
 SCOPE = "approved public aggregate outcomes from fictional catalogue records; no individual/private records; not a benchmark or scientific ranking"
 NULLS = "null means unknown, not separately verified, or not applicable to an unscored failed run; CSV blank carries the same meaning. In particular a provider quota failure is not a zero-accuracy result."
@@ -114,26 +121,108 @@ def validate(json_bytes: bytes, csv_bytes: bytes):
         require(tuple(target)==FIELDS and all(("" if v is None else str(v))==target[k] for k,v in source.items()),"CSV/JSON mismatch")
     return len(rows)
 
+def aggregate_counts(rows):
+    completed = [r for r in rows if r["status"] == "completed"]
+    return {
+        "records": len(rows),
+        "completed": len(completed),
+        "failed_quota_unscored": sum(r["status"] == "failed_quota_unscored" for r in rows),
+        "planned_cases": sum(r["planned_cases"] for r in rows),
+        "scored_cases": sum(r["scored_cases"] for r in completed),
+        "correct": sum(r["correct"] for r in completed),
+        "known_valid_labels": sum(r["valid_labels"] for r in completed if r["valid_labels"] is not None),
+        "known_invalid_labels": sum(r["invalid_labels"] for r in completed if r["invalid_labels"] is not None),
+        "completed_unknown_valid": sum(r["valid_labels"] is None for r in completed),
+        "completed_unknown_invalid": sum(r["invalid_labels"] is None for r in completed),
+    }
+
+def load_approval(root: Path):
+    path = root / APPROVAL_NAME
+    require(not path.is_symlink() and path.is_file(), "Reviewed approval manifest missing or unsafe")
+    with path.open("rb") as handle:
+        raw = handle.read(APPROVAL_MAX_BYTES + 1)
+    require(0 < len(raw) <= APPROVAL_MAX_BYTES, "Invalid approval manifest bounds")
+    return parse_approval(raw)
+
+def parse_approval(raw: bytes):
+    require(0 < len(raw) <= APPROVAL_MAX_BYTES, "Invalid approval manifest bounds")
+    approval = json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicates,
+                          parse_constant=lambda _: (_ for _ in ()).throw(ValueError("Invalid approval numeric literal")))
+    require(isinstance(approval, dict) and set(approval) == set(APPROVAL_FIELDS), "Unexpected approval manifest schema")
+    require(approval["manifest_version"] == "1.0" and approval["publication_scope"] == SCOPE,
+            "Unapproved manifest scope or version")
+    commit = approval["immutable_hf_commit"]
+    require(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit), "Invalid immutable archive commit")
+    hashes = approval["sha256"]
+    require(isinstance(hashes, dict) and set(hashes) == set(FILES), "Approval must pin exactly both public exports")
+    require(all(isinstance(d, str) and re.fullmatch(r"[0-9a-f]{64}", d) for d in hashes.values()),
+            "Invalid approved SHA-256")
+    expected = approval["expected"]
+    require(isinstance(expected, dict) and set(expected) == set(EXPECTED_FIELDS)
+            and all(type(v) is int and 0 <= v <= MAX_ROWS * 150 for v in expected.values()),
+            "Unexpected approval count schema")
+    require(0 < expected["records"] <= MAX_ROWS
+            and expected["completed"] + expected["failed_quota_unscored"] == expected["records"]
+            and expected["correct"] <= expected["scored_cases"] <= expected["planned_cases"]
+            and expected["known_valid_labels"] + expected["known_invalid_labels"] <= expected["scored_cases"]
+            and expected["completed_unknown_valid"] <= expected["completed"]
+            and expected["completed_unknown_invalid"] <= expected["completed"], "Invalid approval count sanity")
+    return approval
+
+def validate_approved(json_bytes: bytes, csv_bytes: bytes, approval):
+    # Reject unreviewed bytes before interpreting content or writing files. Both
+    # exports are required, and changing whitespace alone is an unreviewed change.
+    for name, data in zip(FILES, (json_bytes, csv_bytes)):
+        require(0 < len(data) <= MAX_BYTES, "Invalid public export bounds")
+        require(hashlib.sha256(data).hexdigest() == approval["sha256"][name],
+                "Public export SHA-256 does not match reviewed approval; no mirror update")
+    count = validate(json_bytes, csv_bytes)
+    data = json.loads(json_bytes.decode("utf-8"), object_pairs_hook=no_duplicates)
+    require(aggregate_counts(data["records"]) == approval["expected"],
+            "Public aggregate counts differ from reviewed approval; no mirror update")
+    return count
+
+def mirror(root: Path, check_only=False):
+    root = root.resolve()
+    require(root.is_dir(), "Mirror root unavailable")
+    # Repository-owned approval is read before any network activity. Remote
+    # content can never approve itself or introduce a new destination.
+    approval = load_approval(root)
+    downloaded = {name: fetch(name) for name in FILES}
+    count = validate_approved(downloaded[FILES[0]], downloaded[FILES[1]], approval)
+    plans = []
+    for name, data in downloaded.items():
+        path = root / name
+        tmp = root / (name + ".tmp")
+        require(not path.is_symlink() and (not path.exists() or path.is_file()), "Unsafe mirror target")
+        require(not tmp.exists() and not tmp.is_symlink(), "Unsafe temporary target")
+        same = path.is_file() and path.read_bytes() == data
+        print(f"{name}: {hashlib.sha256(data).hexdigest()} ({'unchanged' if same else 'new approved public bytes'})")
+        if not same and not check_only:
+            plans.append((path, tmp, data))
+    # Stage both validated outputs first; GitHub workflow commits only after a
+    # successful script exit. No unapproved content is ever written to disk.
+    staged = []
+    try:
+        for path, tmp, data in plans:
+            with tmp.open("xb") as handle:
+                staged.append(tmp)
+                handle.write(data)
+            require(hashlib.sha256(tmp.read_bytes()).hexdigest() == hashlib.sha256(data).hexdigest(),
+                    "Staged public export integrity check failed")
+        for path, tmp, _ in plans:
+            os.replace(tmp, path)
+    finally:
+        for tmp in staged:
+            if tmp.is_file() and not tmp.is_symlink():
+                tmp.unlink()
+    print(f"Validated {count} approved public aggregate rows; no inference calls.")
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--repo-root", default=".")
-    p.add_argument("--check-only",action="store_true")
+    p.add_argument("--check-only", action="store_true")
     args=p.parse_args()
-    root=Path(args.repo_root).resolve()
-    require(root.is_dir(),"Mirror root unavailable")
-    downloaded={name:fetch(name) for name in FILES}
-    count=validate(downloaded[FILES[0]],downloaded[FILES[1]])
-    for name,data in downloaded.items():
-        path=root/name
-        require(not path.is_symlink(),"Symlink target refused")
-        digest=hashlib.sha256(data).hexdigest()
-        same=path.is_file() and path.read_bytes()==data
-        print(f"{name}: {digest} ({'unchanged' if same else 'new public bytes'})")
-        if not same and not args.check_only:
-            tmp=root/(name+".tmp")
-            require(not tmp.exists() and not tmp.is_symlink(),"Unsafe temporary target")
-            with tmp.open("xb") as f: f.write(data)
-            os.replace(tmp,path)
-    print(f"Validated {count} public aggregate rows; no inference calls.")
+    mirror(Path(args.repo_root), args.check_only)
 if __name__=="__main__":
     main()
