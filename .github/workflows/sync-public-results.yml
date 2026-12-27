@@ -5,8 +5,7 @@ on:
   schedule:
     - cron: '2-59/5 * * * *'
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: bvl-public-results-sync
@@ -14,6 +13,8 @@ concurrency:
 
 jobs:
   mirror:
+    permissions:
+      contents: write
     if: github.repository == 'cagdasinalaof/bibliographic-verification-lab' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
