@@ -70,7 +70,7 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertEqual(locations,['https://cagdasinal-bibliographic-verification-demo.hf.space/'])
         rss=ET.parse(ROOT/'rss.xml').getroot()
         items=rss.findall('channel/item')
-        self.assertEqual(len(items),7)
+        self.assertEqual(len(items),8)
         self.assertEqual(len({e.findtext('guid') for e in items}),len(items))
         for item in items:self.assertEqual(item.findtext('guid'),item.findtext('link'))
         self.assertIn('/rss.xml',discovery_head())
