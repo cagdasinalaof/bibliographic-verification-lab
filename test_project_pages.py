@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 LANGS=("en","tr","ko","fr","zh")
 NAMES={"PROJECT_PAGES","PROJECT_LOCK","ARCHIVED_RUNS","ARCHIVED_CASES","ARCHIVED_REPEAT",
-       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY","PUBLIC_BUDGET_BREAKDOWN_CENTS","PUBLIC_BUDGET_BREAKDOWN_COPY","PUBLIC_INFOGRAPHIC_COPY","PUBLIC_INFOGRAPHIC_SECONDARY_COPY"}
-FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html","public_budget_breakdown_html","public_globe_motion_html","public_infographic_html"}
+       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY","PUBLIC_BUDGET_BREAKDOWN_CENTS","PUBLIC_BUDGET_BREAKDOWN_COPY","PUBLIC_INFOGRAPHIC_COPY","PUBLIC_INFOGRAPHIC_SECONDARY_COPY","PUBLIC_QUALITY_COPY","PUBLIC_QUALITY_LINKS"}
+FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html","public_budget_breakdown_html","public_globe_motion_html","public_infographic_html","public_quality_html"}
 
 
 class ProjectPageTests(unittest.TestCase):
@@ -245,6 +245,27 @@ class ProjectPageTests(unittest.TestCase):
         self.assertIn("html[data-bvl-globe-paused=",source)
         self.assertIn("html[data-bvl-map-paused=",source)
         self.assertIn("budgetDisclosureIntent",source)
+
+    def test_public_quality_evidence_is_collapsed_and_scoped(self):
+        for lang in LANGS:
+            fragment=self.ns["public_quality_html"](lang)
+            self.assertIn('<details id="bvl-quality-evidence"><summary>',fragment)
+            self.assertNotIn(" open",fragment.split("<summary>",1)[0])
+            self.assertIn("Atheris 3.1.0",fragment)
+            self.assertIn("61",fragment)
+            self.assertIn("99",fragment)
+            self.assertRegex(fragment,r"3[., ]291[., ]929")
+            self.assertEqual(fragment.count('target="_blank" rel="noopener noreferrer"'),6)
+            self.assertNotIn("Scorecard",fragment)
+            self.assertIn("8266cf49896dd2b0cec7bfb9f78829a3426009272e67bb24d49b902e4dfaafef",fragment)
+            self.assertIn("611d577438ff5ee9b6b8011fc0c949e4b3016c8a3498beb42735788f99d9df80",fragment)
+            self.assertIn("6ac51fab19d9da2602042c268a6144d04787ad7f",fragment)
+            full=self.ns["project_pages_html"](lang,None,"content")
+            self.assertEqual(full.count('id="bvl-quality-evidence"'),1)
+            self.assertLess(full.index('id="bvl-infographic"'),full.index('id="bvl-quality-evidence"'))
+            self.assertLess(full.index('id="bvl-quality-evidence"'),full.index('id="bvl-budget-breakdown"'))
+            for url in self.ns["PUBLIC_QUALITY_LINKS"]:
+                self.assertEqual(fragment.count(url),1)
 
     def test_infographic_is_local_and_accessible(self):
         from html import escape
