@@ -1340,9 +1340,9 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     def table(headers,rows):
         return '<div class="bvl-archive-scroll" tabindex="0"><table><thead><tr>'+''.join('<th scope="col">'+e(x)+'</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+e(x)+'</td>' for x in r)+'</tr>' for r in rows)+'</tbody></table></div>'
     links='<nav class="bvl-project-links"><a href="https://github.com/cagdasinalaof/bibliographic-verification-lab" target="_blank" rel="noopener noreferrer">'+e(c["source"])+' ↗</a><a href="https://manifund.org/projects/dynamic-decision-authority--phase-1-review-reliability-lab" target="_blank" rel="noopener noreferrer">'+e(c["fund"])+' ↗</a></nav>'
-    discovery_labels={"en":("Research updates (RSS)","Sitemap","LLM overview"),"tr":("Araştırma güncellemeleri (RSS)","Site haritası","LLM özeti"),"ko":("연구 업데이트 (RSS)","사이트맵","LLM 개요"),"fr":("Actualités de recherche (RSS)","Plan du site","Présentation LLM"),"zh":("研究更新 (RSS)","站点地图","LLM 概览")}
+    discovery_labels={"en":("Research updates (RSS)","Sitemap","LLM overview", "Public research overview"),"tr":("Araştırma güncellemeleri (RSS)","Site haritası","LLM özeti", "Kamuya açık araştırma özeti"),"ko":("연구 업데이트 (RSS)","사이트맵","LLM 개요", "공개 연구 개요"),"fr":("Actualités de recherche (RSS)","Plan du site","Présentation LLM", "Présentation publique de la recherche"),"zh":("研究更新 (RSS)","站点地图","LLM 概览", "公开研究概览")}
     discovery_base="https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/"
-    discovery_links="".join('<a href="'+discovery_base+path+'" target="_blank" rel="noopener noreferrer">'+e(label)+' ↗</a>' for path,label in zip(("rss.xml","sitemap.xml","llms.txt"),discovery_labels.get(lang,discovery_labels["en"])))
+    discovery_links="".join('<a href="'+discovery_base+path+'" target="_blank" rel="noopener noreferrer">'+e(label)+' ↗</a>' for path,label in zip(("rss.xml","sitemap.xml","llms.txt","overview.html"),discovery_labels.get(lang,discovery_labels["en"])))
     links=links.replace("</nav>",discovery_links+"</nav>")
     def dialog(key,title,content):
         return '<section class="bvl-project-page" id="bvl-'+key+'-page" aria-labelledby="bvl-'+key+'-title"><div class="bvl-project-inner"><h1 id="bvl-'+key+'-title">'+e(title)+'</h1>'+content+links+'</div></section>'
