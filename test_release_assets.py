@@ -127,6 +127,16 @@ class ReleaseAssetTests(unittest.TestCase):
             self.assertEqual(json.loads(line)['dsseEnvelope'], bundle['dsseEnvelope'])
             with self.assertRaises(ValueError): r.export_provenance(p, COMMIT)
 
+    def test_exclusive_creation_conflict_is_rejected_atomically(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); self.signed_fixture(p)
+            target = p/r.FUTURE_PROVENANCE
+            target.write_bytes(b'pre-existing fixture')
+            # Simulate target appearing after the directory check.
+            with patch.object(r, 'exact_files'), self.assertRaisesRegex(ValueError, 'no overwrite'):
+                r.export_provenance(p, COMMIT)
+            self.assertEqual(target.read_bytes(), b'pre-existing fixture')
+
     def test_historical_and_tampered_subject_are_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d); self.signed_fixture(p, r.PREDICATE)
