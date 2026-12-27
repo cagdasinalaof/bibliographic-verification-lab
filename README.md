@@ -147,7 +147,7 @@ The prototype contains fictional catalogue records only. The public app is not i
 Open the live Space, choose the models and 6, 12 or 24 balanced cases, and run the sequential evaluation. Use the downloadable CSV and JSON to verify each result. The source is compatible with Hugging Face Spaces ZeroGPU. The public demonstration uses fixed prompts and greedy decoding; model-specific chat templates are applied.
 
 ## Observed illustrative run (26 December 2026, Türkiye)
-All three models completed 24 cases each; 72 responses were processed. Qwen: 11/24 correct; SmolLM2: 8/24; TinyLlama: 0/24 (24 invalid responses). These are observations from one illustrative run, not model rankings or generalizable research findings.
+All three models completed 24 cases each; 72 responses were processed. Qwen: 11/24 correct; SmolLM2: 8/24; TinyLlama: no valid labels (24/24 invalid responses; 0/24 correct under the historical convention). The balanced set contains eight truth labels of each class; a constant MATCH predictor therefore scores 8/24 (33.3%), the same aggregate count as SmolLM2. This is a descriptive baseline, not proof of the actual predictions. Distinguish invalid format from incorrect valid predictions and provider failures. These observations are not model rankings or generalisable research findings.
 
 ## Live prototype smoke test (27 December 2026)
 
@@ -165,13 +165,13 @@ Qwen and SmolLM2 agreed on five of the six cases. Both were correct on two cases
 All five languages checked live. Three models completed six cases each (18 responses); localised charts and CSV/JSON checkpoints were produced. This is a functional check, not a new benchmark claim.
 
 ## Joint-error illustration
-A repeat on 24 shared cases found Qwen and SmolLM2 agreed on 19 predictions; both were correct on 8 and both wrong on 13 (11 identical wrong labels), with Qwen alone correct on 3. A new fictional page-count mismatch also produced wrong predictions from both models. This illustrates why consensus does not establish correctness; neither result establishes human-AI complementarity or generalisation. Custom runs are not part of the fixed benchmark.
+A repeat on 24 shared cases found Qwen and SmolLM2 agreed on 19 predictions; both were correct on 8 and both wrong on 13 (11 identical wrong labels), with Qwen alone correct on 3. A new fictional page-count mismatch also produced wrong predictions from both models. This illustrates why consensus does not establish correctness; a constant-label predictor can generate apparent agreement, and the approved aggregate archive does not contain complete per-case predictions for independent reconstruction of the historical label distribution. Neither observation establishes shared reasoning, human-AI complementarity or generalisation. Custom runs are not part of the fixed benchmark.
 
 ## Running the source
 The primary supported environment is a Hugging Face Gradio Space with ZeroGPU and the dependencies in requirements.txt. GitHub hosts the source and documentation; it does not supply a live GPU runtime. Use the Hugging Face link above to try the app.
 
 ## Limitations
-The reference labels are public, the dataset is synthetic, and the model registry is a small subset of Hugging Face models. No calibrated confidence, comparative human performance, or novel scientific claim is established. Future research requires independent held-out examples, repeated runs, version pinning, and appropriate ethics review before participant studies.
+The reference labels are public, the dataset is synthetic, and the model registry is a small subset of Hugging Face models. Historical v1 title normalisation uses whitespace collapsing and Unicode case-folding, without explicit canonical NFC normalisation; v2 defines NFC explicitly. The comparator change is prospective, not a retrospective re-score. No calibrated confidence, comparative human performance, or novel scientific claim is established. Future research requires independent held-out examples, repeated runs, version pinning, and appropriate ethics review before participant studies.
 
 ## Licence
 The published demonstration software and its associated documentation in this repository are available under the [MIT License](LICENSE). Third-party models and dependencies retain their respective licences. Private research materials, manuscripts and blind evaluation records are not included or licensed by this repository.

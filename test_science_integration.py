@@ -44,7 +44,7 @@ class ScienceIntegrationTests(unittest.TestCase):
             self.assertTrue(new["models"][0]["degenerate_constant_predictor"])
             self.assertEqual(new["models"][0]["confidence"]["n"],0)
             self.assertIsNone(new["models"][0]["confidence"]["mean_stated_confidence"])
-            exported=json.loads(pathlib.Path(result[7]).read_text())
+            exported=json.loads(pathlib.Path(result[7]).read_text(encoding="utf-8"))
             self.assertEqual(exported["scientific_v2"],new)
             self.assertEqual(exported["pairwise"],snapshot["pairs"])
             self.assertIn("legacy",exported["pairwise_legacy_note"].lower())
@@ -88,7 +88,7 @@ class ScienceIntegrationTests(unittest.TestCase):
         self.assertIn(science_ui("tr")[0],displayed[0]); self.assertEqual(displayed[2][0][3],0)
     def test_archival_data_unchanged_and_new_methodology(self):
         def literal(path,name):
-            tree=ast.parse(path.read_text())
+            tree=ast.parse(path.read_text(encoding="utf-8"))
             n=next(n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in n.targets))
             return ast.literal_eval(n.value)
         for name in ("ARCHIVED_RUNS","ARCHIVED_CASES","ARCHIVED_REPEAT"):
