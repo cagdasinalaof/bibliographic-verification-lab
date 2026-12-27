@@ -2,7 +2,7 @@
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-const source=execFileSync('python3',['-c',`import ast,pathlib
+const source=execFileSync(process.env.BVL_PYTHON || 'python3',['-c',`import ast,pathlib
 tree=ast.parse(pathlib.Path("app.py").read_text(encoding="utf-8"))
 fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="project_pages_js")
 print(ast.literal_eval(fn.body[-1].value))`],{encoding:'utf8'});
@@ -16,7 +16,7 @@ function setup(hash='',mobile=true,embedded=false){
   matches(){return false;} querySelector(s){return s==='span'?this.span:null;} closest(s){return this.selectors?.includes(s)?this:null;}
  }
  const nav=['lab','about','results','dataset','protocol','support'].map(view=>{let e=new E('nav-'+view,{projectPage:view});e.classList={contains:k=>k==='bvl-project-open'};e.selectors=['.bvl-project-open,.bvl-archive-download'];return e;});
- for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-support-title','bvl-scroll-top','bvl-map-pause']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
+ for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-support-title','bvl-scroll-top','bvl-map-pause','bvl-budget-open','bvl-budget-breakdown','bvl-budget-breakdown-heading']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
  nodes['bvl-menu-items'].dataset.bvlLocale='ko';
  const loc={hash,pathname:'/',search:'?example=1'};
  const callbacks={}; const winCallbacks={};
@@ -69,3 +69,28 @@ before=embedded.scrollCount();for(const t of embedded.timers.splice(0))t.f();ass
 embedded.click(embedded.nav[5]);embedded.click(embedded.nav[4]);before=embedded.scrollCount();
 for(const t of embedded.timers.splice(0))t.f();assert.equal(embedded.scrollCount(),before);
 console.log('PASS: bounded embedded Support correction and cancellation on interaction or route change.');
+
+// Budget button uses the ordinary About route while opening the target
+// disclosure and focusing its summary; the standard route keeps its own heading.
+for (const origin of ['lab','about','results','dataset','protocol','support']) {
+  const budget=setup(origin==='lab'?'':'#bvl-'+origin);
+  budget.click(budget.nodes['bvl-budget-open']);
+  assert.equal(budget.h.dataset.bvlView,'about');
+  assert.equal(budget.loc.hash,'#bvl-about');
+  assert.equal(budget.nodes['bvl-budget-breakdown'].open,true);
+  assert.equal(budget.focus(),'bvl-budget-breakdown-heading');
+  assert.equal(budget.scrolled(),'bvl-budget-breakdown-heading');
+  const calls=budget.calls();budget.click(budget.nodes['bvl-budget-open']);
+  assert.equal(budget.calls(),calls);
+  budget.click(budget.nav[1]);assert.equal(budget.focus(),'bvl-about-title');
+}
+const embeddedBudget=setup('#bvl-results',true,true);
+embeddedBudget.click(embeddedBudget.nodes['bvl-budget-open']);
+assert.equal(embeddedBudget.focus(),'bvl-budget-breakdown-heading');
+assert.deepEqual(embeddedBudget.timers.map(x=>x.delay),[150,400,850,1600,2500,3800,4000]);
+embeddedBudget.timers.shift().f();assert.equal(embeddedBudget.scrolled(),'bvl-budget-breakdown-heading');
+for(const fn of embeddedBudget.listeners.wheel??[])fn({});
+const budgetScrollBefore=embeddedBudget.scrollCount();
+for(const t of embeddedBudget.timers.splice(0))t.f();
+assert.equal(embeddedBudget.scrollCount(),budgetScrollBefore);
+console.log('PASS: budget detail shortcut from six views; focus, scroll, native disclosure, history, bounded embedded correction/cancellation.');
