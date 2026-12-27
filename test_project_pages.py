@@ -49,8 +49,9 @@ class ProjectPageTests(unittest.TestCase):
                 self.assertIn("member-fixture",member)
                 # The conceptual graph is public, independent of member state.
                 graph=self.ns["BVL_MINDMAP_HTML"][lang]
-                self.assertIn(graph,guest)
-                self.assertIn(graph,member)
+                self.assertIn(graph, re.sub(r'<button type="button" id="bvl-map-pause" aria-pressed="false">[^<]+</button>', "", guest))
+                self.assertEqual(guest.count('id="bvl-map-pause"'), 1)
+                self.assertIn(graph, re.sub(r'<button type="button" id="bvl-map-pause" aria-pressed="false">[^<]+</button>', "", member))
                 self.assertEqual(graph.count('xmlns="http://www.w3.org/2000/svg"'),1)
                 self.assertEqual(graph.count('href="https://www.cagdasinal.com.tr/"'),1)
                 self.assertIn('target="_blank" rel="noopener noreferrer"',graph)

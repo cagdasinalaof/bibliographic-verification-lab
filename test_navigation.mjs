@@ -16,7 +16,7 @@ function setup(hash='',mobile=true){
   matches(){return false;} querySelector(s){return s==='span'?this.span:null;} closest(s){return this.selectors?.includes(s)?this:null;}
  }
  const nav=['lab','about','results','dataset','protocol'].map(view=>{let e=new E('nav-'+view,{projectPage:view});e.classList={contains:k=>k==='bvl-project-open'};e.selectors=['.bvl-project-open,.bvl-archive-download'];return e;});
- for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-scroll-top']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
+ for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-scroll-top','bvl-map-pause']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
  nodes['bvl-menu-items'].dataset.bvlLocale='ko';
  const loc={hash,pathname:'/',search:'?example=1'};
  const callbacks={}; const winCallbacks={};
@@ -36,6 +36,8 @@ t.click(t.nav[2]);assert.equal(t.calls(),1);
 t.loc.hash='#bvl-about';t.callbacks.popstate();t.flush();assert.equal(t.h.dataset.bvlView,'about');assert.equal(t.focus(),'bvl-about-title');
 for(const lang of ['en','tr','fr','zh-Hans']){t.nodes['bvl-menu-items'].dataset.bvlLocale=lang;t.callbacks.mutation();t.flush();assert.equal(t.h.lang,lang);assert.equal(t.h.dataset.bvlView,'about');}
 t.click(t.nav[0]);assert.equal(t.loc.hash,'');assert.equal(t.scrolled(),'top');
+t.click(t.nodes['bvl-map-pause']);assert.equal(t.h.dataset.bvlMapPaused,'1');assert.equal(t.nodes['bvl-map-pause'].attrs['aria-pressed'],'true');
+t.click(t.nodes['bvl-map-pause']);assert.equal(t.h.dataset.bvlMapPaused,'0');assert.equal(t.nodes['bvl-map-pause'].attrs['aria-pressed'],'false');
 t.ctx.window.scrollY=300;t.winCallbacks.scroll();assert.equal(t.h.dataset.bvlScrolled,'1');
 t.click(t.nodes['bvl-scroll-top']);assert.equal(t.scrolled(),'top');assert.equal(t.focus(),'bvl-menu-toggle');
 t.click(t.nodes['bvl-lang-toggle']);// actual language change event uses a native Element

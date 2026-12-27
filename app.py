@@ -1364,7 +1364,10 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     up={"en":"Back to top","tr":"Yukarı çık","ko":"맨 위로","fr":"Haut de page","zh":"返回顶部"}.get(lang,"Back to top")
     top='<button type="button" id="bvl-scroll-top" title="'+e(up)+'" aria-label="'+e(up)+'"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>'
     header=logo_masthead().removesuffix("</div>")+trigger+'</div>'+top
-    content=dialog("about",c["title"],about+BVL_MINDMAP_HTML.get(lang,BVL_MINDMAP_HTML["en"]))+dialog("results",c["rtitle"],results)+dialog("dataset",ds_copy[1],ds_content)+dialog("protocol",protocol_copy[1],protocol)
+    motion_label={"en":"Pause map animation","tr":"Harita animasyonunu duraklat","ko":"지도 애니메이션 일시정지","fr":"Mettre en pause l’animation de la carte","zh":"暂停图谱动画"}.get(lang,"Pause map animation")
+    map_html=BVL_MINDMAP_HTML.get(lang,BVL_MINDMAP_HTML["en"])
+    map_html=map_html.replace('<div class="bvl-mm-network">','<button type="button" id="bvl-map-pause" aria-pressed="false">'+e(motion_label)+'</button><div class="bvl-mm-network">',1)
+    content=dialog("about",c["title"],about+map_html)+dialog("results",c["rtitle"],results)+dialog("dataset",ds_copy[1],ds_content)+dialog("protocol",protocol_copy[1],protocol)
     return header if part=="header" else content if part=="content" else header+content
 
 def ui_copy(lang):
@@ -1401,13 +1404,14 @@ def project_pages_js():
           document.getElementById('bvl-menu-toggle')?.setAttribute('aria-expanded',html.dataset.bvlMenu==='1'?'true':'false');
           document.getElementById('bvl-lang-toggle')?.setAttribute('aria-expanded',html.dataset.bvlLang==='1'?'true':'false');
           for(const status of document.querySelectorAll('.bvl-status')){status.setAttribute('role','status');status.setAttribute('aria-live','polite');}
+          const pause=document.getElementById('bvl-map-pause');if(pause){pause.setAttribute('aria-pressed',html.dataset.bvlMapPaused==='1'?'true':'false');}
           if(initialRoute && document.getElementById('bvl-'+html.dataset.bvlView+'-title')){initialRoute=false;requestAnimationFrame(()=>showRoute(html.dataset.bvlView));}
         };
         let pending=false;
         new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;refresh();});}}).observe(document.body,{childList:true,subtree:true});
         refresh();
         const scrollStatus=()=>{html.dataset.bvlScrolled=(window.scrollY>220||document.documentElement.scrollTop>220)?'1':'0';};
-        const toTop=()=>{window.scrollTo({top:0,behavior:'instant'});document.scrollingElement?.scrollTo({top:0,behavior:'instant'});};
+        const toTop=()=>{window.scrollTo({top:0,behavior:'instant'});document.scrollingElement?.scrollTo({top:0,behavior:'instant'});document.querySelector('.bvl-masthead')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});};
         const focusHeader=()=>{const trigger=document.getElementById('bvl-menu-toggle');if(trigger && getComputedStyle(trigger).display!=='none'){trigger.focus({preventScroll:true});return;}document.querySelector('#bvl-menu-items [aria-current="page"]')?.focus({preventScroll:true});};
         function showRoute(view){
           select(views.has(view)?view:'lab');
@@ -1426,6 +1430,7 @@ def project_pages_js():
         window.addEventListener('scroll',scrollStatus,{passive:true});scrollStatus();
         document.addEventListener('click',event=>{
            const e=event.target instanceof Element?event.target:null;
+           if(e?.closest('#bvl-map-pause')){html.dataset.bvlMapPaused=html.dataset.bvlMapPaused==='1'?'0':'1';refresh();return;}
            if(e?.closest('#bvl-scroll-top')){html.dataset.bvlMenu='0';html.dataset.bvlLang='0';refresh();toTop();focusHeader();return;}
            if(e?.closest('#bvl-menu-toggle')){html.dataset.bvlMenu=html.dataset.bvlMenu==='1'?'0':'1';html.dataset.bvlLang='0';refresh();}
            if(e?.closest('#bvl-lang-toggle')){html.dataset.bvlLang=html.dataset.bvlLang==='1'?'0':'1';html.dataset.bvlMenu='0';refresh();}
@@ -1650,6 +1655,20 @@ ACADEMIC_CSS += "\n" + '\n.bvl-mm .bvl-mm-atom{display:block;flex:none;width:min
 ACADEMIC_CSS += "\n" + '\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-credit{display:flex!important;justify-content:flex-end!important;align-items:center!important;padding-top:13px!important;margin-top:17px!important;border-top:1px solid #416b8460}\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-credit a{font-size:11px!important;line-height:1.5!important;font-weight:600!important;letter-spacing:.035em;color:#e9ca83!important;text-decoration:none!important;text-align:right}\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-credit a:hover{text-decoration:underline!important;text-underline-offset:3px}\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-credit a:focus-visible{outline:2px solid #e9ca83;outline-offset:3px;border-radius:2px}\n'
 
 ACADEMIC_CSS += "\n" + '\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-rootnode{box-sizing:border-box!important;width:min(100%,220px)!important;aspect-ratio:1 / 1!important;height:auto!important;min-height:0!important;max-height:none!important;border-radius:50%!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:18px!important}\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-rootnode::before{border-radius:50%!important}\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-rootnode strong{max-width:100%;overflow-wrap:anywhere;font-size:clamp(14px,1.5vw,19px)!important;line-height:1.32}\n.gradio-container #bvl-shared-credit{width:100%;display:block!important}\n@media(max-width:949px){\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-rootnode{width:min(100%,194px)!important;padding:14px!important;margin:0}\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-root{display:block!important}\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-root::after{display:block;left:23px;width:calc(min(97px,50%) - 23px);height:25px;bottom:0;top:auto;background:none;border-right:2px solid #edcb81;border-bottom:2px solid #edcb81;border-radius:0 0 4px 0;box-shadow:none}\n.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-rootnode::before{inset:-5px}\n}\n'
+
+ACADEMIC_CSS += """
+/* The map always has a dark backdrop, independent of the Gradio theme. */
+.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-branch :is(summary,.bvl-mm-title,.bvl-mm-toggle,li,li span){color:var(--mm-ink)!important}
+.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-branch .bvl-mm-index{color:var(--mm-gold)!important}
+.gradio-container .bvl-project-inner .bvl-mm .bvl-mm-head p{color:#d8e5f0!important}
+.gradio-container .bvl-project-inner .bvl-mm #bvl-map-pause{min-height:44px;padding:6px 12px;margin:0 0 14px;width:auto;border:1px solid #8eabbd;border-radius:7px;background:#132d3d;color:var(--mm-ink)!important;font:inherit;font-size:.85rem;cursor:pointer}
+.gradio-container .bvl-project-inner .bvl-mm #bvl-map-pause[aria-pressed="true"]{border-color:var(--mm-gold);color:var(--mm-gold)!important}
+.gradio-container .bvl-project-inner .bvl-mm #bvl-map-pause:focus-visible{outline:2px solid var(--mm-gold);outline-offset:3px}
+html[data-bvl-map-paused="1"] .bvl-mm,html[data-bvl-map-paused="1"] .bvl-mm *,html[data-bvl-map-paused="1"] .bvl-mm *::before,html[data-bvl-map-paused="1"] .bvl-mm *::after{animation-play-state:paused!important}
+.gradio-container #bvl-scroll-top{right:max(40px,calc((100vw - 1520px)/2 + 24px),env(safe-area-inset-right))}
+@media(max-width:750px){.gradio-container #bvl-scroll-top{right:max(16px,env(safe-area-inset-right))}}
+@media(prefers-reduced-motion:reduce){.bvl-mm,.bvl-mm *,.bvl-mm *::before,.bvl-mm *::after{animation:none!important}}
+"""
 
 def shared_footer_js():
     return '() => {\n  if (document.documentElement.dataset.bvlFrameworkCreditObserver === \'1\') return [];\n  document.documentElement.dataset.bvlFrameworkCreditObserver = \'1\';\n  const html=document.documentElement;\n  const id=\'bvl-framework-credit\';\n  let pending=false;\n  const reconcile=()=>{\n    const source=document.querySelector(\'#bvl-shared-credit .bvl-credit-line\');\n    const panel=document.getElementById(\'bvl-public-page\');\n    const footer=document.querySelector(\'.gradio-container footer[aria-label="Gradio footer navigation"]\');\n    const native=footer && footer.querySelector(\'a.built-with[href*="gradio.app"]\') && footer.querySelector(\'button.settings\');\n    let target=document.getElementById(id);\n    const visible=panel && !panel.hidden && getComputedStyle(panel).display!==\'none\';\n    if (!source || !native || !visible) {\n      if(target)target.remove();\n      if(html.dataset.bvlFrameworkCredit===\'1\')delete html.dataset.bvlFrameworkCredit;\n      return;\n    }\n    if(target && target.parentElement!==footer){target.remove();target=null;}\n    if(!target){target=document.createElement(\'div\');target.id=id;footer.appendChild(target);}\n    const line=target.firstElementChild;\n    if(!line || line.outerHTML!==source.outerHTML) target.replaceChildren(source.cloneNode(true));\n    if(footer.lastElementChild!==target)footer.appendChild(target);\n    if(html.dataset.bvlFrameworkCredit!==\'1\')html.dataset.bvlFrameworkCredit=\'1\';\n  };\n  const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;reconcile();});};\n  reconcile();\n  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true,attributeFilter:[\'hidden\',\'style\',\'class\']});\n  return [];\n}'
