@@ -1,4 +1,5 @@
 """Offline fixture tests for exact release state, digests, and append-only guards."""
+import base64
 import hashlib
 import json
 import tempfile
@@ -102,12 +103,64 @@ class ReleaseAssetTests(unittest.TestCase):
             except OSError: self.skipTest('Symlinks unavailable in this environment')
             with self.assertRaises(ValueError): r.digest(link)
 
+    def signed_fixture(self, p, predicate=r.SLSA_PREDICATE):
+        # Synthetic structural fixture only: its signature is NOT cryptographic evidence.
+        self.fixture(p)
+        statement = {'_type': 'https://in-toto.io/Statement/v1', 'predicateType': predicate,
+                     'predicate': {'buildDefinition': {}, 'runDetails': {}},
+                     'subject': [{'name': n, 'digest': {'sha256': r.digest(p/n)}} for n in r.FUTURE]}
+        envelope = {'payloadType': 'application/vnd.in-toto+json',
+                    'payload': base64.b64encode(json.dumps(statement).encode()).decode(),
+                    'signatures': [{'sig': 'not-a-real-signature'}]}
+        bundle = {'mediaType': 'application/vnd.dev.sigstore.bundle.v0.3+json',
+                  'verificationMaterial': {'fixture': True}, 'dsseEnvelope': envelope}
+        (p/r.FUTURE_BUNDLE).write_text(json.dumps(bundle), encoding='utf-8')
+        return bundle
+
+    def test_slsa_jsonl_exact_semantic_export_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); bundle = self.signed_fixture(p)
+            r.export_provenance(p, COMMIT)
+            line = (p/r.FUTURE_PROVENANCE).read_bytes()
+            self.assertEqual(len(line.splitlines()), 1)
+            self.assertEqual(json.loads(line), bundle)
+            self.assertEqual(json.loads(line)['dsseEnvelope'], bundle['dsseEnvelope'])
+            with self.assertRaises(ValueError): r.export_provenance(p, COMMIT)
+
+    def test_exclusive_creation_conflict_is_rejected_atomically(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); self.signed_fixture(p)
+            target = p/r.FUTURE_PROVENANCE
+            target.write_bytes(b'pre-existing fixture')
+            # Simulate target appearing after the directory check.
+            with patch.object(r, 'exact_files'), self.assertRaisesRegex(ValueError, 'no overwrite'):
+                r.export_provenance(p, COMMIT)
+            self.assertEqual(target.read_bytes(), b'pre-existing fixture')
+
+    def test_historical_and_tampered_subject_are_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); self.signed_fixture(p, r.PREDICATE)
+            with self.assertRaises(ValueError): r.export_provenance(p, COMMIT)
+            self.signed_fixture(p)
+            (p/r.FUTURE[0]).write_bytes(b'changed')
+            with self.assertRaises(ValueError): r.export_provenance(p, COMMIT)
+
+    def test_modified_jsonl_prevents_crypto_and_upload(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); self.signed_fixture(p); r.export_provenance(p, COMMIT)
+            (p/r.FUTURE_PROVENANCE).write_bytes(b'{}\n')
+            with patch.object(r.subprocess, 'run') as verify, self.assertRaises(ValueError):
+                r.verify_signature(p, COMMIT, REF)
+            verify.assert_not_called()
+
     def test_signature_verification_checks_every_subject_and_identity(self):
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d); self.fixture(p); (p/r.FUTURE_BUNDLE).write_text('mock only')
+            p = Path(d); self.signed_fixture(p); r.export_provenance(p, COMMIT)
             with patch.object(r.subprocess, 'run') as verify:
                 r.verify_signature(p, COMMIT, REF)
-                self.assertEqual(verify.call_count, 3)
+                self.assertEqual(verify.call_count, 6)
+                self.assertEqual({call.args[0][call.args[0].index('--bundle') + 1] for call in verify.call_args_list},
+                                 {str(p/r.FUTURE_BUNDLE), str(p/r.FUTURE_PROVENANCE)})
                 for call in verify.call_args_list:
                     args = call.args[0]
                     self.assertIn(COMMIT, args); self.assertIn(REF, args); self.assertIn(r.WORKFLOW, args)

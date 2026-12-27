@@ -137,6 +137,7 @@ jobs:
             args+=(--historical)
           else
             cp -- "$FUTURE_BUNDLE_PATH" "$RUNNER_TEMP/release-assets/bvl-public-source.sigstore.json"
+            python3 scripts/release_assets.py export-provenance --directory "$RUNNER_TEMP/release-assets" --commit "$GITHUB_SHA" --ref "$GITHUB_REF"
           fi
           python3 scripts/release_assets.py verify "${args[@]}" --directory "$RUNNER_TEMP/release-assets" --commit "$GITHUB_SHA" --ref "$GITHUB_REF"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
