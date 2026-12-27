@@ -117,7 +117,7 @@ jobs:
             ${{ runner.temp }}/release-assets/bibliographic-verification-lab-v0.1.0-beta.1-public-source.zip
             ${{ runner.temp }}/release-assets/bibliographic-verification-lab-v0.1.0-beta.1-source-manifest.json
             ${{ runner.temp }}/release-assets/SHA256SUMS.txt
-          predicate-type: https://github.com/cagdasinalaof/bibliographic-verification-lab/blob/main/RELEASE-ASSET-SIGNING.md#retrospective-release-asset-verification-v1
+          predicate-type: https://www.cagdasinal.com.tr/bvl/retrospective-v1
           predicate: >-
             {"statement":"These are exact SHA-256 verified bytes of an already published release, signed now; not an assertion of original build provenance or original-date signing.","release_id":499702823,"tag":"v0.1.0-beta.1","original_tag_commit":"5f2faf9115287ac5d996ad0d2e613e2e433a8456","original_publication":"2026-12-27T15:33:59Z"}
           push-to-registry: false
