@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 LANGS=("en","tr","ko","fr","zh")
 NAMES={"PROJECT_PAGES","PROJECT_LOCK","ARCHIVED_RUNS","ARCHIVED_CASES","ARCHIVED_REPEAT",
-       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY"}
-FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js"}
+       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY"}
+FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html"}
 
 
 class ProjectPageTests(unittest.TestCase):
@@ -69,7 +69,7 @@ class ProjectPageTests(unittest.TestCase):
             self.assertIn('id="bvl-support-page"', guest)
             self.assertEqual(guest.count('id="bvl-support-title"'),1)
             self.assertIn({'en':'US$3,000','tr':'3.000 ABD doları','ko':'3,000달러','fr':'3 000 USD','zh':'3,000 美元'}[lang],guest)
-            self.assertIn({'en':'Approximately US$120,000','tr':'Yaklaşık 120.000 ABD doları','ko':'약 120,000달러','fr':'Environ 120 000 USD','zh':'约 120,000 美元'}[lang],guest)
+            self.assertIn({'en':'US$122,800.01','tr':'122.800,01 ABD doları','ko':'122,800.01달러','fr':'122 800,01 USD','zh':'122,800.01 美元'}[lang],guest)
             self.assertIn('bvl-support-programme-budget',guest)
             self.assertIn('150',guest)
             self.assertIn('bvl-support-status-label',guest)
@@ -172,3 +172,29 @@ class ProjectPageTests(unittest.TestCase):
             self.assertEqual(guest.count(escape(note,quote=True)),2)
             self.assertNotIn("data-member-archive=",guest)
             self.assertNotIn("data-member-view=",guest)
+
+    def test_shared_budget_counters_separate_allocation_and_external_funding(self):
+        from html import escape
+        fields=self.ns["PUBLIC_BUDGET_COPY"]
+        for lang in LANGS:
+            data=fields[lang]
+            banner=self.ns["public_budget_html"](lang)
+            self.assertEqual(banner.count('id="bvl-budget-counter"'),1)
+            self.assertIn('href="https://www.cagdasinal.com.tr/"',banner)
+            for field in data[:7]:self.assertIn(escape(field,quote=True),banner)
+            self.assertIn('class="bvl-budget-target"',banner)
+            self.assertIn('class="bvl-budget-founder"',banner)
+            self.assertIn('class="bvl-budget-external"',banner)
+            content=self.ns["project_pages_html"](lang,None,"content")
+            self.assertEqual(content.count('id="bvl-about-budget"'),1)
+            self.assertNotIn('id="bvl-budget-counter"',content)
+            self.assertIn(escape(data[9],quote=True),content)
+            self.assertIn(escape(data[10],quote=True),content)
+            self.assertIn(escape(data[11],quote=True),content)
+            self.assertIn(escape(data[12],quote=True),content)
+            self.assertIn(escape(data[8],quote=True),content)
+        tr_banner=self.ns["public_budget_html"]("tr")
+        self.assertIn("Araştırmamız için hedeflediğimiz toplam bütçe yaklaşık 120.000 ABD dolarıdır. Şu ana kadar kendi kaynaklarımızdan 3.000 ABD doları ayırdık.",tr_banner)
+        self.assertIn("Henüz dış destek almadık",tr_banner)
+        source=(ROOT/"app.py").read_text(encoding="utf8")
+        self.assertEqual(source.count('gr.HTML(banner+public_budget_html(lang),elem_classes=["bvl-shell"])'),1)
