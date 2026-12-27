@@ -10,10 +10,28 @@
 | :---: | :---: | :---: | :---: |
 | MATCH · REVIEW · CONFLICT | Qwen · SmolLM2 · TinyLlama | EN · TR · KO · FR · ZH | Research prototype, not a validated benchmark |
 
-**Çağdaş İNAL · Independent researcher and software developer**
+**Çağdaş İNAL · Project owner, lead developer and maintainer**  
+Independent researcher and software developer.
 
 
 This educational lab compares selected open-weight language models on the same fictional library catalogue records. It is a transparent illustration of evidence verification and abstention, not a validated benchmark or decision-authority system. It does not contain private research data, books, real personal records, or human-subject responses.
+
+## Researcher's motivation
+
+**Çağdaş İNAL — independent researcher, in his own words (English rendering):**
+
+I want to understand how dependent people are becoming on artificial intelligence today, and how justified that dependence is. AI can process data faster than we can. But is it processing that data correctly? Can it recognise that a decision which appears wrong today might lead to the right outcome five moves or five months later? Think of a game of chess. A move that seems wrong at the time may be the right one when we consider the next ten moves. Something similar can happen in decisions influenced by economic conditions, market movements or the weather. AI may judge a decision to be wrong on the basis of the available data, while a human may reach a different conclusion through past experience and an understanding of changing circumstances. Of course, humans can be wrong too. This is where my research begins. How justified and ethical is it to remove the human factor entirely and hand control over to AI? At what point should a human challenge an AI decision? And under what circumstances should AI question a human decision?
+
+These questions describe the researcher's motivation, not validated experimental findings. The present prototype remains restricted to fictional bibliographic records; it does not automate financial, weather or other real-world decisions.
+
+## Software quality and contribution evidence
+
+- [Early software beta v0.1.0-beta.1](https://github.com/cagdasinalaof/bibliographic-verification-lab/releases/tag/v0.1.0-beta.1) — historical prerelease.
+- [Offline regression workflow](https://github.com/cagdasinalaof/bibliographic-verification-lab/actions/workflows/offline-ci.yml) and [CodeQL analysis](https://github.com/cagdasinalaof/bibliographic-verification-lab/actions/workflows/github-code-scanning/codeql) — current test and static-analysis records, not a guarantee of security.
+- [GitHub-native signed source provenance](https://github.com/cagdasinalaof/bibliographic-verification-lab/attestations/87509393) — SLSA v1 attestation for the exact public source and manifest at commit `6ac51fab19d9da2602042c268a6144d04787ad7f`, not a signature of the prior beta release or newer commits. [Successful build/attestation workflow](https://github.com/cagdasinalaof/bibliographic-verification-lab/actions/runs/52140517118).
+- [Local coverage-guided parser test evidence](FUZZ-TEST-EVIDENCE.md) — bounded synthetic local Atheris test only, not a model run or an OpenSSF certification.
+- [Generated metadata regression tests](qa/property/README.md) — pinned test-only property harness and scoped local result; see the actual CI workflow for automated run status.
+- [Independent volunteer code-review invitation](https://github.com/cagdasinalaof/bibliographic-verification-lab/issues/33) — constructive independent review and reproducibility contributions are welcome.
 
 ## Research project: Dynamic Decision Authority Between Humans and Artificial Intelligence
 
