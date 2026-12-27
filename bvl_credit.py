@@ -14,7 +14,7 @@ CREDIT = {
 def credit_html(lang):
     label=escape(CREDIT.get(lang,CREDIT["en"]))
     name=f'<a href="{URL}" target="_blank" rel="noopener noreferrer">{NAME}</a>'
-    return f'<div class="bvl-credit-line">© 2026 {name} · {label} {name}</div>'
+    return f'<div class="bvl-credit-line">© 2026 · {label} {name}</div>'
 
 def credit_js():
     # UI-only event enhancement; the normal Gradio HTML fallback remains if no native footer is found.
