@@ -1404,6 +1404,22 @@ def public_infographic_html(lang):
         return ""
     return '<section class="bvl-infographic" id="bvl-infographic" aria-labelledby="bvl-infographic-heading"><h2 id="bvl-infographic-heading">'+e(c[0])+'</h2><div class="bvl-infographic-grid">'+primary+supplement+'</div><p class="bvl-infographic-caption">'+e(c[3])+'</p><p class="bvl-infographic-caption">'+e(other[2])+'</p></section>'
 
+PUBLIC_QUALITY_COPY={'en': ('Our software quality and test results', '27 December 2026 • Software engineering evidence, distinct from research model results.', 'Local synthetic parser fuzz test: Atheris 3.1.0 generated 3,291,929 parser executions in 61 seconds; no crash was reported. This bounded test is not an official public test report or proof that the software has no defects.', 'GitHub pull request #32: all seven checks passed. The main-branch offline checks and all three CodeQL analyses completed successfully.', 'Two independently reproduced 99-file source packages had identical bytes. GitHub’s native attestation records the signed source provenance.', 'Pull request #32', 'Offline CI', 'CodeQL analyses', 'Provenance workflow', 'Native attestation', 'Local fuzz test evidence', 'The public attestation subject digests match these values; independent CLI signature verification was not run.', 'Source ZIP SHA-256', 'Manifest SHA-256', 'Attested source commit'), 'tr': ('Yazılım kalitesi ve test sonuçlarımız', '27 Aralık 2026 • Yazılım geliştirme testlerimiz; araştırma modellerinin sonuçları değildir.', 'Atheris 3.1.0 ile yerel, sentetik ayrıştırıcı testinde 61 saniyede 3.291.929 çalışma gerçekleştirildi; herhangi bir çökme bildirilmedi. Bu sınırlı test, kamuya açık resmî test raporu veya yazılımda hiç hata olmadığının kanıtı değildir.', 'GitHub 32 numaralı değişiklik isteğindeki yedi kontrolün tamamı geçti. Ana daldaki çevrimdışı kontroller ve üç CodeQL analizi başarıyla tamamlandı.', 'Bağımsız olarak iki kez üretilen 99 dosyalık kaynak kodu paketleri bayt düzeyinde eşleşti. GitHub’ın kendi doğrulama kaydı imzalı kaynak kökenini belgeliyor.', '32 numaralı değişiklik isteği', 'Çevrimdışı CI', 'CodeQL analizleri', 'Kaynak doğrulama iş akışı', 'GitHub doğrulama kaydı', 'Yerel fuzz testi sonuçları', 'Kamuya açık doğrulama kaydındaki SHA-256 değerleri aşağıdaki değerlerle eşleşiyor. Bağımsız komut satırı imza doğrulaması yapılmadı.', 'Kaynak ZIP SHA-256', 'Manifest SHA-256', 'Doğrulama kaydındaki kaynak commit'), 'ko': ('소프트웨어 품질 및 테스트 결과', '2026년 12월 27일 • 소프트웨어 개발 테스트이며 연구 모델의 결과와는 다릅니다.', '로컬 합성 파서 퍼즈 테스트에서 Atheris 3.1.0으로 61초 동안 파서를 3,291,929회 실행했으며 충돌이 보고되지 않았습니다. 이 제한된 테스트는 공식 공개 테스트 보고서도, 소프트웨어에 결함이 없다는 증거도 아닙니다.', 'GitHub 풀 리퀘스트 #32의 검사 일곱 개가 모두 통과했습니다. 메인 브랜치의 오프라인 검사와 세 가지 CodeQL 분석도 성공적으로 완료되었습니다.', '독립적으로 두 번 생성한 99개 파일의 소스 패키지가 바이트 단위로 일치했습니다. GitHub의 자체 증명 기록은 서명된 소스 출처를 문서화합니다.', '풀 리퀘스트 #32', '오프라인 CI', 'CodeQL 분석', '출처 검증 워크플로', 'GitHub 증명 기록', '로컬 퍼즈 테스트 결과', '공개 증명 기록의 해시가 아래 값과 일치합니다. 독립적인 CLI 서명 검증은 실행하지 않았습니다.', '소스 ZIP SHA-256', '매니페스트 SHA-256', '증명된 소스 커밋'), 'fr': ('Qualité logicielle et résultats de nos tests', '27 décembre 2026 • Tests de développement logiciel, distincts des résultats des modèles étudiés.', 'Lors d’un test local de fuzzing synthétique de l’analyseur, Atheris 3.1.0 a généré 3 291 929 exécutions en 61 secondes ; aucun plantage n’a été signalé. Ce test limité ne constitue ni un rapport officiel public ni la preuve que le logiciel est exempt de défauts.', 'Les sept contrôles de la demande de fusion GitHub nº 32 ont réussi. Les contrôles hors ligne de la branche principale et les trois analyses CodeQL ont également réussi.', 'Deux archives de 99 fichiers sources reproduites indépendamment étaient identiques octet par octet. L’attestation native de GitHub documente la provenance signée des sources.', 'Demande de fusion nº 32', 'CI hors ligne', 'Analyses CodeQL', 'Flux de vérification de provenance', 'Attestation GitHub', 'Résultats du fuzzing local', 'Les empreintes de l’attestation publique correspondent aux valeurs ci-dessous. Une vérification indépendante de la signature en ligne de commande n’a pas été exécutée.', 'Archive ZIP source SHA-256', 'Manifeste SHA-256', 'Commit source attesté'), 'zh': ('软件质量与测试结果', '2026 年 12 月 27 日 • 软件工程测试，与研究模型结果不同。', '在本地合成解析器模糊测试中，Atheris 3.1.0 在 61 秒内生成了 3,291,929 次解析器执行，未报告崩溃。这项有限的测试不是官方公开测试报告，也不能证明软件不存在缺陷。', 'GitHub 第 32 号拉取请求的七项检查全部通过。主分支的离线检查和三项 CodeQL 分析也成功完成。', '独立复现的两个含 99 个文件的源码包逐字节一致。GitHub 原生证明记录记载了已签名的源码来源。', '第 32 号拉取请求', '离线 CI', 'CodeQL 分析', '来源验证工作流', 'GitHub 证明记录', '本地模糊测试证据', '公开证明记录中的摘要与以下值一致。没有执行独立命令行签名验证。', '源码 ZIP SHA-256', '清单 SHA-256', '证明的源码提交')}
+PUBLIC_QUALITY_LINKS=(
+"https://github.com/cagdasinalaof/bibliographic-verification-lab/pull/32",
+"https://github.com/cagdasinalaof/bibliographic-verification-lab/actions/runs/52140273002",
+"https://github.com/cagdasinalaof/bibliographic-verification-lab/actions/runs/52140272120",
+"https://github.com/cagdasinalaof/bibliographic-verification-lab/actions/runs/52140517118",
+"https://github.com/cagdasinalaof/bibliographic-verification-lab/attestations/87509393",
+"https://github.com/cagdasinalaof/bibliographic-verification-lab/blob/main/FUZZ-TEST-EVIDENCE.md")
+def public_quality_html(lang):
+    from html import escape
+    c=PUBLIC_QUALITY_COPY.get(lang,PUBLIC_QUALITY_COPY["en"])
+    e=lambda x:escape(x,quote=True)
+    links="".join('<li><a href="'+e(url)+'" target="_blank" rel="noopener noreferrer">'+e(label)+' ↗</a></li>' for url,label in zip(PUBLIC_QUALITY_LINKS,c[5:11]))
+    return '<details id="bvl-quality-evidence"><summary>'+e(c[0])+'</summary><div class="bvl-quality-body"><p>'+e(c[1])+'</p><ul><li>'+e(c[2])+'</li><li>'+e(c[3])+'</li><li>'+e(c[4])+'</li></ul><ul class="bvl-quality-links">'+links+'</ul><p>'+e(c[11])+'</p><dl class="bvl-quality-digests"><dt>'+e(c[12])+'</dt><dd><code>8266cf49896dd2b0cec7bfb9f78829a3426009272e67bb24d49b902e4dfaafef</code></dd><dt>'+e(c[13])+'</dt><dd><code>611d577438ff5ee9b6b8011fc0c949e4b3016c8a3498beb42735788f99d9df80</code></dd><dt>'+e(c[14])+'</dt><dd><code>6ac51fab19d9da2602042c268a6144d04787ad7f</code> · 16:51:36 UTC</dd></dl></div></details>'
+
+
 def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     from html import escape
     c=PROJECT_PAGES.get(lang,PROJECT_PAGES["en"])
@@ -1418,7 +1434,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     def dialog(key,title,content):
         return '<section class="bvl-project-page" id="bvl-'+key+'-page" aria-labelledby="bvl-'+key+'-title"><div class="bvl-project-inner"><h1 id="bvl-'+key+'-title">'+e(title)+'</h1>'+content+links+'</div></section>'
     about_sections=['<section><h2>'+e(h)+'</h2><p>'+e(p)+'</p></section>' for h,p in zip(c["questions"],c["body"])]
-    about=''.join(about_sections[:1])+public_infographic_html(lang)+''.join(about_sections[1:])
+    about=''.join(about_sections[:1])+public_infographic_html(lang)+public_quality_html(lang)+''.join(about_sections[1:])
     lock_title,lock_description=PROJECT_LOCK.get(lang,PROJECT_LOCK["en"])
     lock_html='<div class="bvl-project-lock"><strong>🔒 '+e(lock_title)+'</strong><p>'+e(lock_description)+'</p><div class="bvl-project-locked-preview" aria-hidden="true"><i></i><i></i><i></i></div></div>'
     result_rows=[(d,p+" · "+m,n,v,k,i) for d,p,m,n,v,k,i in ARCHIVED_RUNS]
@@ -2429,6 +2445,16 @@ ACADEMIC_CSS += """
 .gradio-container #bvl-budget-open{align-self:start;min-height:38px;padding:6px 9px;margin-top:3px;border:1px solid #b99956;border-radius:5px;background:#233958!important;color:#ffe2a4!important;font-size:.84rem!important;font-weight:650;text-align:left;white-space:normal;cursor:pointer;line-height:1.35}
 .gradio-container #bvl-budget-open:hover,.gradio-container #bvl-budget-open:focus-visible{background:#344c6d!important;outline:2px solid #e0bf6e;outline-offset:2px}
 .gradio-container #bvl-budget-breakdown{margin:16px 0 0;border:1px solid var(--bvl-line);border-radius:7px;background:var(--bvl-paper);padding:0!important}
+.gradio-container #bvl-quality-evidence{margin:16px 0;border:1px solid #a98a4b;border-radius:7px;overflow-wrap:anywhere}
+.gradio-container #bvl-quality-evidence>summary{padding:12px 14px!important;min-height:44px;background:#182d4d;color:#f9edda!important;font-weight:700;cursor:pointer;border-radius:6px}
+.gradio-container #bvl-quality-evidence>summary:focus-visible{outline:3px solid #c9a55f;outline-offset:3px}
+.gradio-container .bvl-quality-body{padding:10px 16px 16px}
+.gradio-container .bvl-quality-body li{margin:8px 0;line-height:1.55}
+.gradio-container .bvl-quality-digests dd{margin:4px 0 10px!important;overflow-wrap:anywhere;word-break:break-all}
+.gradio-container .bvl-quality-digests dt{font-weight:650}
+.gradio-container .bvl-quality-links{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;padding:0}
+.gradio-container .bvl-quality-links a{font-weight:650;text-decoration:underline;text-underline-offset:3px;color:#263e54!important}
+.dark .gradio-container .bvl-quality-links a{color:#f3d897!important}
 .gradio-container #bvl-budget-breakdown>summary{padding:12px 14px!important;min-height:44px;background:#182d4d;color:#f9edda!important;font-weight:700;cursor:pointer;border-radius:6px}
 .gradio-container #bvl-budget-breakdown>summary:focus-visible{outline:3px solid #c9a55f;outline-offset:3px}
 .gradio-container #bvl-budget-breakdown>p{margin:12px 14px!important}
