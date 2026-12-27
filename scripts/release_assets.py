@@ -25,7 +25,7 @@ OLD = {
     'SHA256SUMS.txt': 'baf5a1802d02dfdf79c5a0d98f40adf7a8f4623284382158f8d885cc3919f629',
 }
 OLD_BUNDLE = 'v0.1.0-beta.1-retrospective-release-assets.sigstore.json'
-PREDICATE = 'https://github.com/' + REPO + '/blob/main/RELEASE-ASSET-SIGNING.md#retrospective-release-asset-verification-v1'
+PREDICATE = 'https://www.cagdasinal.com.tr/bvl/retrospective-v1'
 MAX_BYTES = 25 * 1024 * 1024
 
 
