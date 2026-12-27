@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 LANGS=("en","tr","ko","fr","zh")
 NAMES={"PROJECT_PAGES","PROJECT_LOCK","ARCHIVED_RUNS","ARCHIVED_CASES","ARCHIVED_REPEAT",
-       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY"}
-FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html"}
+       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY","PUBLIC_BUDGET_BREAKDOWN_CENTS","PUBLIC_BUDGET_BREAKDOWN_COPY"}
+FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html","public_budget_breakdown_html"}
 
 
 class ProjectPageTests(unittest.TestCase):
@@ -198,3 +198,35 @@ class ProjectPageTests(unittest.TestCase):
         self.assertIn("Henüz dış destek almadık",tr_banner)
         source=(ROOT/"app.py").read_text(encoding="utf8")
         self.assertEqual(source.count('gr.HTML(banner+public_budget_html(lang),elem_classes=["bvl-shell"])'),1)
+
+    def test_minicpm_invitation_is_specific_not_an_award(self):
+        from html import escape
+        import ast
+        tree=ast.parse((ROOT/"app.py").read_text(encoding="utf8"))
+        reasons=next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="support_provider_reasons")
+        self.assertEqual(set(reasons),{"ModelBest / OpenBMB"})
+        for lang in LANGS:
+            guest=self.ns["project_pages_html"](lang,None,"content")
+            self.assertEqual(guest.count("ModelBest / OpenBMB"),1)
+            self.assertEqual(guest.count(escape(reasons["ModelBest / OpenBMB"][lang],quote=True)),1)
+            self.assertEqual(guest.count('class="bvl-support-provider"'),81)
+        self.assertEqual(reasons["ModelBest / OpenBMB"]["tr"],"MiniCPM Spark Academic Track programına e-postayla davet aldık. Başvurumuzu hazırlıyoruz.")
+
+    def test_budget_categories_reconcile_exactly(self):
+        from html import escape
+        rows=self.ns["PUBLIC_BUDGET_BREAKDOWN_CENTS"]
+        self.assertEqual(len(rows),9)
+        p1,p2,p2expanded=map(sum,zip(*rows))
+        self.assertEqual((p1,p2,p2expanded),(4960278,4564922,6688816))
+        self.assertEqual(p1+p2+46145+428655,10000000)
+        self.assertEqual(p1+p2expanded+46145+584762,12280001)
+        for lang in LANGS:
+            banner=self.ns["public_budget_html"](lang)
+            detail=self.ns["public_budget_html"](lang,"about")
+            self.assertIn('id="bvl-budget-open"',banner)
+            self.assertIn('aria-controls="bvl-budget-breakdown"',banner)
+            self.assertIn('<details id="bvl-budget-breakdown">',detail)
+            self.assertEqual(detail.count('class="bvl-budget-table"'),2)
+            self.assertEqual(detail.count('scope="row"'),15)
+            self.assertIn(escape(self.ns["PUBLIC_BUDGET_BREAKDOWN_COPY"][lang][9],quote=True),detail)
+            self.assertNotIn('data-member-archive',detail)

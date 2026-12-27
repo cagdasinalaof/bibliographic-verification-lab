@@ -1336,15 +1336,44 @@ BVL_MINDMAP_HTML = {'en': '<section id="bvl-research-map" class="bvl-mm" lang="e
 
 PUBLIC_BUDGET_COPY={'en': ('Expanded programme target (V1.3)', 'US$122,800.01', 'Founder’s initial allocation', 'US$3,000', 'External support received', 'US$0', 'Our total research budget target is approximately US$120,000. So far, we have allocated US$3,000 from our own resources. External support has not yet been received (27 Dec 2026).', 'Estimated nine-month programme · V1.3', 'We have set a core target of US$100,000.00. We would need additional co-funding to deliver the expanded programme.', 'Phase 1 — months 1–3: AI-only development and target of 150 locked fictional cases; direct budget US$49,602.78. These planned tests have not yet been run.', 'Phase 2 — months 4–9: human–AI research; core budget US$45,649.22. Subject to appropriate ethics review, participant consent, staffing and funding.', 'Archive and conditional reserve (combined): US$4,748.00.', 'The expanded budget includes a contingency provision. We will update the figures when the research plan or funding changes.'), 'tr': ('Genişletilmiş program hedefi (V1.3)', '122.800,01 ABD doları', 'Kurucunun ayırdığı başlangıç bütçesi', '3.000 ABD doları', 'Alınan dış destek', '0 ABD doları', 'Araştırmamız için hedeflediğimiz toplam bütçe yaklaşık 120.000 ABD dolarıdır. Şu ana kadar kendi kaynaklarımızdan 3.000 ABD doları ayırdık. Henüz dış destek almadık (27 Aralık 2026).', 'Dokuz aylık araştırma programı · V1.3', 'Ana bütçe hedefimizi 100.000 ABD doları olarak belirledik. Genişletilmiş programı gerçekleştirebilmek için ek finansmana ihtiyacımız var.', 'Faz 1 — 1–3. aylar: yalnızca yapay zekâ ile geliştirme ve sabitlenmesi planlanan 150 kurgusal vaka; doğrudan bütçe 49.602,78 ABD doları. Bu testleri henüz yapmadık.', 'Faz 2 — 4–9. aylar: insan ve yapay zekâ araştırması; ana bütçe 45.649,22 ABD doları. Uygun etik değerlendirme, katılımcı onamı, ekip ve finansman koşullarına bağlıdır.', 'Arşiv ve koşullu yedek bütçe toplamı: 4.748,00 ABD doları.', 'Genişletilmiş bütçemize beklenmedik giderler için bir pay da ekledik. Araştırma planımız veya finansmanımız değişirse tutarları güncelleyeceğiz.'), 'ko': ('확장 연구 프로그램 목표 (V1.3)', '122,800.01달러', '설립자가 배정한 초기 예산', '3,000달러', '받은 외부 지원금', '0달러', '연구 전체의 목표 예산은 약 120,000달러입니다. 지금까지 자체 자금으로 3,000달러를 배정했습니다. 아직 외부 지원금을 받지 않았습니다(2026년 12월 27일 기준).', '9개월 연구 프로그램 · V1.3', '기본 예산 목표는 100,000달러로 설정했습니다. 확장 프로그램을 진행하려면 추가 공동 자금이 필요합니다.', '1단계 — 1~3개월: AI 전용 개발 및 고정할 가상 사례 150건 목표. 직접 예산 49,602.78달러. 예정된 실험은 아직 실시하지 않았습니다.', '2단계 — 4~9개월: 인간과 AI 연구. 기본 예산 45,649.22달러. 적절한 윤리 심의, 참여자 동의, 인력 및 자금 확보가 전제됩니다.', '아카이브 및 조건부 예비비 합계: 4,748.00달러.', '확장 예산에는 예상치 못한 지출에 대비한 예비비도 포함했습니다. 연구 계획이나 자금이 달라지면 금액을 갱신하겠습니다.'), 'fr': ('Objectif du programme élargi (V1.3)', '122 800,01 USD', 'Budget initial alloué par le fondateur', '3 000 USD', 'Soutien extérieur reçu', '0 USD', 'Notre budget de recherche cible est d’environ 120 000 USD. Jusqu’à présent, nous avons alloué 3 000 USD de nos propres ressources. Nous n’avons pas encore reçu de soutien extérieur (27 déc. 2026).', 'Programme de recherche de neuf mois · V1.3', 'Nous avons fixé un objectif de base de 100 000 USD. Pour réaliser le programme élargi, nous aurions besoin de cofinancements supplémentaires.', 'Phase 1 — mois 1 à 3 : développement et évaluation de l’IA seule, objectif de 150 cas fictifs à figer ; budget direct de 49 602,78 USD. Ces tests prévus n’ont pas encore été réalisés.', 'Phase 2 — mois 4 à 9 : recherche humains–IA ; budget de base de 45 649,22 USD. Sous réserve d’un examen éthique approprié, du consentement des participants, des effectifs et du financement.', 'Archivage et réserve conditionnelle (total) : 4 748,00 USD.', 'Notre budget élargi prévoit aussi une réserve pour les imprévus. Nous actualiserons ces montants si le programme de recherche ou le financement évolue.'), 'zh': ('扩展研究计划目标 (V1.3)', '122,800.01 美元', '创始人划拨的初始预算', '3,000 美元', '已收到的外部资助', '0 美元', '我们的研究总体预算目标约为 120,000 美元。目前我们已从自有资源中划拨 3,000 美元，尚未收到外部资助（截至2026年12月27日）。', '九个月研究计划 · V1.3', '我们设定了 100,000 美元的基础预算目标。要完成扩展研究计划，还需要额外共同资助。', '第一阶段 — 第1至3个月：仅人工智能开发和评估，目标为150个拟锁定的虚构案例；直接预算为49,602.78美元。计划中的测试尚未开展。', '第二阶段 — 第4至9个月：人类与人工智能研究；基础预算为45,649.22美元。须具备适当伦理审查、参与者知情同意、人员及资金条件。', '归档与条件性预留资金合计：4,748.00美元。', '我们的扩展预算也预留了应急支出。如果研究计划或资助情况发生变化，我们会更新相关金额。')}
 
+
+PUBLIC_BUDGET_BREAKDOWN_CENTS=[(3852540, 2566406, 4106250), (962500, 837500, 837500), (0, 431250, 862500), (0, 142313, 284625), (0, 200000, 200000), (35903, 16823, 27311), (51000, 9000, 9000), (58335, 63630, 63630), (0, 298000, 298000)]
+PUBLIC_BUDGET_BREAKDOWN_COPY={'en': ('View budget breakdown ↗', 'V1.3 detailed intended expenses', 'Expense category', 'Phase 1 (months 1–3)', 'Phase 2 core (months 4–9)', 'Phase 2 expanded (months 4–9)', 'Research work', 'Independent specialist reviews', 'Participant sessions and orientation', 'Recruitment and payment platform', 'Ethics review', 'Model API usage', 'GPU resources', 'Compute infrastructure, storage, backup and monitoring', 'Academic travel', 'Direct phase costs', 'Programme totals', 'Core programme', 'Expanded programme', 'Phase 1 + Phase 2 direct costs', 'Long-term archive', 'Total direct programme costs', 'Conditional reserve', 'Total budget target', 'We have planned the nine-month programme in two phases. Expanded participation and contingency require additional funding. These are intended expense categories, not expenditure already made.', 'We aim to start in January 2027 and, if conditions allow, complete our nine-month plan in six months.', 'On smaller screens, scroll each table horizontally to see all columns.'), 'tr': ('Bütçe dökümü ↗', 'V1.3 planlanan giderlerin ayrıntıları', 'Gider kalemi', 'Faz 1 (1–3. aylar)', 'Faz 2 ana bütçe (4–9. aylar)', 'Faz 2 genişletilmiş (4–9. aylar)', 'Araştırma çalışması', 'Bağımsız uzman değerlendirmeleri', 'Katılımcı oturumları ve hazırlık', 'Katılımcı alımı ve ödeme platformu', 'Etik değerlendirme', 'Model API kullanımı', 'GPU kaynakları', 'Hesaplama altyapısı, depolama, yedekleme ve izleme', 'Akademik seyahat', 'Fazların doğrudan giderleri', 'Program bütçesi toplamları', 'Ana program', 'Genişletilmiş program', 'Faz 1 + Faz 2 doğrudan giderleri', 'Uzun süreli arşiv', 'Toplam doğrudan program gideri', 'Koşullu yedek bütçe', 'Toplam bütçe hedefi', 'Dokuz aylık araştırmamızı iki fazda planladık. Genişletilmiş katılımcı kapsamı ve yedek bütçe için ek finansmana ihtiyacımız var. Bunlar planladığımız giderler; henüz yapılmış harcamalar değil.', 'Ocak 2027’de başlayıp dokuz aylık planımızı koşullar elverirse altı ayda tamamlamayı hedefliyoruz.', 'Küçük ekranlarda tüm sütunları görmek için tabloları sağa ve sola kaydırabilirsiniz.'), 'ko': ('예산 세부 내역 ↗', 'V1.3 예정 지출 세부 내역', '비용 항목', '1단계 (1~3개월)', '2단계 기본 (4~9개월)', '2단계 확장 (4~9개월)', '연구 작업', '독립 전문가 검토', '참여자 세션 및 안내', '참여자 모집 및 결제 플랫폼', '윤리 심의', '모델 API 사용', 'GPU 자원', '컴퓨팅 인프라, 저장소, 백업 및 모니터링', '학술 출장', '단계별 직접 비용', '프로그램 예산 합계', '기본 프로그램', '확장 프로그램', '1단계 + 2단계 직접 비용', '장기 보관', '전체 직접 비용', '조건부 예비비', '전체 예산 목표', '9개월 연구를 두 단계로 계획했습니다. 참여자 확대 및 예비비에는 추가 자금이 필요합니다. 계획한 지출 항목이며 이미 지출한 금액이 아닙니다.', '2027년 1월에 시작해 여건이 허락하면 9개월 계획을 6개월 안에 마무리하는 것을 목표로 합니다.', '작은 화면에서는 표를 좌우로 스크롤하여 모든 열을 볼 수 있습니다.'), 'fr': ('Voir le détail du budget ↗', 'Détail des dépenses prévues · V1.3', 'Catégorie de dépenses', 'Phase 1 (mois 1 à 3)', 'Phase 2 de base (mois 4 à 9)', 'Phase 2 élargie (mois 4 à 9)', 'Travaux de recherche', 'Évaluations de spécialistes indépendants', 'Sessions et préparation des participants', 'Recrutement et plateforme de paiement', 'Examen éthique', 'Utilisation des API de modèles', 'Ressources GPU', 'Infrastructure informatique, stockage, sauvegarde et surveillance', 'Déplacements universitaires', 'Coûts directs par phase', 'Totaux du programme', 'Programme de base', 'Programme élargi', 'Coûts directs des phases 1 + 2', 'Archivage à long terme', 'Total des coûts directs', 'Réserve conditionnelle', 'Budget cible total', 'Nous avons prévu un programme de neuf mois en deux phases. Une participation élargie et la réserve nécessitent des financements supplémentaires. Il s’agit des dépenses prévues, et non de dépenses déjà engagées.', 'Nous visons un démarrage en janvier 2027 et, si les conditions le permettent, l’achèvement de notre programme de neuf mois en six mois.', 'Sur petit écran, faites défiler les tableaux horizontalement pour voir toutes les colonnes.'), 'zh': ('查看详细预算 ↗', 'V1.3 计划支出明细', '支出类别', '第一阶段（第1至3个月）', '第二阶段基础（第4至9个月）', '第二阶段扩展（第4至9个月）', '研究工作', '独立专家评审', '参与者活动与准备', '参与者招募及支付平台', '伦理审查', '模型 API 使用', 'GPU 资源', '计算基础设施、存储、备份与监控', '学术差旅', '各阶段直接支出', '研究计划预算汇总', '基础计划', '扩展计划', '第一阶段 + 第二阶段直接支出', '长期归档', '计划直接支出合计', '条件性预留', '预算目标合计', '我们将九个月研究计划分为两个阶段。扩大参与范围以及预留资金需要额外资助。这些是计划支出类别，并非已经发生的支出。', '我们计划于2027年1月启动，并在条件允许时力争用六个月完成九个月的研究计划。', '在小屏幕上，可横向滚动表格以查看所有列。')}
+
+def public_budget_breakdown_html(lang):
+    from html import escape
+    e=lambda value:escape(str(value),quote=True)
+    c=PUBLIC_BUDGET_BREAKDOWN_COPY.get(lang,PUBLIC_BUDGET_BREAKDOWN_COPY["en"])
+    def money(cents):
+        whole,small=divmod(cents,100)
+        number=f"{whole:,}.{small:02d}"
+        if lang=="tr":return number.replace(",","X").replace(".",",").replace("X",".")+" ABD doları"
+        if lang=="fr":return number.replace(","," ").replace(".",",")+" USD"
+        if lang=="ko":return number+"달러"
+        if lang=="zh":return number+" 美元"
+        return "US$"+number
+    def table(title,headers,rows):
+        return '<div class="bvl-budget-table-scroll" tabindex="0" role="region" aria-label="'+e(title)+'"><table class="bvl-budget-table"><caption>'+e(title)+'</caption><thead><tr>'+''.join('<th scope="col">'+e(x)+'</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr'+(' class="bvl-budget-total"' if total else '')+'><th scope="row">'+e(name)+'</th>'+''.join('<td>'+e(money(value))+'</td>' for value in values)+'</tr>' for name,values,total in rows)+'</tbody></table></div>'
+    phase_totals=tuple(map(sum,zip(*PUBLIC_BUDGET_BREAKDOWN_CENTS)))
+    rows=[(c[6+i],values,False) for i,values in enumerate(PUBLIC_BUDGET_BREAKDOWN_CENTS)]
+    rows.append((c[15],phase_totals,True))
+    direct=(phase_totals[0]+phase_totals[1],phase_totals[0]+phase_totals[2])
+    archive=(46145,46145)
+    total_direct=tuple(a+b for a,b in zip(direct,archive))
+    reserve=(428655,584762)
+    target=tuple(a+b for a,b in zip(total_direct,reserve))
+    totals=[(c[19],direct,False),(c[20],archive,False),(c[21],total_direct,False),(c[22],reserve,False),(c[23],target,True)]
+    return '<details id="bvl-budget-breakdown"><summary id="bvl-budget-breakdown-heading">'+e(c[1])+'</summary><p>'+e(c[24])+'</p><p class="bvl-budget-table-hint">'+e(c[26])+'</p>'+table(c[1],c[2:6],rows)+table(c[16],(c[2],c[17],c[18]),totals)+'</details>'
+
 def public_budget_html(lang, placement="banner"):
     from html import escape
     c=PUBLIC_BUDGET_COPY.get(lang,PUBLIC_BUDGET_COPY["en"])
     e=lambda v:escape(v,quote=True)
     if placement=="about":
-        return '<section id="bvl-about-budget" aria-labelledby="bvl-about-budget-heading"><h2 id="bvl-about-budget-heading">'+e(c[7])+'</h2><p>'+e(c[8])+'</p><p><strong>'+e(c[0])+': '+e(c[1])+'</strong></p><p>'+e(c[2])+': '+e(c[3])+' · '+e(c[4])+': '+e(c[5])+'</p><p>'+e(c[9])+'</p><p>'+e(c[10])+'</p><p>'+e(c[11])+'</p><p>'+e(c[12])+'</p></section>'
+        return '<section id="bvl-about-budget" aria-labelledby="bvl-about-budget-heading"><h2 id="bvl-about-budget-heading">'+e(c[7])+'</h2><p>'+e(c[8])+'</p><p><strong>'+e(c[0])+': '+e(c[1])+'</strong></p><p>'+e(c[2])+': '+e(c[3])+' · '+e(c[4])+': '+e(c[5])+'</p><p>'+e(c[9])+'</p><p>'+e(c[10])+'</p><p>'+e(c[11])+'</p><p>'+e(c[12])+'</p><p>'+e(PUBLIC_BUDGET_BREAKDOWN_COPY.get(lang,PUBLIC_BUDGET_BREAKDOWN_COPY['en'])[25])+'</p>'+public_budget_breakdown_html(lang)+'</section>'
     if placement!="banner":
         raise ValueError("unsupported budget placement")
-    return '<section id="bvl-budget-counter" class="bvl-budget-counter" aria-label="'+e(c[7])+'"><div class="bvl-budget-target"><span>'+e(c[0])+'</span><strong>'+e(c[1])+'</strong></div><div class="bvl-budget-founder"><span>'+e(c[2])+'</span><strong>'+e(c[3])+'</strong><a href="https://www.cagdasinal.com.tr/" target="_blank" rel="noopener noreferrer">Çağdaş İNAL ↗</a></div><div class="bvl-budget-external"><strong>'+e(c[4])+': '+e(c[5])+'</strong><span>'+e(c[6])+'</span></div></section>'
+    return '<section id="bvl-budget-counter" class="bvl-budget-counter" aria-label="'+e(c[7])+'"><div class="bvl-budget-target"><span>'+e(c[0])+'</span><strong>'+e(c[1])+'</strong><button type="button" id="bvl-budget-open" aria-controls="bvl-budget-breakdown">'+e(PUBLIC_BUDGET_BREAKDOWN_COPY.get(lang,PUBLIC_BUDGET_BREAKDOWN_COPY["en"])[0])+'</button></div><div class="bvl-budget-founder"><span>'+e(c[2])+'</span><strong>'+e(c[3])+'</strong><a href="https://www.cagdasinal.com.tr/" target="_blank" rel="noopener noreferrer">Çağdaş İNAL ↗</a></div><div class="bvl-budget-external"><strong>'+e(c[4])+': '+e(c[5])+'</strong><span>'+e(c[6])+'</span></div></section>'
 
 def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     from html import escape
@@ -2013,6 +2042,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
         "research": '<svg class="bvl-support-illustration" viewBox="0 0 104 52" width="104" height="52" aria-hidden="true" focusable="false"><g fill="none" stroke="#222222" stroke-width="1.4"><path d="M14 9h18l7 6h12m-37-6v33h18l7-6h12m2-21h12l7-6h18v33H72l-7-6H53"/><rect x="44" y="17" width="16" height="18" rx="2" fill="#ffffff" stroke="#222222"/><path d="M47 23h10m-10 6h10" stroke="#222222"/><circle cx="14" cy="9" r="3" fill="#ffffff" stroke="#222222"/><circle cx="14" cy="42" r="3" fill="#ffffff" stroke="#222222"/><circle cx="90" cy="9" r="3" fill="#ffffff" stroke="#222222"/><circle cx="90" cy="42" r="3" fill="#ffffff" stroke="#222222"/><path d="M52 5v9m0 24v9" stroke="#222222"/></g></svg>'
     }
     support_declined_label={'en': 'Request declined', 'tr': 'Destek talebimiz reddedildi', 'ko': '지원 요청 거절', 'fr': 'Demande de soutien refusée', 'zh': '资助请求遭拒'}
+    support_provider_reasons={'ModelBest / OpenBMB':{'en': 'We received an email invitation to the MiniCPM Spark Academic Track programme. We are preparing our application.', 'tr': 'MiniCPM Spark Academic Track programına e-postayla davet aldık. Başvurumuzu hazırlıyoruz.', 'ko': 'MiniCPM Spark Academic Track 프로그램의 이메일 초대를 받았습니다. 신청서를 준비하고 있습니다.', 'fr': 'Nous avons reçu une invitation par e-mail au programme MiniCPM Spark Academic Track. Nous préparons notre candidature.', 'zh': '我们通过电子邮件收到了 MiniCPM Spark Academic Track 计划的邀请，目前正在准备申请。'}}
     support_groups='' 
     for code in (12,0,1,2,3,4,9,11,5,8,10,6,7):
         status=support["rows"][code]
@@ -2027,7 +2057,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
             logo_html='<img src="'+e(brand)+'" alt="" width="148" height="44">' if brand else ''
             brand_header=('<div class="bvl-support-brand bvl-support-brand-logo" aria-label="'+e(support['brand_id'])+'">'+logo_html+'</div><h3>'+e(provider)+'</h3>') if brand else '<div class="bvl-support-brand bvl-support-brand-text">'+support_icons["model" if models or family else "research"]+'<h3>'+e(provider)+'</h3></div>'
             tone='confirmed' if code==12 else 'muted' if code in (6,7,8,10) else 'pending'
-            support_groups+='<article class="bvl-support-provider" data-support-tone="'+tone+'">'+brand_header+'<p class="bvl-support-status-label">'+e(support_declined_label[lang] if code==6 else status)+'</p><p>'+e(support['reasons'][code])+'</p><p class="bvl-support-award">'+e(support['award_na'] if code in (6,7,8,10,11) else support['amount_unknown'])+'</p><details><summary>'+e(support["coverage"])+'</summary><p>'+e(support["source"])+'</p><p>'+e(support['record_date'])+': '+e(record_date)+'</p>'
+            support_groups+='<article class="bvl-support-provider" data-support-tone="'+tone+'">'+brand_header+'<p class="bvl-support-status-label">'+e(support_declined_label[lang] if code==6 else status)+'</p><p>'+e(support_provider_reasons[provider][lang] if provider in support_provider_reasons else support['reasons'][code])+'</p><p class="bvl-support-award">'+e(support['award_na'] if code in (6,7,8,10,11) else support['amount_unknown'])+'</p><details><summary>'+e(support["coverage"])+'</summary><p>'+e(support["source"])+'</p><p>'+e(support['record_date'])+': '+e(record_date)+'</p>'
             if brand and provider in support_brand_sources:
                 support_groups+='<p><a href="'+e(support_brand_sources[provider])+'" target="_blank" rel="noopener noreferrer">'+e({'en':'Official brand source','tr':'Resmî logo kaynağı','ko':'공식 로고 출처','fr':'Source officielle du logo','zh':'官方标志来源'}.get(lang,'Official brand source'))+' ↗</a></p>'
             if family:
@@ -2107,27 +2137,29 @@ def project_pages_js():
         for(const eventName of ['pointerdown','touchstart','wheel','keydown']){
           document.addEventListener(eventName,cancelRouteScroll,{passive:true,capture:true});
         }
-        function showRoute(view){
+        function showRoute(view, budgetRequested=false){
           const epoch=++routeScrollEpoch;
           select(views.has(view)?view:'lab');
           html.dataset.bvlMenu='0';html.dataset.bvlLang='0';refresh();
           requestAnimationFrame(()=>{
             if(html.dataset.bvlView==='lab'){focusHeader();toTop();return;}
-            const heading=document.getElementById('bvl-'+html.dataset.bvlView+'-title');
-            heading?.setAttribute('tabindex','-1');
+            const budget=budgetRequested && html.dataset.bvlView==='about';
+            if(budget){const disclosure=document.getElementById('bvl-budget-breakdown');if(disclosure)disclosure.open=true;}
+            const heading=budget?document.getElementById('bvl-budget-breakdown-heading'):document.getElementById('bvl-'+html.dataset.bvlView+'-title');
+            if(!budget)heading?.setAttribute('tabindex','-1');
             heading?.focus({preventScroll:true});
             const isSupport=html.dataset.bvlView==='support';
-            heading?.scrollIntoView({block:'start',inline:'nearest',behavior:isSupport||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-            if(isSupport && window.parent!==window){
+            heading?.scrollIntoView({block:'start',inline:'nearest',behavior:budget||isSupport||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+            if((budget||isSupport) && window.parent!==window){
               // Host iframe-resizer can update its height after initial layout.
               // A bounded correction accounts for that update; user interaction cancels it.
               // Observe only our iframe viewport. Layout-driven corrections remain
               // bounded to four seconds, and any deliberate interaction cancels them.
               let settledTimer;
-              const active=()=>epoch===routeScrollEpoch&&html.dataset.bvlView==='support';
+              const active=()=>epoch===routeScrollEpoch&&html.dataset.bvlView===(budget?'about':'support');
               const align=()=>{
                 if(!active())return;
-                document.getElementById('bvl-support-title')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+                document.getElementById(budget?'bvl-budget-breakdown-heading':'bvl-support-title')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
               };
               const onResize=()=>{
                 if(!active())return;
@@ -2140,12 +2172,13 @@ def project_pages_js():
             }
           });
         }
-        const navigate=(view)=>{if(!views.has(view))return;if(route()!==view)history.pushState(null,'',view==='lab'?location.pathname+location.search:'#bvl-'+view);showRoute(view);};
+        const navigate=(view,budgetRequested=false)=>{if(!views.has(view))return;if(route()!==view)history.pushState(null,'',view==='lab'?location.pathname+location.search:'#bvl-'+view);showRoute(view,budgetRequested);};
         addEventListener('popstate',()=>showRoute(route()));
         addEventListener('hashchange',()=>showRoute(route()));
         window.addEventListener('scroll',scrollStatus,{passive:true});scrollStatus();
         document.addEventListener('click',event=>{
            const e=event.target instanceof Element?event.target:null;
+           if(e?.closest('#bvl-budget-open')){navigate('about',true);return;}
            if(e?.closest('#bvl-map-pause')){html.dataset.bvlMapPaused=html.dataset.bvlMapPaused==='1'?'0':'1';refresh();return;}
            if(e?.closest('#bvl-scroll-top')){html.dataset.bvlMenu='0';html.dataset.bvlLang='0';refresh();toTop();focusHeader();return;}
            if(e?.closest('#bvl-menu-toggle')){html.dataset.bvlMenu=html.dataset.bvlMenu==='1'?'0':'1';html.dataset.bvlLang='0';refresh();}
@@ -2342,6 +2375,22 @@ ACADEMIC_CSS += """
 .gradio-container .bvl-budget-counter .bvl-budget-external strong{font-size:.94rem!important}
 .gradio-container .bvl-budget-counter .bvl-budget-external span{font-size:.84rem}
 @media(max-width:420px){.gradio-container .bvl-budget-counter>div{padding:9px 10px}.gradio-container .bvl-budget-counter .bvl-budget-founder{padding-inline-end:53px}.gradio-container .bvl-budget-counter span{font-size:.84rem}.gradio-container .bvl-budget-counter strong{font-size:1.03rem!important}.gradio-container .bvl-budget-counter .bvl-budget-external{padding:9px 10px}}
+
+
+.gradio-container #bvl-budget-open{align-self:start;min-height:38px;padding:6px 9px;margin-top:3px;border:1px solid #b99956;border-radius:5px;background:#233958!important;color:#ffe2a4!important;font-size:.84rem!important;font-weight:650;text-align:left;white-space:normal;cursor:pointer;line-height:1.35}
+.gradio-container #bvl-budget-open:hover,.gradio-container #bvl-budget-open:focus-visible{background:#344c6d!important;outline:2px solid #e0bf6e;outline-offset:2px}
+.gradio-container #bvl-budget-breakdown{margin:16px 0 0;border:1px solid var(--bvl-line);border-radius:7px;background:var(--bvl-paper);padding:0!important}
+.gradio-container #bvl-budget-breakdown>summary{padding:12px 14px!important;min-height:44px;background:#182d4d;color:#f9edda!important;font-weight:700;cursor:pointer;border-radius:6px}
+.gradio-container #bvl-budget-breakdown>summary:focus-visible{outline:3px solid #c9a55f;outline-offset:3px}
+.gradio-container #bvl-budget-breakdown>p{margin:12px 14px!important}
+.gradio-container .bvl-budget-table-scroll{overflow-x:auto;margin:12px;max-width:calc(100% - 24px);border:1px solid var(--bvl-line);border-radius:5px}
+.gradio-container .bvl-budget-table-scroll:focus-visible{outline:2px solid var(--bvl-focus)}
+.gradio-container .bvl-budget-table{border-collapse:collapse;width:100%;min-width:560px;font-size:.91rem!important}
+.gradio-container .bvl-budget-table caption{padding:10px;text-align:left;font-weight:750;background:#182d4d;color:#f9edda!important}
+.gradio-container .bvl-budget-table :is(th,td){text-align:left;vertical-align:top;padding:9px 11px;border:1px solid var(--bvl-line);color:var(--bvl-ink)!important}
+.gradio-container .bvl-budget-table td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gradio-container .bvl-budget-table .bvl-budget-total :is(th,td){font-weight:750;background:#182d4d!important;color:#ffe2a4!important}
+.gradio-container .bvl-budget-table-hint{display:none;font-size:.84rem;color:var(--bvl-ink)!important}@media(max-width:700px){.gradio-container .bvl-budget-table-hint{display:block}}
 
 /* Shared native banner follows the approved muted gold/navy palette in every locale and theme. */
 .gradio-container .bvn-copy .bvn-author,.gradio-container .bvn-copy .bvn-eyebrow{color:#edcb81!important}
