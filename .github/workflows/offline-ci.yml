@@ -1,0 +1,74 @@
+name: Offline regression tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Public standard runners only. No deployment, write token, model downloads,
+# provider keys, live inference, caches or artifacts required.
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python offline regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact test revision
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Run synthetic/mock Python tests
+        shell: bash
+        run: |
+          env -i PATH="$PATH" HOME="$HOME" PYTHONDONTWRITEBYTECODE=1 python - <<'PY'
+          import socket, unittest, runpy
+          def denied(*args, **kwargs):
+              raise AssertionError("Unexpected network access in offline CI")
+          socket.socket.connect = denied
+          socket.socket.connect_ex = denied
+          socket.create_connection = denied
+          socket.getaddrinfo = denied
+          suite = unittest.defaultTestLoader.discover(".", pattern="test_*.py")
+          if suite.countTestCases() == 0:
+              raise SystemExit("No tests discovered")
+          if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
+              raise SystemExit(1)
+          # The reviewed public aggregate validator is additionally exercised on local fixtures.
+          runpy.run_path("scripts/test_sync_public_results.py", run_name="__main__")
+          PY
+
+  javascript:
+    name: JavaScript offline regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact test revision
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Set up Node (built-in SQLite)
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run synthetic/mock consent and gateway tests
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(test_*.mjs gateway/test_*.mjs)
+          if (( ${#files[@]} == 0 )); then echo 'No test scripts found'; exit 1; fi
+          status=0
+          for file in "${files[@]}"; do
+            echo "::group::$file"
+            env -i PATH="$PATH" HOME="$HOME" node --import='data:text/javascript,globalThis.fetch=async()=>{throw new Error("Unexpected network access in offline CI")}' "$file" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
