@@ -1,0 +1,80 @@
+name: Verify future public source artifact provenance
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  build:
+    if: github.repository == 'cagdasinalaof/bibliographic-verification-lab' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build from exact reviewed commit twice
+        shell: bash
+        run: |
+          python3 scripts/build_public_zip.py --repo . --commit "$GITHUB_SHA" --allowlist scripts/reviewed-tree.json --output "$RUNNER_TEMP/bvl-a"
+          python3 scripts/build_public_zip.py --repo . --commit "$GITHUB_SHA" --allowlist scripts/reviewed-tree.json --output "$RUNNER_TEMP/bvl-b"
+          cmp "$RUNNER_TEMP/bvl-a/bvl-public-source.zip" "$RUNNER_TEMP/bvl-b/bvl-public-source.zip"
+          cmp "$RUNNER_TEMP/bvl-a/bvl-source-manifest.json" "$RUNNER_TEMP/bvl-b/bvl-source-manifest.json"
+          cmp "$RUNNER_TEMP/bvl-a/SHA256SUMS.txt" "$RUNNER_TEMP/bvl-b/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reviewed-bvl-source
+          path: ${{ runner.temp }}/bvl-a/
+          if-no-files-found: error
+          retention-days: 7
+  attest:
+    if: github.repository == 'cagdasinalaof/bibliographic-verification-lab' && github.ref == 'refs/heads/main'
+    needs: build
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: reviewed-bvl-source
+          path: ${{ runner.temp }}/reviewed-bvl-source
+      - name: Check exact artifact names and digests
+        shell: bash
+        working-directory: ${{ runner.temp }}/reviewed-bvl-source
+        run: |
+          set -euo pipefail
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+          test "$(find . -mindepth 1 | wc -l)" -eq 3
+          test -f bvl-public-source.zip
+          test -f bvl-source-manifest.json
+          test -f SHA256SUMS.txt
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          names = ("bvl-public-source.zip", "bvl-source-manifest.json")
+          expected = "".join(f"{hashlib.sha256(Path(n).read_bytes()).hexdigest()}  {n}\n" for n in names)
+          if Path("SHA256SUMS.txt").read_bytes() != expected.encode("ascii"):
+              raise SystemExit("Artifact digest manifest mismatch")
+          PY
+      - name: Attest public source and manifest
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/reviewed-bvl-source/bvl-public-source.zip
+            ${{ runner.temp }}/reviewed-bvl-source/bvl-source-manifest.json
+          push-to-registry: false
+          # Native attestations are persisted by attestations: write. This separate
+          # option is for registry storage metadata on organization-owned repositories,
+          # not local ZIP files. Keep registry and artifact-metadata access disabled.
+          # See the pinned actions/attest README, Artifact Metadata Storage Records.
+          create-storage-record: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: provenance-bundle
+          path: ${{ steps.attest.outputs.bundle-path }}
+          if-no-files-found: error
+          retention-days: 7
