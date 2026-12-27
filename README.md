@@ -1,8 +1,15 @@
 # Bibliographic Verification Lab
 
-**Çağdaş İNAL | Independent research · Early-stage research prototype**
+<p align="center"><img src="bvl-showcase-banner.svg" alt="Bibliographic Verification Lab — early-stage research prototype. Confidence is not authority." width="100%" /></p>
 
-[Open the interactive research prototype on Hugging Face](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo)
+<p align="center"><strong><a href="https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo">Open the live laboratory ↗</a></strong> · <a href="#research-project-dynamic-decision-authority-between-humans-and-artificial-intelligence">Research programme</a> · <a href="#reproducible-method">Method</a> · <a href="#live-prototype-smoke-test-27-december-2026">Latest smoke test</a> · <a href="#licence">Licence</a></p>
+
+| 24 fixed synthetic cases | 3 local model families | 5 interface languages | MIT-licensed demo code |
+| :---: | :---: | :---: | :---: |
+| MATCH · REVIEW · CONFLICT | Qwen · SmolLM2 · TinyLlama | EN · TR · KO · FR · ZH | Research prototype, not a validated benchmark |
+
+**Çağdaş İNAL · Independent researcher and software developer**
+
 
 This educational lab compares selected open-weight language models on the same fictional library catalogue records. It is a transparent illustration of evidence verification and abstention, not a validated benchmark or decision-authority system. It does not contain private research data, books, real personal records, or human-subject responses.
 
@@ -15,6 +22,12 @@ This educational lab compares selected open-weight language models on the same f
 ### Why this laboratory exists
 
 The Bibliographic Verification Lab is an early-stage research prototype for a deliberately narrow, reproducible civilian use case: checking fictional catalogue metadata. It offers a safe way to explore independent reference checks before moving to more demanding research settings. The app compares candidate records with source evidence using a deterministic reference and the three labels `MATCH`, `REVIEW` and `CONFLICT`. Keeping the reference separate from model prompts makes it possible to measure whether model agreement corresponds to actual correctness.
+
+### Evaluation architecture
+
+<img src="bvl-evaluation-architecture.svg" alt="Synthetic candidate and evidence records feed independent reference calculation and AI model evaluation; labels are compared and metrics are audited." width="100%" />
+
+The conceptual workflow shows the present synthetic evaluation rather than delegated real-world decision authority. The reference and model prompts remain independent; shared mistakes and missed reviews are measured explicitly.
 
 ### Research scope and objectives
 
@@ -61,6 +74,18 @@ Open the live Space, choose the models and 6, 12 or 24 balanced cases, and run t
 
 ## Observed illustrative run (26 December 2026, Türkiye)
 All three models completed 24 cases each; 72 responses were processed. Qwen: 11/24 correct; SmolLM2: 8/24; TinyLlama: 0/24 (24 invalid responses). These are observations from one illustrative run, not model rankings or generalizable research findings.
+
+## Live prototype smoke test (27 December 2026)
+
+Six fixed fictional records were evaluated on the updated public ZeroGPU interface. This is a functional smoke test, separate from the 24-case illustrative run above. No paid API calls were made.
+
+| Local model | Execution | Correct / valid cases | Accuracy |
+| --- | --- | ---: | ---: |
+| Qwen2.5-1.5B-Instruct | Completed | 3 / 6 | 50.0% |
+| SmolLM2-1.7B-Instruct | Completed | 2 / 6 | 33.3% |
+| TinyLlama-1.1B-Chat-v1.0 | Free GPU quota exhausted | No output | Not scored |
+
+Qwen and SmolLM2 agreed on five of the six cases. Both were correct on two cases, both were wrong on three, and only Qwen was correct on one. The new run illustrates the value of independent checking; the failed request is not a zero-accuracy model result. CSV/JSON checkpoints were generated for the completed records. Hosted model availability and full mobile/file-import regression testing remain separate checks.
 
 ## Multilingual release smoke test
 All five languages checked live. Three models completed six cases each (18 responses); localised charts and CSV/JSON checkpoints were produced. This is a functional check, not a new benchmark claim.
