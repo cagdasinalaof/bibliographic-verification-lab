@@ -1,4 +1,4 @@
-name: Sync reviewed public BVL aggregates
+name: Verify reviewed public BVL aggregate mirrors
 
 on:
   workflow_dispatch:
@@ -14,24 +14,44 @@ concurrency:
 jobs:
   mirror:
     permissions:
-      contents: write
+      contents: read
     if: github.repository == 'cagdasinalaof/bibliographic-verification-lab' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check out public repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Validate and mirror two approved public files
         run: python3 scripts/sync_public_results.py --repo-root .
-      - name: Commit only changed aggregate files
+      - name: Detect approved aggregate differences without main writes
+        id: compare
         shell: bash
         run: |
-          git add -- public-results.json public-results.csv
-          if git diff --cached --quiet; then
+          set -euo pipefail
+          if git diff --quiet -- public-results.json public-results.csv; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Public aggregate archive unchanged."
-            exit 0
+          else
+            result=$?
+            test "$result" -eq 1
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Validated public differences require a reviewed maintainer pull request."
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Sync reviewed public BVL aggregate results"
-          git push
+      - name: Retain only approved public aggregate candidates
+        if: steps.compare.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reviewed-public-aggregate-candidates
+          path: |
+            public-results.json
+            public-results.csv
+          if-no-files-found: error
+          retention-days: 1
+      - name: Fail closed pending maintainer pull request
+        if: steps.compare.outputs.changed == 'true'
+        shell: bash
+        run: |
+          echo "::error::Validated public archive differs from main. Retrieve only the approved candidate aggregate files; review exact hashes/counts and publish via a normal checked pull request. No main update was attempted."
+          exit 1

@@ -3,13 +3,21 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview on main, attach to approved new draft tag, or sign exact historical beta assets
+        description: Preview on main, prepare approved draft tag, attach to new draft tag, or sign historical beta
         type: choice
-        options: [preview, future-draft, retrospective-beta]
+        options: [preview, future-draft, retrospective-beta, prepare-draft-tag]
         default: preview
         required: true
       draft_release_id:
         description: Numeric ID of the existing unpublished draft (future-draft only)
+        type: string
+        required: false
+      approved_tag:
+        description: Exact new version tag for existing empty draft (prepare-draft-tag only)
+        type: string
+        required: false
+      reviewed_commit:
+        description: Exact tested and owner-approved main SHA (prepare-draft-tag only)
         type: string
         required: false
 permissions: {}
@@ -17,6 +25,26 @@ concurrency:
   group: bvl-release-assets
   cancel-in-progress: false
 jobs:
+  prepare-tag:
+    if: github.repository == 'cagdasinalaof/bibliographic-verification-lab' && github.ref == 'refs/heads/main' && inputs.mode == 'prepare-draft-tag'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create only exact approved new draft tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVED_TAG: ${{ inputs.approved_tag }}
+          REVIEWED_COMMIT: ${{ inputs.reviewed_commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/release_assets.py create-draft-tag --commit "$GITHUB_SHA" --ref "$GITHUB_REF" --tag "$APPROVED_TAG" --approved-commit "$REVIEWED_COMMIT"
   prepare:
     if: github.repository == 'cagdasinalaof/bibliographic-verification-lab' && ((github.ref == 'refs/heads/main' && (inputs.mode == 'preview' || inputs.mode == 'retrospective-beta')) || (github.ref_type == 'tag' && inputs.mode == 'future-draft'))
     permissions:
