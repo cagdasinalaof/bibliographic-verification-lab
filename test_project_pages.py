@@ -78,6 +78,36 @@ class ProjectPageTests(unittest.TestCase):
             self.assertIn('https://github.com/cagdasinalaof/bibliographic-verification-lab/discussions',guest)
             self.assertNotIn('data-member-archive=',guest)
 
+    def test_support_copy_and_authentic_brand_assets(self):
+        import base64
+        import hashlib
+        from xml.etree import ElementTree
+        tree=ast.parse((ROOT/"app.py").read_text(encoding="utf-8"))
+        assignments={t.id:n.value for n in ast.walk(tree) if isinstance(n,ast.Assign) for t in n.targets if isinstance(t,ast.Name)}
+        providers=ast.literal_eval(assignments["support_providers"])
+        digest=hashlib.sha256(json.dumps(providers,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+        self.assertEqual(digest,"c2f0f7d83304785944eeaea5dd9e05f7e386b7e1680cd75c0d32317d2563ccbe")
+        marks=ast.literal_eval(assignments["support_brand_assets"])
+        self.assertEqual(set(marks),{"Runpod","OpenRouter","Together AI","Cohere","DeepInfra","FriendliAI","WRITER"})
+        for mark in marks.values():
+            self.assertTrue(mark.startswith("data:image/svg+xml;base64,"))
+            svg=base64.b64decode(mark.split(",",1)[1],validate=True)
+            root=ElementTree.fromstring(svg)
+            self.assertTrue(root.tag.endswith("}svg"))
+            self.assertFalse(any(e.tag.split("}")[-1].lower() in {"script","foreignobject","iframe","embed"} for e in root.iter()))
+        for lang in LANGS:
+            guest=self.ns["project_pages_html"](lang,None,"content")
+            self.assertEqual(guest.count("bvl-support-brand-logo"),7)
+            self.assertEqual(guest.count("bvl-support-brand-text"),74)
+            self.assertIn("https://www.runpod.io/brandkit",guest)
+            self.assertNotIn("data-member-view=",guest)
+            self.assertNotIn("data-member-archive=",guest)
+        tr=self.ns["project_pages_html"]("tr",None,"content")
+        self.assertIn("Henüz dışarıdan destek alınmadı.",tr)
+        self.assertIn("Herkese açık ücretsiz kullanım kotaları, projeye özel sponsorluk olarak değerlendirilmemelidir.",tr)
+        self.assertIn("Talep gönderildi; henüz yanıt kaydı yok",tr)
+        self.assertNotIn("Doğrulanmış dış destek",tr)
+
     def test_public_versioned_glossary_and_historical_scope(self):
         from html import escape
         render=self.ns["project_pages_html"]
