@@ -7,12 +7,12 @@ tree=ast.parse(pathlib.Path("app.py").read_text(encoding="utf-8"))
 fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="project_pages_js")
 print(ast.literal_eval(fn.body[-1].value))`],{encoding:'utf8'});
 const code='('+source+');';
-function setup(hash='',mobile=true){
- const h={dataset:{},lang:'tr'}, listeners={}, nodes={}; let focus='', scrolled='', historyCalls=0, raf=[];
+function setup(hash='',mobile=true,embedded=false){
+ const h={dataset:{},lang:'tr'}, listeners={}, nodes={}; let focus='', scrolled='', historyCalls=0, raf=[], timers=[], scrollCount=0;
  class E {
   constructor(id,props={}) {this.id=id;this.dataset=props;this.attrs={};this.textContent=id;this.span={textContent:'Language'};}
   setAttribute(k,v){this.attrs[k]=v;} removeAttribute(k){delete this.attrs[k];}
-  focus(){focus=this.id;} scrollIntoView(){scrolled=this.id;}
+  focus(){focus=this.id;} scrollIntoView(){scrolled=this.id;scrollCount++;}
   matches(){return false;} querySelector(s){return s==='span'?this.span:null;} closest(s){return this.selectors?.includes(s)?this:null;}
  }
  const nav=['lab','about','results','dataset','protocol','support'].map(view=>{let e=new E('nav-'+view,{projectPage:view});e.classList={contains:k=>k==='bvl-project-open'};e.selectors=['.bvl-project-open,.bvl-archive-download'];return e;});
@@ -20,13 +20,14 @@ function setup(hash='',mobile=true){
  nodes['bvl-menu-items'].dataset.bvlLocale='ko';
  const loc={hash,pathname:'/',search:'?example=1'};
  const callbacks={}; const winCallbacks={};
- const ctx={Element:E,document:{documentElement:h,body:{},getElementById:id=>nodes[id],querySelectorAll:s=>s.includes('[data-project-page]')?nav:[],querySelector:s=>s.includes('aria-current')?nav.find(x=>x.attrs['aria-current']==='page'):s.includes('lab')?nav[0]:null,addEventListener:(name,fn)=>((listeners[name]??=[]).push(fn)),scrollingElement:{scrollTo:()=>{}}},location:loc,history:{pushState:(_a,_b,u)=>{historyCalls++;loc.hash=u.startsWith('#')?u:'';}},window:{scrollY:0,scrollTo:()=>{scrolled='top'},matchMedia:()=>({matches:true}),addEventListener:(k,f)=>{winCallbacks[k]=f;}},addEventListener:(k,f)=>{callbacks[k]=f;},requestAnimationFrame:f=>raf.push(f),MutationObserver:class {constructor(f){this.f=f;} observe(){callbacks.mutation=this.f;}},getComputedStyle:()=>({display:mobile?'block':'none'})};
+ const ctx={Element:E,document:{documentElement:h,body:{},getElementById:id=>nodes[id],querySelectorAll:s=>s.includes('[data-project-page]')?nav:[],querySelector:s=>s.includes('aria-current')?nav.find(x=>x.attrs['aria-current']==='page'):s.includes('lab')?nav[0]:null,addEventListener:(name,fn)=>((listeners[name]??=[]).push(fn)),scrollingElement:{scrollTo:()=>{}}},location:loc,history:{pushState:(_a,_b,u)=>{historyCalls++;loc.hash=u.startsWith('#')?u:'';}},window:{scrollY:0,scrollTo:()=>{scrolled='top'},matchMedia:()=>({matches:true}),addEventListener:(k,f)=>{winCallbacks[k]=f;},removeEventListener:(k,f)=>{if(winCallbacks[k]===f)delete winCallbacks[k];}},addEventListener:(k,f)=>{callbacks[k]=f;},requestAnimationFrame:f=>raf.push(f),MutationObserver:class {constructor(f){this.f=f;} observe(){callbacks.mutation=this.f;}},getComputedStyle:()=>({display:mobile?'block':'none'})};
+ ctx.window.parent=embedded?{}:ctx.window;ctx.setTimeout=(f,delay)=>{timers.push({f,delay});return timers.length;};ctx.clearTimeout=()=>{};
  vm.runInNewContext(code,ctx)();
  const flush=()=>{for(let i=0;raf.length&&i<20;i++)raf.shift()();assert.equal(raf.length,0);};
  const click=el=>{for(const f of listeners.click??[])f({target:el});flush();};
  const escape=()=>{for(const f of listeners.keydown??[])f({key:'Escape'});flush();};
  flush();
- return {h,nodes,nav,click,escape,loc,callbacks,flush,ctx,winCallbacks,listeners,focus:()=>focus,scrolled:()=>scrolled,calls:()=>historyCalls};
+ return {h,nodes,nav,click,escape,loc,callbacks,flush,ctx,winCallbacks,listeners,focus:()=>focus,scrolled:()=>scrolled,calls:()=>historyCalls,timers,scrollCount:()=>scrollCount};
 }
 let t=setup();assert.equal(t.h.lang,'ko');assert.equal(t.nav[0].attrs['aria-current'],'page');assert.equal(t.nodes['bvl-lang-toggle'].span.textContent,'\uC5B8\uC5B4');
 t.click(t.nodes['bvl-menu-toggle']);assert.equal(t.h.dataset.bvlMenu,'1');
@@ -57,3 +58,14 @@ assert.equal(t.ctx.document.title,'Araştırma sonuçları | Bibliographic Verif
 t.click(t.nav[0]);assert.equal(t.focus(),'nav-lab');assert.equal(t.ctx.document.title,'nav-lab | Bibliographic Verification Lab');
 console.log('PASS: initial deep links, unknown route, 5 locales, route history, focus, menu exclusivity, Escape, home, no duplicate history.');
 
+
+let embedded=setup('',true,true);
+embedded.click(embedded.nav[5]);
+assert.deepEqual(embedded.timers.map(x=>x.delay),[150,400,850,1600,2500,3800,4000]);
+let before=embedded.scrollCount();
+embedded.timers.shift().f(); assert.equal(embedded.scrollCount(),before+1);
+for(const fn of embedded.listeners.wheel??[])fn({});
+before=embedded.scrollCount();for(const t of embedded.timers.splice(0))t.f();assert.equal(embedded.scrollCount(),before);
+embedded.click(embedded.nav[5]);embedded.click(embedded.nav[4]);before=embedded.scrollCount();
+for(const t of embedded.timers.splice(0))t.f();assert.equal(embedded.scrollCount(),before);
+console.log('PASS: bounded embedded Support correction and cancellation on interaction or route change.');

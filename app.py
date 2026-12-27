@@ -2093,7 +2093,15 @@ def project_pages_js():
         const scrollStatus=()=>{html.dataset.bvlScrolled=(window.scrollY>220||document.documentElement.scrollTop>220)?'1':'0';};
         const toTop=()=>{window.scrollTo({top:0,behavior:'instant'});document.scrollingElement?.scrollTo({top:0,behavior:'instant'});document.querySelector('.bvl-masthead')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});};
         const focusHeader=()=>{const trigger=document.getElementById('bvl-menu-toggle');if(trigger && getComputedStyle(trigger).display!=='none'){trigger.focus({preventScroll:true});return;}document.querySelector('#bvl-menu-items [aria-current="page"]')?.focus({preventScroll:true});};
+        // A long Support page changes the host iframe height asynchronously.
+        // Use native scrolling only; never access or modify the parent document.
+        let routeScrollEpoch=0;
+        const cancelRouteScroll=()=>{routeScrollEpoch++;};
+        for(const eventName of ['pointerdown','touchstart','wheel','keydown']){
+          document.addEventListener(eventName,cancelRouteScroll,{passive:true,capture:true});
+        }
         function showRoute(view){
+          const epoch=++routeScrollEpoch;
           select(views.has(view)?view:'lab');
           html.dataset.bvlMenu='0';html.dataset.bvlLang='0';refresh();
           requestAnimationFrame(()=>{
@@ -2101,7 +2109,28 @@ def project_pages_js():
             const heading=document.getElementById('bvl-'+html.dataset.bvlView+'-title');
             heading?.setAttribute('tabindex','-1');
             heading?.focus({preventScroll:true});
-            heading?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+            const isSupport=html.dataset.bvlView==='support';
+            heading?.scrollIntoView({block:'start',inline:'nearest',behavior:isSupport||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+            if(isSupport && window.parent!==window){
+              // Host iframe-resizer can update its height after initial layout.
+              // A bounded correction accounts for that update; user interaction cancels it.
+              // Observe only our iframe viewport. Layout-driven corrections remain
+              // bounded to four seconds, and any deliberate interaction cancels them.
+              let settledTimer;
+              const active=()=>epoch===routeScrollEpoch&&html.dataset.bvlView==='support';
+              const align=()=>{
+                if(!active())return;
+                document.getElementById('bvl-support-title')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+              };
+              const onResize=()=>{
+                if(!active())return;
+                clearTimeout(settledTimer);
+                settledTimer=setTimeout(align,180);
+              };
+              window.addEventListener('resize',onResize,{passive:true});
+              for(const delay of [150,400,850,1600,2500,3800])setTimeout(align,delay);
+              setTimeout(()=>{window.removeEventListener('resize',onResize);clearTimeout(settledTimer);},4000);
+            }
           });
         }
         const navigate=(view)=>{if(!views.has(view))return;if(route()!==view)history.pushState(null,'',view==='lab'?location.pathname+location.search:'#bvl-'+view);showRoute(view);};
@@ -2366,7 +2395,8 @@ ACADEMIC_CSS += """
 .gradio-container .bvl-support-overview article h2{margin-top:0!important}
 .gradio-container .bvl-support-amount{font-size:1.55rem!important;font-weight:750!important;line-height:1.2!important}
  .gradio-container .bvl-support-provider{border:1px solid var(--bvl-line);border-inline-start:3px solid var(--bvl-accent);border-radius:8px;padding:14px 16px;margin:12px 0;background:var(--bvl-paper)}
-.gradio-container #bvl-support-page a{color:var(--bvl-ink)!important;text-decoration:underline;text-decoration-color:#b58a3f;text-underline-offset:3px}
+html .gradio-container #bvl-support-page .bvl-project-inner :is(a[href],a[href]:visited,a[href]:hover,a[href]:focus-visible){color:#263e54!important;text-decoration:underline;text-decoration-color:#b58a3f;text-underline-offset:3px}
+html.dark .gradio-container #bvl-support-page .bvl-project-inner :is(a[href],a[href]:visited,a[href]:hover,a[href]:focus-visible),html .dark .gradio-container #bvl-support-page .bvl-project-inner :is(a[href],a[href]:visited,a[href]:hover,a[href]:focus-visible),html .gradio-container.dark #bvl-support-page .bvl-project-inner :is(a[href],a[href]:visited,a[href]:hover,a[href]:focus-visible){color:#f3d897!important;text-decoration-color:#edcb81}
 .gradio-container .bvl-support-provider h3{margin:0 0 5px!important;font-size:1.1rem!important;color:var(--bvl-ink)!important;overflow-wrap:anywhere}
   .gradio-container .bvl-support-provider[data-support-tone="pending"]{border-inline-start-color:#557b9a}
 .gradio-container .bvl-support-provider[data-support-tone="muted"]{border-inline-start-color:#858c96}
