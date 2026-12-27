@@ -15,8 +15,8 @@ function setup(hash='',mobile=true){
   focus(){focus=this.id;} scrollIntoView(){scrolled=this.id;}
   matches(){return false;} querySelector(s){return s==='span'?this.span:null;} closest(s){return this.selectors?.includes(s)?this:null;}
  }
- const nav=['lab','about','results','dataset','protocol'].map(view=>{let e=new E('nav-'+view,{projectPage:view});e.classList={contains:k=>k==='bvl-project-open'};e.selectors=['.bvl-project-open,.bvl-archive-download'];return e;});
- for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-scroll-top','bvl-map-pause']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
+ const nav=['lab','about','results','dataset','protocol','support'].map(view=>{let e=new E('nav-'+view,{projectPage:view});e.classList={contains:k=>k==='bvl-project-open'};e.selectors=['.bvl-project-open,.bvl-archive-download'];return e;});
+ for(const id of ['bvl-menu-toggle','bvl-lang-toggle','bvl-menu-items','bvl-about-title','bvl-results-title','bvl-dataset-title','bvl-protocol-title','bvl-support-title','bvl-scroll-top','bvl-map-pause']) {nodes[id]=new E(id);nodes[id].selectors=['#'+id];}
  nodes['bvl-menu-items'].dataset.bvlLocale='ko';
  const loc={hash,pathname:'/',search:'?example=1'};
  const callbacks={}; const winCallbacks={};
@@ -44,7 +44,7 @@ t.click(t.nodes['bvl-lang-toggle']);// actual language change event uses a nativ
 t.nodes['bvl-menu-toggle'].selectors.push('.bvl-language');
 for(const fn of t.listeners.change??[])fn({target:t.nodes['bvl-menu-toggle']});t.flush();
 assert.equal(t.h.dataset.bvlLang,'0');assert.equal(t.focus(),'bvl-lang-toggle');
-for(const [i,name] of ['about','results','dataset','protocol'].entries()){
+for(const [i,name] of ['about','results','dataset','protocol','support'].entries()){
  t.click(t.nav[i+1]);assert.equal(t.h.dataset.bvlView,name);assert.equal(t.nav.filter(n=>n.attrs['aria-current']==='page').length,1);assert.equal(t.focus(),'bvl-'+name+'-title');
 }
 t=setup('#bvl-protocol');assert.equal(t.h.dataset.bvlView,'protocol');assert.equal(t.focus(),'bvl-protocol-title');assert.equal(t.calls(),0);

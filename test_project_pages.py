@@ -29,7 +29,7 @@ class ProjectPageTests(unittest.TestCase):
                 header=render(lang,None,"header")
                 self.assertEqual(header,render(lang,"member-fixture","header"))
                 self.assertEqual(re.findall(r'data-project-page="([^"]+)',header),
-                                 ["lab","about","results","dataset","protocol"])
+                                 ["lab","about","results","dataset","protocol","support"])
                 self.assertNotIn("data-member-archive=",header)
                 self.assertNotIn("data-member-view=",header)
                 full=render(lang,None,"all")
@@ -59,9 +59,24 @@ class ProjectPageTests(unittest.TestCase):
                 # is the project owner's designer-credit page, activated by click.
                 safe_graph=graph.replace('xmlns="http://www.w3.org/2000/svg"','').replace('href="https://www.cagdasinal.com.tr/"','')
                 self.assertNotRegex(safe_graph,r"<(?:script|iframe|img|link)\b|https?://|\bon[a-z]+\s*=")
-                for section in ("about","results","dataset","protocol"):
+                for section in ("about","results","dataset","protocol","support"):
                     self.assertIn('id="bvl-'+section+'-page"',guest)
                     self.assertIn('id="bvl-'+section+'-page"',member)
+
+    def test_public_support_contribution_and_neutral_status(self):
+        for lang in LANGS:
+            guest=self.ns["project_pages_html"](lang,None,"content")
+            self.assertIn('id="bvl-support-page"', guest)
+            self.assertEqual(guest.count('id="bvl-support-title"'),1)
+            self.assertIn('US$3,000',guest)
+            self.assertIn('bvl-support-status-label',guest)
+            self.assertEqual(guest.count('class="bvl-support-provider"'),81)
+            self.assertIn('xAI',guest)
+            self.assertIn('Command R7B',guest)
+            self.assertIn('Lightcone Commons',guest)
+            self.assertIn('DigitalOcean',guest)
+            self.assertIn('https://github.com/cagdasinalaof/bibliographic-verification-lab/discussions',guest)
+            self.assertNotIn('data-member-archive=',guest)
 
     def test_public_versioned_glossary_and_historical_scope(self):
         from html import escape

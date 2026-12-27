@@ -1365,8 +1365,680 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     protocol+='<section id="bvl-metrics-glossary" aria-labelledby="bvl-glossary-title"><h2 id="bvl-glossary-title">'+e(glossary_title)+'</h2><dl>'+''.join('<dt>'+e(term)+'</dt><dd>'+e(definition)+'</dd>' for term,definition in glossary_pairs)+'</dl></section><p>'+e(archive_note)+'</p>'
     filters='<div class="bvl-archive-filters"><label>'+e(protocol_copy[10])+'<select data-archive-date><option value="">'+e(protocol_copy[12])+'</option>'+''.join('<option>'+e(x)+'</option>' for x in sorted(set(r[0] for r in ARCHIVED_RUNS)))+'</select></label><label>'+e(protocol_copy[11])+'<select data-archive-model multiple size="3">'+''.join('<option>'+e(r[1]+" · "+r[2])+'</option>' for r in ARCHIVED_RUNS)+'</select></label><button type="button" data-archive-clear>'+e(protocol_copy[13])+'</button><p role="status" data-archive-empty hidden>'+e(protocol_copy[14])+'</p></div>'
     results=results.replace('<div class="bvl-archive-scroll"',filters+'<div data-archive-summary class="bvl-archive-scroll"',1)
+    support_copy={'en': {'menu': 'Research Support',
+            'title': 'Support & Transparency',
+            'date': 'Status snapshot · 27 December 2026',
+            'founder': 'Founder and research contribution',
+            'budget': 'Personal research budget allocated',
+            'budget_note': 'US$3,000 allocated by the founder. This is a personal budget, not expenditure, an '
+                           'external grant or a donation.',
+            'confirmed': 'Confirmed external support',
+            'zero': 'No confirmed external cash grant or specifically awarded research API/GPU credits as of this '
+                    'snapshot. Standard publicly available free quotas do not constitute sponsorship.',
+            'status': 'Applications and communication status',
+            'disclaimer': 'The statuses below describe the recorded responses at the snapshot date, not institutional '
+                          'endorsement, approval or a funding decision unless explicitly stated. Communications can '
+                          'change; no assumptions about motives are made.',
+            'rows': ['Application received / under review',
+                     'Invitation or application route',
+                     'Further details requested',
+                     'Referral to an internal research team',
+                     'Acknowledgement / support ticket',
+                     'Referral to sales team',
+                     'Individual complimentary research credits unavailable',
+                     'Relevant programme closed',
+                     'Contact route inactive or not completed',
+                     'Enquiry recorded; no response verified',
+                     'Delivery failed',
+                     'Fundraising page / agreement',
+                     'Confirmed support'],
+            'fund': 'Public fundraising',
+            'fundbody': 'The Manifund project page is publicly accessible. A signed grant agreement does not itself '
+                        'establish an award or receipt of funding; refer to the live project page for the current '
+                        'total.',
+            'links': 'Public programme links',
+            'note': 'The institution list is a selective status snapshot, not an exhaustive count of contacts. No '
+                    'private correspondence is reproduced.',
+            'history': 'Research history: six months',
+            'development': 'Active software development: ongoing for approximately one week',
+            'measured': 'Recorded development sessions',
+            'measured_note': 'Active session measurement will be reported from its documented start date. Historical '
+                             'periods are not converted into working hours; no approved measured total is yet '
+                             'available.',
+            'coverage': 'Provider and model coverage',
+            'model_notverified': 'Officially documented model, but access and testing for this project are not '
+                                 'verified by this listing.',
+            'no_model': 'No specific model verified for this entry.',
+            'inactive': 'Contact route inactive or not completed',
+            'source': 'Source: project communication records, status snapshot 27 Dec 2026.',
+            'source_link': 'Public source ↗',
+            'model_link': 'Model catalogue ↗',
+            'amount_unknown': 'Award amount: not yet confirmed',
+            'brand_note': 'No award or endorsement is implied by the company name, model listing or logo.',
+            'brand_id': 'Brand identification',
+            'no_reply': 'Enquiry recorded; no response verified',
+            'failed': 'Delivery failed',
+            'agreement': 'Fundraising page / agreement',
+            'awarded': 'Confirmed support',
+            'no_reply_reason': 'Outreach was recorded; receipt and decision are not verified.',
+            'failed_reason': 'The original delivery failed; this is not a refusal.',
+            'agreement_reason': 'A fundraising page or agreement is not an award or payment.',
+            'named_family': 'Model or family named in the outreach (not a verified model revision):',
+            'award_na': 'No award or applicable allocation confirmed.',
+            'support_research': 'Support the Research',
+            'financial': 'Financial support',
+            'financial_copy': 'Manifund · public project fundraising',
+            'technical': 'Technical contribution',
+            'technical_copy': 'GitHub discussions · feedback and code collaboration',
+            'collab': 'Research collaboration',
+            'collab_copy': 'Official website · research contact and collaboration',
+            'record_date': 'Record date (TRT)',
+            'record_unknown': 'Recorded status; amount not established.',
+            'private_note': 'No private correspondence or contact address is reproduced.',
+            'reasons': ['Application recorded; no award decision confirmed.',
+                        'Invitation or research channel only; selection and allocation not confirmed.',
+                        'Additional model, token estimate and timing information requested for consideration; no '
+                        'credit confirmed.',
+                        'Request referred to relevant review team; no confirmed decision.',
+                        'Receipt or support ticket acknowledged; allocation not confirmed.',
+                        'Referred to sales; the contacted support channel did not make a complimentary allocation '
+                        'decision.',
+                        'Automated support stated that complimentary API credit or sponsorship for individual '
+                        'projects was unavailable in the contacted channel; not a human grant decision.',
+                        'Reply stated that the relevant Open Source Credits programme closed; not a claim about other '
+                        'programmes.',
+                        'Mailbox not monitored; alternate channel not pursued. Not a rejection.',
+                        'Outreach was recorded; receipt and decision are not verified.',
+                        'The original delivery failed; this is not a refusal.',
+                        'A fundraising page or agreement is not an award or payment.',
+                        'Recorded status; amount not established.']},
+     'tr': {'menu': 'Araştırma Desteği',
+            'title': 'Destek ve Şeffaflık',
+            'date': 'Durum kaydı · 27 Aralık 2026',
+            'founder': 'Kurucu ve araştırma katkısı',
+            'budget': 'Araştırma için ayrılan kişisel bütçe',
+            'budget_note': 'Kurucu tarafından ayrılan 3.000 ABD doları. Bu tutar kişisel bütçedir; gerçekleşmiş '
+                           'harcama, dış hibe veya bağış değildir.',
+            'confirmed': 'Doğrulanmış dış destek',
+            'zero': 'Bu tarih itibarıyla doğrulanmış dış nakit hibe veya özel tahsisli araştırma API/GPU kredisi '
+                    'yoktur. Herkese açık standart ücretsiz kotalar sponsorluk sayılmaz.',
+            'status': 'Başvuru ve iletişim durumları',
+            'disclaimer': 'Aşağıdaki durumlar, belirtilen tarihte kayıtlara geçen yanıtları gösterir. Açıkça '
+                          'belirtilmedikçe kurumsal destek, onay veya fon kararı değildir. İletişim durumları '
+                          'değişebilir; kurumların motivasyonlarına ilişkin varsayım yapılmaz.',
+            'rows': ['Başvuru alındı / inceleniyor',
+                     'Davet veya başvuru kanalı',
+                     'Ek bilgi talep edildi',
+                     'Kurum içi araştırma ekibine yönlendirme',
+                     'Alındı bildirimi / destek kaydı',
+                     'Satış ekibine yönlendirme',
+                     'Bireysel ücretsiz araştırma kredisi sunulmuyor',
+                     'İlgili program kapalı',
+                     'İletişim kanalı etkin değil veya tamamlanmadı',
+                     'Talep gönderildi; yanıt doğrulanmadı',
+                     'Teslimat başarısız',
+                     'Fon sayfası / sözleşme',
+                     'Doğrulanmış destek'],
+            'fund': 'Kamuya açık fon çağrısı',
+            'fundbody': 'Manifund proje sayfası kamuya açıktır. İmzalanmış hibe sözleşmesi tek başına hibe '
+                        'kazanıldığını veya ödeme alındığını göstermez; güncel tutar için canlı proje sayfasına '
+                        'bakınız.',
+            'links': 'Kamuya açık program bağlantıları',
+            'note': 'Kurum listesi seçilmiş bir durum kaydıdır; tüm temasların sayısı değildir. Özel yazışmalar '
+                    'yayımlanmamaktadır.',
+            'history': 'Araştırma geçmişi: altı ay',
+            'development': 'Aktif yazılım geliştirme: yaklaşık bir haftadır devam ediyor',
+            'measured': 'Ölçülen geliştirme oturumları',
+            'measured_note': 'Aktif oturum ölçümü, kayıt altına alınan başlangıç tarihinden itibaren raporlanacaktır. '
+                             'Geçmiş süreler çalışma saatine dönüştürülmez; henüz onaylı ölçülmüş toplam yoktur.',
+            'coverage': 'Sağlayıcı ve model kapsamı',
+            'model_notverified': 'Resmî belgelerde yer alan model; bu kayıt proje erişimini veya model testini '
+                                 'doğrulamaz.',
+            'no_model': 'Bu kayıt için belirli model doğrulanmadı.',
+            'inactive': 'İletişim kanalı etkin değil veya tamamlanmadı',
+            'source': 'Kaynak: proje iletişim kayıtları, 27 Aralık 2026 durum kaydı.',
+            'source_link': 'Kamuya açık kaynak ↗',
+            'model_link': 'Model kataloğu ↗',
+            'amount_unknown': 'Destek tutarı: henüz doğrulanmadı',
+            'brand_note': 'Firma adı, model listesi veya logosu destek onayı ya da sponsorluk anlamına gelmez.',
+            'brand_id': 'Marka tanımlaması',
+            'no_reply': 'Talep gönderildi; yanıt doğrulanmadı',
+            'failed': 'Teslimat başarısız',
+            'agreement': 'Fon sayfası / sözleşme',
+            'awarded': 'Doğrulanmış destek',
+            'no_reply_reason': 'Gönderim kaydı vardır; teslim veya karar doğrulanmamıştır.',
+            'failed_reason': 'İlk kanal teslim edemedi; bu bir ret değildir.',
+            'agreement_reason': 'Fon sayfası veya sözleşme hibe kazanımı ya da ödeme değildir.',
+            'named_family': 'İletişimde adı geçen model veya aile (doğrulanmış model sürümü değil):',
+            'award_na': 'Doğrulanmış hibe veya uygun tahsis yok.',
+            'support_research': 'Araştırmaya Destek Olun',
+            'financial': 'Finansal destek',
+            'financial_copy': 'Manifund · kamuya açık proje fonlaması',
+            'technical': 'Teknik katkı',
+            'technical_copy': 'GitHub Discussions · geri bildirim ve kod iş birliği',
+            'collab': 'Araştırma iş birliği',
+            'collab_copy': 'Resmî site · araştırma iletişimi ve iş birliği',
+            'record_date': 'Kayıt tarihi (TSİ)',
+            'record_unknown': 'Durum kaydı; tutar kesinleşmedi.',
+            'private_note': 'Özel yazışma veya iletişim adresi yayımlanmamaktadır.',
+            'reasons': ['Başvuru kayda alındı; hibe kararı doğrulanmadı.',
+                        'Davet veya araştırma kanalı bilgisi; seçilme ve tahsis doğrulanmadı.',
+                        'Değerlendirme için model, tahmini token ve takvim istendi; kredi doğrulanmadı.',
+                        'Talep ilgili inceleme ekibine yönlendirildi; karar doğrulanmadı.',
+                        'Alındı veya destek kaydı teyit edildi; tahsis doğrulanmadı.',
+                        'Satış ekibine yönlendirildi; görüşülen destek kanalı ücretsiz tahsis kararı vermedi.',
+                        'Otomatik destek, görüşülen kanalda bireysel projelere ücretsiz API kredisi veya sponsorluk '
+                        'sunulmadığını bildirdi; insan tarafından verilmiş hibe kararı değildir.',
+                        'Yanıta göre ilgili Open Source Credits programı kapatıldı; diğer programlara ilişkin iddia '
+                        'değildir.',
+                        'E-posta kutusu takip edilmiyor; alternatif kanal kullanılmadı. Bu bir ret değildir.',
+                        'Gönderim kaydı vardır; teslim veya karar doğrulanmamıştır.',
+                        'İlk kanal teslim edemedi; bu bir ret değildir.',
+                        'Fon sayfası veya sözleşme hibe kazanımı ya da ödeme değildir.',
+                        'Durum kaydı; tutar kesinleşmedi.']},
+     'ko': {'menu': '연구 지원',
+            'title': '지원 및 투명성',
+            'date': '현황 기록 · 2026년 12월 27일',
+            'founder': '설립자 및 연구 기여',
+            'budget': '개인 연구 예산 배정',
+            'budget_note': '설립자가 미화 3,000달러를 배정했습니다. 개인 예산이며 지출, 외부 보조금 또는 기부금이 아닙니다.',
+            'confirmed': '확인된 외부 지원',
+            'zero': '이 기록 시점에 확인된 외부 현금 보조금이나 별도 배정된 연구용 API/GPU 크레딧은 없습니다. 누구나 이용할 수 있는 기본 무료 할당량은 후원으로 간주하지 않습니다.',
+            'status': '신청 및 연락 현황',
+            'disclaimer': '아래 현황은 기록 날짜에 확인된 답변을 나타냅니다. 명시되지 않는 한 기관의 지지, 승인 또는 자금 지원 결정이 아닙니다. 현황은 변경될 수 있으며 기관의 동기를 '
+                          '추정하지 않습니다.',
+            'rows': ['신청 접수 / 검토 중',
+                     '초대 또는 신청 경로',
+                     '추가 정보 요청',
+                     '내부 연구팀에 전달',
+                     '접수 확인 / 지원 티켓',
+                     '영업팀으로 안내',
+                     '개인 연구용 무료 크레딧 제공 불가',
+                     '관련 프로그램 종료',
+                     '연락 경로가 비활성 또는 미완료',
+                     '문의 기록; 답변 미확인',
+                     '전달 실패',
+                     '모금 페이지 / 계약',
+                     '확인된 지원'],
+            'fund': '공개 모금',
+            'fundbody': 'Manifund 프로젝트 페이지는 공개되어 있습니다. 서명된 지원 계약만으로 지원금 선정 또는 수령이 입증되지는 않습니다. 현재 금액은 실제 프로젝트 페이지에서 '
+                        '확인하세요.',
+            'links': '공개 프로그램 링크',
+            'note': '기관 목록은 일부 현황 기록이며 전체 연락 건수를 의미하지 않습니다. 비공개 연락 내용은 인용하지 않습니다.',
+            'history': '연구 이력: 6개월',
+            'development': '적극적인 소프트웨어 개발: 약 일주일 전부터 진행 중',
+            'measured': '기록된 개발 세션',
+            'measured_note': '실제 개발 세션 시간은 기록된 추적 시작일부터 보고합니다. 이전 기간을 작업 시간으로 환산하지 않으며, 승인된 측정 합계는 아직 없습니다.',
+            'coverage': '제공업체 및 모델 범위',
+            'model_notverified': '공식 문서에 등록된 모델이나 이 목록은 프로젝트의 접근 또는 시험을 확인하지 않습니다.',
+            'no_model': '이 항목에 대한 구체적 모델은 확인되지 않았습니다.',
+            'inactive': '연락 경로가 비활성 또는 미완료',
+            'source': '출처: 프로젝트 연락 기록, 2026년 12월 27일 현황.',
+            'source_link': '공개 출처 ↗',
+            'model_link': '모델 카탈로그 ↗',
+            'amount_unknown': '지원 금액: 아직 확인되지 않음',
+            'brand_note': '회사명, 모델 목록 또는 로고는 지원 승인이나 후원을 의미하지 않습니다.',
+            'brand_id': '브랜드 식별',
+            'no_reply': '문의 기록; 답변 미확인',
+            'failed': '전달 실패',
+            'agreement': '모금 페이지 / 계약',
+            'awarded': '확인된 지원',
+            'no_reply_reason': '문의가 기록되었으나 수신 및 결정은 확인되지 않았습니다.',
+            'failed_reason': '기존 채널의 전달 실패이며 거절이 아닙니다.',
+            'agreement_reason': '모금 페이지 또는 계약은 지원 선정이나 지급을 뜻하지 않습니다.',
+            'named_family': '문의에 명시된 모델 또는 계열(검증된 모델 버전 아님):',
+            'award_na': '확인된 지원 또는 해당 배정은 없습니다.',
+            'support_research': '연구 지원하기',
+            'financial': '재정 지원',
+            'financial_copy': 'Manifund · 공개 연구 모금',
+            'technical': '기술적 기여',
+            'technical_copy': 'GitHub 토론 · 피드백과 코드 협업',
+            'collab': '연구 협력',
+            'collab_copy': '공식 웹사이트 · 연구 연락 및 협력',
+            'record_date': '기록 날짜 (튀르키예 시간)',
+            'record_unknown': '현황 기록이며 금액은 확정되지 않았습니다.',
+            'private_note': '비공개 연락 내용이나 연락처는 게시하지 않습니다.',
+            'reasons': ['신청 기록; 지원 결정 미확인.',
+                        '초대 또는 연구 신청 경로이며 선정과 배정은 미확인입니다.',
+                        '검토를 위해 모델, 토큰 추정치 및 일정이 요청됐으며 크레딧은 미확인입니다.',
+                        '관련 검토팀에 전달됐으며 결정은 미확인입니다.',
+                        '접수 또는 지원 티켓을 확인했으며 배정은 미확인입니다.',
+                        '영업팀으로 안내됐으며 연락한 지원 채널에서 무료 배정 결정은 없었습니다.',
+                        '자동 지원은 해당 채널에서 개인 프로젝트에 대한 무료 API 크레딧 또는 후원이 불가능하다고 안내했습니다. 인간의 지원 심사 결정은 아닙니다.',
+                        '답변에 따르면 관련 Open Source Credits 프로그램은 종료됐으며 다른 프로그램에 대한 주장이 아닙니다.',
+                        '메일함은 모니터링되지 않고 대체 경로는 이용하지 않았습니다. 거절이 아닙니다.',
+                        '문의가 기록되었으나 수신 및 결정은 확인되지 않았습니다.',
+                        '기존 채널의 전달 실패이며 거절이 아닙니다.',
+                        '모금 페이지 또는 계약은 지원 선정이나 지급을 뜻하지 않습니다.',
+                        '현황 기록이며 금액은 확정되지 않았습니다.']},
+     'fr': {'menu': 'Soutien à la recherche',
+            'title': 'Soutien et transparence',
+            'date': 'État des lieux · 27 décembre 2026',
+            'founder': 'Fondateur et contribution à la recherche',
+            'budget': 'Budget personnel affecté à la recherche',
+            'budget_note': '3 000 USD affectés par le fondateur. Il s’agit d’un budget personnel, et non de dépenses '
+                           'réalisées, d’une subvention externe ou d’un don.',
+            'confirmed': 'Soutien externe confirmé',
+            'zero': 'À la date de ce relevé, aucune subvention externe en numéraire ni aucun crédit API/GPU de '
+                    'recherche spécifiquement attribué n’est confirmé. Les quotas gratuits accessibles au public ne '
+                    'constituent pas un parrainage.',
+            'status': 'État des candidatures et des échanges',
+            'disclaimer': 'Les statuts décrivent les réponses enregistrées à cette date. Sauf mention expresse, ils '
+                          'ne constituent ni soutien institutionnel, ni approbation, ni décision de financement. Ils '
+                          'peuvent évoluer ; aucune motivation n’est présumée.',
+            'rows': ['Candidature reçue / en cours d’examen',
+                     'Invitation ou voie de candidature',
+                     'Informations complémentaires demandées',
+                     'Transmission à l’équipe de recherche interne',
+                     'Accusé de réception / ticket de support',
+                     'Orientation vers l’équipe commerciale',
+                     'Crédits de recherche gratuits individuels indisponibles',
+                     'Programme concerné fermé',
+                     'Canal de contact inactif ou démarche non achevée',
+                     'Demande envoyée ; réponse non confirmée',
+                     'Échec de transmission',
+                     'Page de collecte / accord',
+                     'Soutien confirmé'],
+            'fund': 'Collecte de fonds publique',
+            'fundbody': 'La page du projet Manifund est publique. Un accord de subvention signé ne prouve pas à lui '
+                        'seul l’octroi ou la réception de fonds ; consulter la page du projet pour le montant actuel.',
+            'links': 'Liens publics des programmes',
+            'note': 'La liste est un relevé sélectif des statuts et non un décompte exhaustif des contacts. Aucune '
+                    'correspondance privée n’est reproduite.',
+            'history': 'Historique de recherche : six mois',
+            'development': 'Développement logiciel actif : en cours depuis environ une semaine',
+            'measured': 'Sessions de développement mesurées',
+            'measured_note': 'La durée des sessions actives sera publiée à partir de leur date de suivi documentée. '
+                             'Les périodes antérieures ne sont pas converties en heures travaillées ; aucun total '
+                             'mesuré n’est encore approuvé.',
+            'coverage': 'Fournisseurs et modèles',
+            'model_notverified': 'Modèle officiellement documenté ; cette mention ne confirme ni l’accès au projet ni '
+                                 'son évaluation.',
+            'no_model': 'Aucun modèle spécifique vérifié pour cette entrée.',
+            'inactive': 'Canal de contact inactif ou démarche non achevée',
+            'source': 'Source : registre des communications du projet, état au 27 décembre 2026.',
+            'source_link': 'Source publique ↗',
+            'model_link': 'Catalogue des modèles ↗',
+            'amount_unknown': 'Montant du soutien : pas encore confirmé',
+            'brand_note': 'Le nom, la liste des modèles ou le logo de l’entreprise n’impliquent ni approbation ni '
+                          'parrainage.',
+            'brand_id': 'Identification de marque',
+            'no_reply': 'Demande envoyée ; réponse non confirmée',
+            'failed': 'Échec de transmission',
+            'agreement': 'Page de collecte / accord',
+            'awarded': 'Soutien confirmé',
+            'no_reply_reason': 'L’envoi a été enregistré ; ni réception ni décision ne sont confirmées.',
+            'failed_reason': 'La transmission initiale a échoué ; ce n’est pas un refus.',
+            'agreement_reason': 'Une page de collecte ou un accord ne constitue ni octroi ni paiement.',
+            'named_family': 'Modèle ou famille cité dans la demande (pas une révision vérifiée) :',
+            'award_na': 'Aucun octroi ou crédit applicable confirmé.',
+            'support_research': 'Soutenir la recherche',
+            'financial': 'Soutien financier',
+            'financial_copy': 'Manifund · collecte publique du projet',
+            'technical': 'Contribution technique',
+            'technical_copy': 'GitHub Discussions · retours et collaboration sur le code',
+            'collab': 'Collaboration scientifique',
+            'collab_copy': 'Site officiel · contact et collaboration scientifique',
+            'record_date': 'Date du relevé (heure de Türkiye)',
+            'record_unknown': 'Statut enregistré ; montant non établi.',
+            'private_note': 'Aucune correspondance privée ni adresse de contact n’est publiée.',
+            'reasons': ['Candidature enregistrée ; aucune décision d’octroi confirmée.',
+                        'Invitation ou voie de recherche uniquement ; sélection et attribution non confirmées.',
+                        'Modèles, volume estimé de jetons et calendrier demandés pour examen ; aucun crédit confirmé.',
+                        'Demande transmise à l’équipe compétente ; décision non confirmée.',
+                        'Réception ou ticket confirmé ; attribution non confirmée.',
+                        'Orientation vers l’équipe commerciale ; le support contacté n’a pas statué sur une '
+                        'attribution gratuite.',
+                        'Le support automatisé a indiqué que les crédits API gratuits ou le parrainage individuels '
+                        'étaient indisponibles via ce canal ; ce n’est pas une décision humaine de subvention.',
+                        'La réponse indique la fermeture du programme Open Source Credits concerné ; aucune '
+                        'affirmation sur les autres programmes.',
+                        'Boîte non surveillée ; autre voie non poursuivie. Ce n’est pas un refus.',
+                        'L’envoi a été enregistré ; ni réception ni décision ne sont confirmées.',
+                        'La transmission initiale a échoué ; ce n’est pas un refus.',
+                        'Une page de collecte ou un accord ne constitue ni octroi ni paiement.',
+                        'Statut enregistré ; montant non établi.']},
+     'zh': {'menu': '研究支持',
+            'title': '支持与透明度',
+            'date': '状态记录 · 2026 年 12 月 27 日',
+            'founder': '创始人与研究贡献',
+            'budget': '个人研究预算分配',
+            'budget_note': '创始人已分配 3,000 美元个人研究预算。这不是已发生的支出、外部资助或捐赠。',
+            'confirmed': '已确认的外部支持',
+            'zero': '截至记录日期，尚无已确认的外部现金资助或专门授予的研究 API/GPU 额度。面向公众的标准免费额度不属于赞助。',
+            'status': '申请及沟通状态',
+            'disclaimer': '以下状态反映记录日期已登记的答复。除非明确说明，否则不代表机构支持、批准或资金决定。状态可能变化；不推定机构动机。',
+            'rows': ['申请已收到／审核中',
+                     '邀请或申请渠道',
+                     '请求补充信息',
+                     '转交内部研究团队',
+                     '确认收到／支持工单',
+                     '转介销售团队',
+                     '无法提供个人免费研究额度',
+                     '相关项目已关闭',
+                     '联系渠道未启用或流程未完成',
+                     '已记录询问；未确认回复',
+                     '投递失败',
+                     '筹资页面／协议',
+                     '已确认的支持'],
+            'fund': '公开筹资',
+            'fundbody': 'Manifund 项目页面为公开页面。已签署资助协议本身不能证明获得资助或收到款项；当前金额请查看实时项目页面。',
+            'links': '公开项目链接',
+            'note': '机构名单是选择性的状态记录，不是全部联系次数统计。未复制任何私人通信。',
+            'history': '研究历程：六个月',
+            'development': '软件积极开发：已持续约一周',
+            'measured': '已记录的开发会话',
+            'measured_note': '实际开发会话时长将从有记录的追踪起始日期开始报告。历史周期不折算为工时；目前没有已批准的测量总时长。',
+            'coverage': '提供方与模型覆盖范围',
+            'model_notverified': '官方文档列出的模型；本记录并不确认该项目获得访问权限或完成测试。',
+            'no_model': '本条记录尚未核实特定模型。',
+            'inactive': '联系渠道未启用或流程未完成',
+            'source': '来源：项目沟通记录，2026 年 12 月 27 日状态。',
+            'source_link': '公开来源 ↗',
+            'model_link': '模型目录 ↗',
+            'amount_unknown': '资助金额：尚未确认',
+            'brand_note': '公司名称、模型列表或标志不代表资助批准或赞助。',
+            'brand_id': '品牌识别',
+            'no_reply': '已记录询问；未确认回复',
+            'failed': '投递失败',
+            'agreement': '筹资页面／协议',
+            'awarded': '已确认的支持',
+            'no_reply_reason': '已记录发送，但未确认收件或决定。',
+            'failed_reason': '原渠道投递失败；这并非拒绝。',
+            'agreement_reason': '筹资页面或协议并不代表获资助或收到款项。',
+            'named_family': '询问中提及的模型或系列（并非已核实的模型版本）：',
+            'award_na': '尚无已确认的资助或适用额度。',
+            'support_research': '支持本研究',
+            'financial': '资金支持',
+            'financial_copy': 'Manifund · 公开项目筹资',
+            'technical': '技术贡献',
+            'technical_copy': 'GitHub Discussions · 反馈与代码协作',
+            'collab': '研究合作',
+            'collab_copy': '官方网站 · 研究联系与合作',
+            'record_date': '记录日期（土耳其时间）',
+            'record_unknown': '已记录状态；金额尚未确定。',
+            'private_note': '不公开私人通信或联系地址。',
+            'reasons': ['申请已记录；未确认资助决定。',
+                        '仅为邀请或研究申请渠道；未确认入选或分配额度。',
+                        '为审查请求补充模型、预计 token 量和时间安排；未确认额度。',
+                        '请求转交相关审查团队；未确认决定。',
+                        '确认收到或支持工单；未确认额度。',
+                        '转介销售团队；所联系的支持渠道未作免费额度决定。',
+                        '自动支持指出该渠道无法为个人项目提供免费 API 额度或赞助；并非人工资助决定。',
+                        '回复称相关 Open Source Credits 项目已关闭；不涉及其他项目。',
+                        '邮箱无人监控；未继续使用替代渠道。不是拒绝。',
+                        '已记录发送，但未确认收件或决定。',
+                        '原渠道投递失败；这并非拒绝。',
+                        '筹资页面或协议并不代表获资助或收到款项。',
+                        '已记录状态；金额尚未确定。']}}
+    support=support_copy.get(lang,support_copy["en"])
+    support_providers=[('SpeakLeash', 9, 'https://speakleash.org/', [], '2026-12-27', 'Bielik'),
+     ('OpenLLM-France', 9, 'https://openllm-france.fr/', [], '2026-12-27', ''),
+     ('LightOn', 9, 'https://lighton.ai/', [], '2026-12-27', ''),
+     ('FPT Cloud / FPT AI Factory',
+      4,
+      'https://fptcloud.com/',
+      [('GLM-5.4 (Z.ai; FPT-hosted)', 'https://factory.fpt.ai/models/glm-5.4')],
+      '2026-12-27',
+      ''),
+     ('AI4Bharat',
+      9,
+      'https://ai4bharat.org/',
+      [('@cf/ai4bharat/indictrans2-en-indic-1B', 'https://developers.cloudflare.com/workers-ai/models/')],
+      '2026-12-27',
+      ''),
+     ('BharatGen', 9, 'https://bharatgen.com/', [], '2026-12-27', 'Param'),
+     ('Verda', 9, 'https://verda.com/', [], '2026-12-27', ''),
+     ('Vast AI', 9, 'https://vast.ai/', [], '2026-12-27', ''),
+     ('DigitalOcean', 7, 'https://www.digitalocean.com/company/contact/support', [], '2026-12-27', ''),
+     ('Lightning AI', 9, 'https://lightning.ai/', [], '2026-12-27', ''),
+     ('Databricks Research', 9, 'https://databricks.com/', [], '2026-12-27', ''),
+     ('Huawei Cloud', 9, 'https://huawei.com/', [], '2026-12-27', ''),
+     ('Apple AI/ML Research', 9, 'https://apple.com/', [], '2026-12-27', ''),
+     ('AMD Developer Cloud', 9, 'https://amd.com/', [], '2026-12-27', ''),
+     ('Core42', 9, 'https://core42.ai/', [], '2026-12-27', 'Compass / Jais'),
+     ('Swiss AI Initiative', 9, 'https://swiss-ai.org/', [], '2026-12-27', 'Apertus'),
+     ('Qualcomm', 9, 'https://qualcomm.com/', [], '2026-12-27', ''),
+     ('Samsung Research', 9, 'https://samsung.com/', [], '2026-12-27', ''),
+     ('Google / Google Research',
+      9,
+      'https://google.com/',
+      [('@cf/google/embeddinggemma-2', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/google/gemma-3-12b-it', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/google/gemma-4-26b-a4b-it', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('google/codegemma-7b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('google/gemma-3-12b-it', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('google/gemma-3-4b-it', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('google/gemma-7b', 'https://docs.api.nvidia.com/nim/reference/llm-apis')],
+      '2026-12-26',
+      'Gemini'),
+     ('Cisco Research', 9, 'https://cisco.com/', [], '2026-12-27', ''),
+     ('Oracle Research', 9, 'https://oracle.com/', [], '2026-12-27', ''),
+     ('Public AI Inference Utility', 9, 'https://publicai.co/', [], '2026-12-27', ''),
+     ('Domyn', 9, 'https://domyn.com/', [], '2026-12-27', ''),
+     ('CENIA', 9, 'https://cenia.cl/', [], '2026-12-27', 'LatamGPT'),
+     ('NVIDIA Research',
+      9,
+      'https://nvidia.com/',
+      [('nvidia/ai-synthetic-video-detector', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/cosmos-reason2-8b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/embed-qa-4', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/gliner-pii', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/ising-calibration-1.5-31b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/llama-3.1-nemoguard-8b-content-safety', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/llama-3.1-nemoguard-8b-topic-control', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/llama-3.1-nemotron-safety-guard-8b-v3', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/llama-3.1-nemotron-ultra-253b-v1', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/llama-3.2-nv-embedqa-1b-v1', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/llama-3.3-nemotron-super-49b-v1', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/llama-3.3-nemotron-super-49b-v1.5', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemoguard-jailbreak-detect', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3-nano-30b-a3b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3-super-120b-a12b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3-ultra-550b-a55b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3.5-bolt-e4b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3.5-decision-8b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3.5-embed-1b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3.5-embed-8b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3.5-lightning-30b-a3b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-3.5-super-vl-120b-a12b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nemotron-content-safety-reasoning-4b', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nv-embedqa-mistral-7b-v2', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nvclip', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/nvidia-nemotron-nano-9b-v2', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/riva-translate-4b-instruct-v2', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('nvidia/usdcode', 'https://docs.api.nvidia.com/nim/reference/llm-apis')],
+      '2026-12-27',
+      ''),
+     ('IBM',
+      9,
+      'https://ibm.com/',
+      [('@cf/ibm-granite/granite-4.0-h-micro', 'https://developers.cloudflare.com/workers-ai/models/')],
+      '2026-12-27',
+      'Granite'),
+     ('Microsoft Research',
+      9,
+      'https://microsoft.com/',
+      [('microsoft/phi-4-mini-flash-reasoning', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('microsoft/phi-4-mini-instruct', 'https://docs.api.nvidia.com/nim/reference/llm-apis')],
+      '2026-12-27',
+      'Phi'),
+     ('01.AI', 9, 'https://01.ai/', [], '2026-12-27', 'Yi'),
+     ('ModelBest / OpenBMB',
+      1,
+      'https://openbmb.cn/docs/en/community/minicpm-spark-program-academic',
+      [('MiniCPM4.1-8B', 'https://openbmb.cn/docs/en/guides/minicpm-text/minicpm4.1-and-minicpm4'),
+       ('MiniCPM4-8B', 'https://openbmb.cn/docs/en/guides/minicpm-text/minicpm4.1-and-minicpm4'),
+       ('MiniCPM4-0.5B', 'https://openbmb.cn/docs/en/guides/minicpm-text/minicpm4.1-and-minicpm4')],
+      '2026-12-27',
+      'MiniCPM'),
+     ('ModelScope', 9, 'https://modelscope.cn/', [], '2026-12-27', ''),
+     ('SiliconFlow', 9, 'https://siliconflow.com/', [], '2026-12-27', ''),
+     ('Nous Research', 9, 'https://nousresearch.com/', [], '2026-12-27', ''),
+     ('WRITER', 9, 'https://writer.com/', [], '2026-12-27', ''),
+     ('Runpod', 1, 'https://www.runpod.io/academic-research', [], '2026-12-27', ''),
+     ('Novita AI', 9, 'https://novita.ai/', [], '2026-12-27', ''),
+     ('DeepInfra', 9, 'https://deepinfra.com/', [], '2026-12-27', ''),
+     ('Chutes', 9, 'https://chutes.ai/', [], '2026-12-27', ''),
+     ('AI/ML API', 9, 'https://aimlapi.com/', [], '2026-12-27', ''),
+     ('Reka AI', 9, 'https://reka.ai/', [], '2026-12-27', ''),
+     ('Featherless AI', 9, 'https://featherless.ai/', [], '2026-12-27', ''),
+     ('Preferred Networks',
+      9,
+      'https://preferred.jp/',
+      [('@cf/pfnet/plamo-embedding-1b', 'https://developers.cloudflare.com/workers-ai/models/')],
+      '2026-12-27',
+      'PLaMo'),
+     ('Xiaomi', 9, 'https://xiaomi.com/', [], '2026-12-27', 'MiMo'),
+     ('FriendliAI', 9, 'https://friendli.ai/', [], '2026-12-27', ''),
+     ('KT', 9, 'https://kt.com/', [], '2026-12-27', 'Mi:dm'),
+     ('Kakao', 9, 'https://kakaocorp.com/', [], '2026-12-27', 'Kanana'),
+     ('SK Telecom', 9, 'https://sk.com/', [], '2026-12-27', 'A.X'),
+     ('Z.ai',
+      9,
+      'https://z.ai/',
+      [('@cf/zai-org/glm-4.7-flash', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/zai-org/glm-5.2', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/zai-org/glm-5.3', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/zai-org/glm-5.3-flash', 'https://developers.cloudflare.com/workers-ai/models/')],
+      '2026-12-27',
+      'GLM'),
+     ('Baidu', 9, 'https://baidu.com/', [], '2026-12-27', 'ERNIE'),
+     ('NAVER', 9, 'https://navercorp.com/', [], '2026-12-27', 'HyperCLOVA X'),
+     ('Together AI', 9, 'https://together.ai/', [], '2026-12-27', ''),
+     ('SambaNova', 9, 'https://sambanova.ai/', [], '2026-12-27', ''),
+     ('Groq', 4, 'https://groq.com/', [], '2026-12-27', ''),
+     ('AI71', 9, 'https://ai71.ai/', [], '2026-12-27', 'Falcon'),
+     ('BytePlus', 5, 'https://www.byteplus.com/en/contact-us', [], '2026-12-26', 'Seed ModelArk'),
+     ('Perplexity', 6, 'https://docs.perplexity.ai/docs/getting-started/pricing', [], '2026-12-27', 'Sonar / Agent API'),
+     ('Hyperbolic', 2, 'https://hyperbolic.ai/', [], '2026-12-27', ''),
+     ('Cerebras', 9, 'https://cerebras.net/', [], '2026-12-27', ''),
+     ('Krutrim Cloud', 3, 'https://olakrutrim.com/', [], '2026-12-27', 'AI Studio'),
+     ('Technology Innovation Institute', 10, 'https://tii.ae/', [], '2026-12-27', 'Falcon'),
+     ('AI21 Labs', 9, 'https://ai21.com/', [], '2026-12-27', ''),
+     ('AI Singapore',
+      9,
+      'https://aisingapore.org/',
+      [('@cf/aisingapore/gemma-sea-lion-v4-27b-it', 'https://developers.cloudflare.com/workers-ai/models/')],
+      '2026-12-27',
+      'SEA-LION'),
+     ('Sarvam AI', 9, 'https://sarvam.ai/', [], '2026-12-27', ''),
+     ('Ai2', 9, 'https://allenai.org/', [], '2026-12-27', 'OLMo'),
+     ('Moonshot AI',
+      9,
+      'https://moonshot.ai/',
+      [('@cf/moonshotai/kimi-k2.5', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/moonshotai/kimi-k2.6', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/moonshotai/kimi-k2.7-code', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('moonshotai/kimi-k2-instruct', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('moonshotai/kimi-k2-thinking', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('moonshotai/kimi-k3', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('moonshotai/kimi-k3.1-pro', 'https://docs.api.nvidia.com/nim/reference/llm-apis')],
+      '2026-12-26',
+      'Kimi'),
+     ('LG AI Research', 9, 'https://lgresearch.ai/', [], '2026-12-26', 'EXAONE'),
+     ('Upstage',
+      9,
+      'https://upstage.ai/',
+      [('upstage/solar-10.7b-instruct', 'https://docs.api.nvidia.com/nim/reference/llm-apis')],
+      '2026-12-26',
+      'Solar'),
+     ('MiniMax',
+      9,
+      'https://minimax.io/',
+      [('minimaxai/minimax-m2.5', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('minimaxai/minimax-m2.7', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('minimaxai/minimax-m3.1-flash', 'https://docs.api.nvidia.com/nim/reference/llm-apis')],
+      '2026-12-26',
+      'MiniMax'),
+     ('DeepSeek',
+      9,
+      'https://deepseek.com/',
+      [('@cf/deepseek-ai/deepseek-r1-distill-qwen-32b', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/deepseek-ai/deepseek-v4-flash-0731', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/deepseek-ai/deepseek-v4-pro-0813', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/deepseek-ai/deepseek-v4.1-flash-1017', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('@cf/deepseek-ai/deepseek-v4.1-flash-1214', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('deepseek-ai/deepseek-v4-flash', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('deepseek-ai/deepseek-v4-flash-0731', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('deepseek-ai/deepseek-v4-pro', 'https://docs.api.nvidia.com/nim/reference/llm-apis')],
+      '2026-12-26',
+      'DeepSeek'),
+     ('Cohere',
+      4,
+      'https://cohere.com/',
+      [('Command A+', 'https://docs.cohere.com/docs/the-cohere-platform'),
+       ('Command A', 'https://docs.cohere.com/docs/the-cohere-platform'),
+       ('Command R7B', 'https://docs.cohere.com/docs/the-cohere-platform'),
+       ('Command R+', 'https://docs.cohere.com/docs/the-cohere-platform'),
+       ('Command R', 'https://docs.cohere.com/docs/the-cohere-platform')],
+      '2026-12-26',
+      ''),
+     ('OpenRouter', 9, 'https://openrouter.ai/', [], '2026-12-26', ''),
+     ('xAI', 8, 'https://x.ai/contact-sales', [('Grok 4.7', 'https://x.ai/build')], '2026-12-26', 'Grok'),
+     ('Mistral AI',
+      9,
+      'https://mistral.ai/',
+      [('@cf/mistral/mistral-7b-instruct-v0.1', 'https://developers.cloudflare.com/workers-ai/models/'),
+       ('mistralai/mistral-nemotron', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('mistralai/mixtral-8x22b-instruct', 'https://docs.api.nvidia.com/nim/reference/llm-apis'),
+       ('mistralai/mixtral-8x7b-instruct', 'https://docs.api.nvidia.com/nim/reference/llm-apis')],
+      '2026-12-26',
+      ''),
+     ('Fireworks AI', 9, 'https://fireworks.ai/', [], '2026-12-26', ''),
+     ('Macrogrants', 9, 'https://macrogrants.com/', [], '2026-12-26', ''),
+     ('são Fund', 9, 'https://saofund.ai/', [], '2026-12-26', ''),
+     ('Anthropic',
+      0,
+      'https://support.claude.com/en/articles/9125743-what-is-the-external-researcher-access-program',
+      [('Claude Opus', 'https://platform.claude.com/docs/en/models/overview'),
+       ('Claude Sonnet', 'https://platform.claude.com/docs/en/models/overview'),
+       ('Claude Haiku', 'https://platform.claude.com/docs/en/models/overview')],
+      '2026-12-26',
+      'Claude'),
+     ('Snorkel AI', 0, 'https://benchmarks.snorkel.ai/terms/', [], '2026-12-26', ''),
+     ('Nebius AI', 0, 'https://dev.nebius.com/builders-compute-grants', [], '2026-12-27', ''),
+     ('EA Funds', 0, 'https://funds.effectivealtruism.org/about-us', [], '2026-12-26', ''),
+     ('Lightcone Commons', 0, 'https://www.lightconecommons.com/rounds', [], '2026-12-26', ''),
+     ('Manifund',
+      11,
+      'https://manifund.org/projects/dynamic-decision-authority--phase-1-review-reliability-lab',
+      [],
+      '2026-12-26',
+      '')]
+    support_brand_assets={'Runpod': 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjQxOS40NjMiIGhlaWdodD0iOTIuNjkzOSIgdmlld0JveD0iMCAwIDQxOS40NjMgOTIuNjkzOSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9ImxvZ29fY29sb3IiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik03Ny4wMjk2IDc0Ljc5MThDODEuNzkzNSA3Mi4wNDc4IDg0LjcyODIgNjYuOTc2NyA4NC43MjgyIDYxLjQ4ODhMODQuNzI4MiAzMS4yMDUxQzg0LjcyODIgMjUuNzE3MSA4MS43OTM1IDIwLjY0NjEgNzcuMDI5NiAxNy45MDIxTDUwLjc0MTEgMi43NjAyMkM0NS45NzcyIDAuMDE2MjQxOCA0MC4xMDc4IDAuMDE2MjQ0NSAzNS4zNDM5IDIuNzYwMjJMOS4wNTU0MyAxNy45MDIxQzQuMjkxNSAyMC42NDYxIDEuMzU2OCAyNS43MTcxIDEuMzU2OCAzMS4yMDUxTDEuMzU2ODEgNjEuNDg4OEMxLjM1NjggNjYuOTc2OCA0LjI5MTUxIDcyLjA0NzggOS4wNTU0NCA3NC43OTE4TDM1LjM0MzkgODkuOTMzN0M0MC4xMDc4IDkyLjY3NzYgNDUuOTc3MiA5Mi42Nzc2IDUwLjc0MTIgODkuOTMzN0w3Ny4wMjk2IDc0Ljc5MThaTTc3LjAyOTYgNjEuNDg4OEM3Ny4wMjk2IDY0LjIzMjggNzUuNTYyMyA2Ni43NjgzIDczLjE4MDMgNjguMTQwM0w1OS40MjE0IDc2LjA2NTNDNTguMjA4NyA3Ni43NjM4IDU3LjYwMjQgNzcuMTEzIDU3LjEwNDkgNzcuMDYwOEM1Ni42NzA5IDc3LjAxNTMgNTYuMjc2NiA3Ni43ODgyIDU2LjAyMDEgNzYuNDM2QzU1LjcyNjEgNzYuMDMyMyA1NS43MjYxIDc1LjMzMzggNTUuNzI2MSA3My45MzY4TDU1LjcyNjEgNTguMDg3MkM1NS43MjYxIDU1LjM0MzMgNTcuMTkzNCA1Mi44MDc3IDU5LjU3NTQgNTEuNDM1N0w2Ni45NDIyIDQ3LjE5MjVDNjcuOTUzOSA0Ni42MDk4IDY4LjQ1OTcgNDYuMzE4NSA2OC44MjczIDQ1LjkxMDhDNjkuMTUyNSA0NS41NSA2OS4zOTc5IDQ1LjEyNTEgNjkuNTQ3NiA0NC42NjM0QzY5LjcxNjggNDQuMTQxNyA2OS43MTU4IDQzLjU1OSA2OS43MTM4IDQyLjM5MzdMNjkuNzEzMSA0Mi4wNDM2QzY5LjcxMDEgNDAuMzAwNSA2OS43MDg1IDM5LjQyODkgNjkuMzQwNiAzOC45MjUxQzY5LjAxOTggMzguNDg1NiA2OC41MjcyIDM4LjIwMjUgNjcuOTg1MSAzOC4xNDU5QzY3LjM2MzcgMzguMDgxMSA2Ni42MDcxIDM4LjUxNjkgNjUuMDk0IDM5LjM4ODRMNTUuNzI2MSA0NC43ODQyQzUwLjk2MjEgNDcuNTI4MiA0OC4wMjc0IDUyLjU5OTMgNDguMDI3NCA1OC4wODcyVjgxLjMxOTlDNDguMDI3NCA4Mi4xMjk0IDQ3LjU5NDYgODIuODc3NCA0Ni44OTE4IDgzLjI4MjJDNDQuNTA5OSA4NC42NTQyIDQxLjU3NTIgODQuNjU0MiAzOS4xOTMyIDgzLjI4MjJMMTIuOTA0OCA2OC4xNDAzQzEwLjUyMjggNjYuNzY4MyA5LjA1NTQ0IDY0LjIzMjggOS4wNTU0NCA2MS40ODg4TDkuMDU1NDQgNDUuODc5MUM5LjA1NTQ0IDQ0LjQ4MjIgOS4wNTU0NCA0My43ODM3IDkuMzQ5NDkgNDMuMzc5OUM5LjYwNTk4IDQzLjAyNzcgMTAuMDAwMiA0Mi44MDA2IDEwLjQzNDIgNDIuNzU1MUMxMC45MzE3IDQyLjcwMjkgMTEuNTM4MSA0My4wNTIyIDEyLjc1MDcgNDMuNzUwNkwyNi4yMjQ3IDUxLjUxMUMyOC42MDY3IDUyLjg4MyAzMC4wNzQxIDU1LjQxODUgMzAuMDc0MSA1OC4xNjI1TDMwLjA3NDEgNjYuMjQ0NUMzMC4wNzQxIDY3LjQwOTkgMzAuMDc0MSA2Ny45OTI2IDMwLjI0NDIgNjguNTE0QzMwLjM5NDcgNjguOTc1NCAzMC42NDA5IDY5LjM5OTkgMzAuOTY2OCA2OS43NjAxQzMxLjMzNTEgNzAuMTY3MSAzMS44NDE0IDcwLjQ1NzYgMzIuODU0IDcxLjAzODVMMzMuMTU4MiA3MS4yMTNDMzQuNjcyOSA3Mi4wODE5IDM1LjQzMDMgNzIuNTE2MyAzNi4wNTE2IDcyLjQ1MDRDMzYuNTkzNSA3Mi4zOTI5IDM3LjA4NTYgNzIuMTA4OSAzNy40MDU3IDcxLjY2ODlDMzcuNzcyNyA3MS4xNjQ0IDM3Ljc3MjcgNzAuMjkyOCAzNy43NzI3IDY4LjU0OTdMMzcuNzcyNyA1OC4xNjI1QzM3Ljc3MjcgNTIuNjc0NSAzNC44MzggNDcuNjAzNSAzMC4wNzQxIDQ0Ljg1OTVMMTAuMzk5OCAzMy41MjgxQzkuNTY3OTIgMzMuMDQ5IDkuMDU1NDMgMzIuMTYzNCA5LjA1NTQzIDMxLjIwNTFDOS4wNTU0MyAyOC40NjExIDEwLjUyMjggMjUuOTI1NiAxMi45MDQ3IDI0LjU1MzZMMzkuMTkzMiA5LjQxMTcxQzQxLjU3NTIgOC4wMzk3MiA0NC41MDk5IDguMDM5NzIgNDYuODkxOCA5LjQxMTcxTDYwLjUwMTEgMTcuMjUwNUM2MS43MTM4IDE3Ljk0OSA2Mi4zMjAxIDE4LjI5ODIgNjIuNTIzNiAxOC43NTQyQzYyLjcwMTEgMTkuMTUxOSA2Mi43MDExIDE5LjYwNjEgNjIuNTIzNiAyMC4wMDM4QzYyLjMyMDEgMjAuNDU5NyA2MS43MTM4IDIwLjgwOSA2MC41MDExIDIxLjUwNzVMNDYuNjc5IDI5LjQ2ODhDNDQuMjk3IDMwLjg0MDggNDEuMzYyMyAzMC44NDA4IDM4Ljk4MDQgMjkuNDY4OEwzMS4yMzYxIDI1LjAwODJDMzAuNDY1MyAyNC41NjQyIDMwLjA3OTggMjQuMzQyMiAyOS42Njk3IDI0LjI1MzFDMjkuMzA2NyAyNC4xNzQyIDI4LjkzMTMgMjQuMTcxMSAyOC41NjcgMjQuMjQzOEMyOC4xNTU0IDI0LjMyNjEgMjcuNzY2MiAyNC41NDE2IDI2Ljk4OCAyNC45NzI2TDI2LjAyNzggMjUuNTA0NEMyNC40NzE0IDI2LjM2NjQgMjMuNjkzMSAyNi43OTc0IDIzLjQyOTggMjcuMzY5MkMyMy4yMDAyIDI3Ljg2NzggMjMuMTk1NCAyOC40NDA1IDIzLjQxNjYgMjguOTQyOUMyMy42NzAyIDI5LjUxOSAyNC40NDExIDI5Ljk2MyAyNS45ODI4IDMwLjg1MUwzNS4xMzEgMzYuMTIwM0MzOS44OTUgMzguODY0MyA0NS43NjQ0IDM4Ljg2NDMgNTAuNTI4MyAzNi4xMjAzTDcwLjYwOTggMjQuNTUzNkM3MS40MDUxIDI0LjA5NTUgNzIuMzg1IDI0LjA5NTUgNzMuMTgwMyAyNC41NTM2Qzc1LjU2MjIgMjUuOTI1NiA3Ny4wMjk2IDI4LjQ2MTEgNzcuMDI5NiAzMS4yMDUxVjYxLjQ4ODhaIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzAwMDAxMCIvPgo8ZyBpZD0icnVucG9kIj4KPHBhdGggZD0iTTE0My41NzggMjUuMjgzOEMxNDQuNTU3IDI1LjI4MzggMTQ1LjM1MSAyNi4wNjg0IDE0NS4zNTEgMjcuMDM2M1YzMi4wODUxQzE0NS4zNTEgMzMuMDQ4NiAxNDQuNTY0IDMzLjgzMTQgMTQzLjU4OSAzMy44Mzc2TDEzMS43ODUgMzMuOTExOUMxMjcuMDMyIDMzLjkxMTkgMTI1Ljk5NSAzNC42ODA4IDEyNS45OTUgNDAuNDg5OFY2Ni4yNDQ5QzEyNS45OTUgNjcuMjEyOCAxMjUuMjAyIDY3Ljk5NzUgMTI0LjIyMyA2Ny45OTc1SDExNy4zOTlDMTE2LjQyIDY3Ljk5NzUgMTE1LjYyNiA2Ny4yMTI4IDExNS42MjYgNjYuMjQ0OVYzNi42NDU2QzExNS42MjYgMjguOTU3MSAxMTkuMDgzIDI1LjI4MzggMTI3LjExOSAyNS4yODM4SDE0My41NzhaIiBmaWxsPSIjMDAwMDEwIi8+CjxwYXRoIGQ9Ik0xODQuNjkyIDU4Ljc3MTNDMTgxLjQwOSA2NS42OTA5IDE3Ni4wNTEgNjguNjgwOSAxNzAuMDAzIDY4LjY4MDlDMTU3LjMwMSA2OC42ODA5IDE1My4xNTMgNTguNzcxMyAxNTMuMTUzIDQ1Ljk1NzJWMjcuMDM2M0MxNTMuMTUzIDI2LjA2ODQgMTUzLjk0NyAyNS4yODM4IDE1NC45MjYgMjUuMjgzOEgxNjEuNzVDMTYyLjcyOSAyNS4yODM4IDE2My41MjIgMjYuMDY4NCAxNjMuNTIyIDI3LjAzNjNWNDUuOTU3MkMxNjMuNTIyIDU0LjU4NTQgMTY3LjMyNCA1OC4zNDQyIDE3My44OTEgNTguMzQ0MkMxNzguMDM5IDU4LjM0NDIgMTg1LjgxNiA1NS4zNTQyIDE4NS44MTYgNDEuMjU4N1YyNy4wMzYzQzE4NS44MTYgMjYuMDY4NCAxODYuNjA5IDI1LjI4MzggMTg3LjU4OCAyNS4yODM4SDE5NC40MTJDMTk1LjM5MSAyNS4yODM4IDE5Ni4xODUgMjYuMDY4NCAxOTYuMTg1IDI3LjAzNjNWNjYuMjQ0OUMxOTYuMTg1IDY3LjIxMjggMTk1LjM5MSA2Ny45OTc1IDE5NC40MTIgNjcuOTk3NUgxODcuNTg4QzE4Ni42MDkgNjcuOTk3NSAxODUuODE2IDY3LjIxMjggMTg1LjgxNiA2Ni4yNDQ5VjU5LjAyNzZDMTg1LjgxNiA1Ny4yNjgzIDE4Ni4wNjUgNTUuMDE2MiAxODYuNDAxIDUzLjMxODRDMTg2LjQxMSA1My4yNjY1IDE4Ni4zNzEgNTMuMjE4NSAxODYuMzE3IDUzLjIxODVDMTg2LjI3NyA1My4yMTg1IDE4Ni4yNDIgNTMuMjQ2MyAxODYuMjM0IDUzLjI4NTVDMTg1Ljg4OSA1NC45ODQ4IDE4NS4zNzUgNTcuMTY5MyAxODQuNjkyIDU4Ljc3MTNaIiBmaWxsPSIjMDAwMDEwIi8+CjxwYXRoIGQ9Ik0yMTUuNTA3IDM1LjAyMjVDMjE4Ljk2MyAyNy43NjExIDIyNS43MDMgMjQuNjAwMyAyMzEuNDkzIDI0LjYwMDNDMjQyLjg5OSAyNC42MDAzIDI0Ny4yMTkgMzQuNTA5OSAyNDcuMjE5IDQ3LjMyNFY2Ni4yNDQ5QzI0Ny4yMTkgNjcuMjEyOCAyNDYuNDI1IDY3Ljk5NzUgMjQ1LjQ0NiA2Ny45OTc1SDIzOC41MzZDMjM3LjU1NyA2Ny45OTc1IDIzNi43NjQgNjcuMjEyOCAyMzYuNzY0IDY2LjI0NDlWNDcuMzI0QzIzNi43NjQgMzkuNTUwMSAyMzMuNDggMzQuOTM3IDIyNy42OTEgMzQuOTM3QzIyMy4xOTcgMzQuOTM3IDIxNC4yOTcgMzcuOTI3IDIxNC4yOTcgNTIuMDIyNVY2Ni4yNDQ5QzIxNC4yOTcgNjcuMjEyOCAyMTMuNTA0IDY3Ljk5NzUgMjEyLjUyNSA2Ny45OTc1SDIwNS43MDFDMjA0LjcyMiA2Ny45OTc1IDIwMy45MjggNjcuMjEyOCAyMDMuOTI4IDY2LjI0NDlWMjcuMDM2M0MyMDMuOTI4IDI2LjA2ODQgMjA0LjcyMiAyNS4yODM4IDIwNS43MDEgMjUuMjgzOEgyMTIuNTI1QzIxMy41MDQgMjUuMjgzOCAyMTQuMjk3IDI2LjA2ODQgMjE0LjI5NyAyNy4wMzYzVjM0Ljc2NjJDMjE0LjI5NyAzNi40NDE3IDIxNC4wNDggMzguNjkyMiAyMTMuNzEzIDQwLjM5QzIxMy43MDIgNDAuNDQxOCAyMTMuNzQyIDQwLjQ4OTggMjEzLjc5NiA0MC40ODk4QzIxMy44MzYgNDAuNDg5OCAyMTMuODcxIDQwLjQ2MiAyMTMuODc5IDQwLjQyMjhDMjE0LjIyNSAzOC43MjU3IDIxNC43NCAzNi42MjQ0IDIxNS41MDcgMzUuMDIyNVoiIGZpbGw9IiMwMDAwMTAiLz4KPHBhdGggZD0iTTI2Ny40IDMxLjM0OTFDMjcxLjI4OCAyNy4yNDg2IDI3OC4yMDEgMjQuNzcxMiAyODMuOTA0IDI0Ljc3MTJDMjk3LjQ3IDI0Ljg1NjYgMzA1LjMzMyAzMS44NjE3IDMwNS4zMzMgNDYuNjQwNkMzMDUuMzMzIDYxLjQxOTYgMjk3LjQ3IDY4LjUxIDI4My45MDQgNjguNTFDMjc4LjIwMSA2OC41MSAyNzEuMjg4IDY2LjAzMjYgMjY3LjQgNjEuOTMyMUMyNjYuMDMxIDYwLjU3OTQgMjY1LjA4NiA1OC4xMzkxIDI2NC40ODEgNTYuMzQ5OUMyNjQuNDY5IDU2LjMxNjIgMjY0LjQzNyA1Ni4yOTM5IDI2NC40MDEgNTYuMjkzOUMyNjQuMzQ1IDU2LjI5MzkgMjY0LjMwNSA1Ni4zNDcyIDI2NC4zMjEgNTYuNDAwM0MyNjQuOTEyIDU4LjM0NDYgMjY1LjQxMiA2MC42ODYgMjY1LjQxMiA2Mi42MTU1Vjc0LjU0ODdDMjY1LjQxMiA3NS41MTY2IDI2NC42MTggNzYuMzAxMyAyNjMuNjM5IDc2LjMwMTNIMjU2LjgxM0MyNTUuODM1IDc2LjMwMTMgMjU1LjA0MiA3NS41MTgzIDI1NS4wNCA3NC41NTE1TDI1NC45NTkgMjcuMDM5QzI1NC45NTggMjYuMDcwMSAyNTUuNzUyIDI1LjI4MzggMjU2LjczMiAyNS4yODM4SDI2My42MzlDMjY0LjYxOCAyNS4yODM4IDI2NS40MTIgMjYuMDY4NCAyNjUuNDEyIDI3LjAzNjNWMzAuNjY1N0MyNjUuNDEyIDMyLjU5MiAyNjQuOTE0IDM1LjA5MzEgMjY0LjMyNCAzNi44ODFDMjY0LjMwNyAzNi45MzM2IDI2NC4zNDcgMzYuOTg3MyAyNjQuNDAzIDM2Ljk4NzNDMjY0LjQzOCAzNi45ODczIDI2NC40NjkgMzYuOTY1NCAyNjQuNDggMzYuOTMyNEMyNjUuMDg2IDM1LjE0MyAyNjYuMDMxIDMyLjcwMiAyNjcuNCAzMS4zNDkxWk0yODAuODc5IDYwLjQ3OTlDMjkxLjE2MiA2MC40Nzk5IDI5NC45NjQgNTUuMjY4OCAyOTQuOTY0IDQ2LjY0MDZDMjk0Ljk2NCAzNy44NDE2IDI5MS4wNzUgMzMuNDg0OCAyODAuODc5IDMzLjIyODVDMjcyLjkzIDMzLjIyODUgMjY1LjQxMiAzOC40Mzk2IDI2NS40MTIgNDYuNjQwNkMyNjUuNDEyIDU0Ljg0MTYgMjcyLjkzIDYwLjQ3OTkgMjgwLjg3OSA2MC40Nzk5WiIgZmlsbD0iIzAwMDAxMCIvPgo8cGF0aCBkPSJNMzYxLjU5MyA0Ni42NDA2QzM2MS41OTMgNjEuNDE5NiAzNDkuOTI4IDY4LjUxIDMzNi4zNjIgNjguNTFDMzIyLjg4MiA2OC41MSAzMTEuMjE3IDYxLjQxOTYgMzExLjIxNyA0Ni42NDA2QzMxMS4yMTcgMzEuODYxNyAzMjIuODgyIDI0Ljc3MTIgMzM2LjM2MiAyNC43NzEyQzM0OS45MjggMjQuNzcxMiAzNjEuNTkzIDMxLjk0NzEgMzYxLjU5MyA0Ni42NDA2Wk0zNTEuMjI0IDQ2LjY0MDZDMzUxLjIyNCAzOC4wMTI0IDM0NC4yMjUgMzMuMTQzMSAzMzYuMzYyIDMzLjE0MzFDMzI4Ljc1OCAzMy4xNDMxIDMyMS41ODYgMzguMDEyNCAzMjEuNTg2IDQ2LjY0MDZDMzIxLjU4NiA1NS41MjUxIDMyOC4yMzkgNjAuMDUyNyAzMzYuMzYyIDYwLjA1MjdDMzQ0LjMxMSA2MC4wNTI3IDM1MS4yMjQgNTUuMzU0MiAzNTEuMjI0IDQ2LjY0MDZaIiBmaWxsPSIjMDAwMDEwIi8+CjxwYXRoIGQ9Ik00MDUuNzUgNjIuMTAzQzQwMS43NzUgNjYuMDMyNiAzOTQuODYyIDY4LjUxIDM4OS4xNTkgNjguNTFDMzc1LjU5MyA2OC41MSAzNjcuNzMgNjEuNDE5NiAzNjcuNzMgNDYuNjQwNkMzNjcuNzMgMzEuODYxNyAzNzUuNTkzIDI0Ljg1NjYgMzg5LjE1OSAyNC43NzEyQzM5NC44NjIgMjQuNzcxMiA0MDEuODYxIDI3LjQxOTQgNDA1Ljc1IDMxLjUyQzQwNy4xMTggMzIuODcyNiA0MDcuOTc5IDM1LjMxMyA0MDguNTgyIDM3LjEwMjJDNDA4LjU5NCAzNy4xMzU5IDQwOC42MjYgMzcuMTU4MiA0MDguNjYyIDM3LjE1ODJDNDA4LjcxOCAzNy4xNTgyIDQwOC43NTggMzcuMTA0OSA0MDguNzQyIDM3LjA1MThDNDA4LjE1MSAzNS4xMDc1IDQwNy42NTEgMzIuNzY2IDQwNy42NTEgMzAuODM2NVYxOC4xNDUyQzQwNy42NTEgMTcuMTc3MiA0MDguNDQ0IDE2LjM5MjYgNDA5LjQyNCAxNi4zOTI2SDQxNi4zMzRDNDE3LjMxMyAxNi4zOTI2IDQxOC4xMDYgMTcuMTc3MiA0MTguMTA2IDE4LjE0NTJWNjYuMjQ0OUM0MTguMTA2IDY3LjIxMjggNDE3LjMxMyA2Ny45OTc1IDQxNi4zMzQgNjcuOTk3NUg0MDkuNDI0QzQwOC40NDQgNjcuOTk3NSA0MDcuNjUxIDY3LjIxMjggNDA3LjY1MSA2Ni4yNDQ5VjYyLjc4NjRDNDA3LjY1MSA2MC44NDk3IDQwOC4xNTUgNTguNDE1IDQwOC43NDggNTYuNjI3NkM0MDguNzYzIDU2LjU4MjkgNDA4Ljc0MyA1Ni41MzQ2IDQwOC43IDU2LjUxMzVDNDA4LjY0OCA1Ni40ODc4IDQwOC41ODUgNTYuNTEzMSA0MDguNTY3IDU2LjU2NzdDNDA3Ljk2MyA1OC4zNTI1IDQwNy4xMDYgNjAuNzYyMSA0MDUuNzUgNjIuMTAzWk0zOTIuMTg0IDYwLjA1MjdDNDAwLjEzMyA2MC4wNTI3IDQwNy42NTEgNTQuODQxNiA0MDcuNjUxIDQ2LjY0MDZDNDA3LjY1MSAzOC40Mzk2IDQwMC4xMzMgMzIuODAxNCAzOTIuMTg0IDMyLjgwMTRDMzgxLjkwMSAzMy4wNTc2IDM3OC4wMTMgMzcuOTI3IDM3OC4wMTMgNDYuNjQwNkMzNzguMDEzIDU1LjM1NDIgMzgxLjk4NyA2MC4wNTI3IDM5Mi4xODQgNjAuMDUyN1oiIGZpbGw9IiMwMDAwMTAiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo='}
+    support_groups=''
+    for code in (12,0,1,2,3,4,9,11,5,8,10,6,7):
+        status=support["rows"][code]
+        entries=[record for record in support_providers if record[1]==code]
+        if not entries:
+            continue
+        support_groups+='<section class="bvl-support-group"><h2>'+e(status)+'</h2><div class="bvl-support-grid">'
+        for provider,_,source,models,record_date,family in entries:
+            brand=support_brand_assets.get(provider)
+            logo_html=('<img src="'+e(brand)+'" alt="Runpod" width="210" height="47">') if brand else '<span aria-hidden="true">'+e(provider.split()[0][:3].upper())+'</span>'
+            tone='confirmed' if code==12 else 'muted' if code in (6,7,8,10) else 'pending'
+            support_groups+='<article class="bvl-support-provider" data-support-tone="'+tone+'"><div class="bvl-support-brand'+(' bvl-support-brand-logo' if brand else '')+'" aria-label="'+e(support['brand_id'])+'">'+logo_html+'</div><h3>'+e(provider)+'</h3><p class="bvl-support-status-label">'+e(status)+'</p><p>'+e(support['reasons'][code])+'</p><p class="bvl-support-award">'+e(support['award_na'] if code in (6,7,8,10,11) else support['amount_unknown'])+'</p><details><summary>'+e(support["coverage"])+'</summary><p>'+e(support["source"])+'</p><p>'+e(support['record_date'])+': '+e(record_date)+'</p>'
+            if family:
+                support_groups+='<p>'+e(support['named_family'])+' <strong>'+e(family)+'</strong></p>'
+            if brand:
+                support_groups+='<p><a href="https://www.runpod.io/brandkit" target="_blank" rel="noopener noreferrer">Runpod brand kit ↗</a></p>'
+            if source:
+                support_groups+='<p><a href="'+e(source)+'" target="_blank" rel="noopener noreferrer">'+e(support["source_link"])+'</a></p>'
+            if models:
+                support_groups+='<ul class="bvl-support-models">'
+                for model,model_source in models:
+                    support_groups+='<li><strong>'+e(model)+'</strong><p>'+e(support["model_notverified"])+'</p>'+('<a href="'+e(model_source)+'" target="_blank" rel="noopener noreferrer">'+e(support["model_link"])+'</a>' if model_source else '')+'</li>'
+                support_groups+='</ul>'
+            else:
+                support_groups+='<p>'+e(support["no_model"])+'</p>'
+            support_groups+='</details></article>'
+        support_groups+='</div></section>'
+    support_content='<p class="bvl-support-date">'+e(support["date"])+'</p><div class="bvl-support-overview"><article><h2>'+e(support["founder"])+'</h2><p><a href="https://www.cagdasinal.com.tr/" target="_blank" rel="noopener noreferrer">Çağdaş İNAL ↗</a></p><p>'+e(support["history"])+'</p><p>'+e(support["development"])+'</p></article><article><h2>'+e(support["budget"])+'</h2><p class="bvl-support-amount">US$3,000</p><p>'+e(support["budget_note"])+'</p></article></div><section class="bvl-support-cta"><h2>'+e(support['support_research'])+'</h2><div class="bvl-support-cta-grid"><article><h3>'+e(support['financial'])+'</h3><a href="https://manifund.org/projects/dynamic-decision-authority--phase-1-review-reliability-lab" target="_blank" rel="noopener noreferrer">'+e(support['financial_copy'])+' ↗</a></article><article><h3>'+e(support['technical'])+'</h3><a href="https://github.com/cagdasinalaof/bibliographic-verification-lab/discussions" target="_blank" rel="noopener noreferrer">'+e(support['technical_copy'])+' ↗</a></article><article><h3>'+e(support['collab'])+'</h3><a href="https://www.cagdasinal.com.tr/" target="_blank" rel="noopener noreferrer">'+e(support['collab_copy'])+' ↗</a></article></div></section><section class="bvl-support-confirmed"><h2>'+e(support["measured"])+'</h2><p>'+e(support["measured_note"])+'</p></section><section class="bvl-support-confirmed"><h2>'+e(support["confirmed"])+'</h2><p>'+e(support["zero"])+'</p></section><section><h2>'+e(support["status"])+'</h2><p>'+e(support["disclaimer"])+'</p><p>'+e(support["brand_note"])+'</p>'+support_groups+'<p>'+e(support["note"])+'</p></section><section><h2>'+e(support["fund"])+'</h2><p>'+e(support["fundbody"])+'</p><p><a href="https://manifund.org/projects/dynamic-decision-authority--phase-1-review-reliability-lab" target="_blank" rel="noopener noreferrer">Manifund ↗</a></p></section>'
     home,menu={"en":("Laboratory","Menu"),"tr":("Laboratuvar","Menü"),"ko":("실험실","메뉴"),"fr":("Laboratoire","Menu"),"zh":("实验室","菜单")}.get(lang,("Laboratory","Menu"))
-    items=[("lab",home),("about",c["about"]),("results",c["results"]),("dataset",ds_copy[0]),("protocol",protocol_copy[0])]
+    items=[("lab",home),("about",c["about"]),("results",c["results"]),("dataset",ds_copy[0]),("protocol",protocol_copy[0]),("support",support["menu"])]
     trigger='<button type="button" id="bvl-menu-toggle" aria-label="'+e(menu)+'" aria-expanded="false" aria-controls="bvl-menu-items"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><nav id="bvl-menu-items" class="bvl-project-buttons" data-bvl-locale="'+e({"zh":"zh-Hans"}.get(lang,lang))+'" aria-label="'+e(menu)+'">'+''.join('<button type="button" class="bvl-project-open" data-project-page="'+key+'" aria-controls="'+("bvl-lab-content" if key=="lab" else "bvl-"+key+"-page")+'">'+e(label)+'</button>' for key,label in items)+'</nav>'
     up={"en":"Back to top","tr":"Yukarı çık","ko":"맨 위로","fr":"Haut de page","zh":"返回顶部"}.get(lang,"Back to top")
     top='<button type="button" id="bvl-scroll-top" title="'+e(up)+'" aria-label="'+e(up)+'"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>'
@@ -1374,7 +2046,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     motion_label={"en":"Pause map animation","tr":"Harita animasyonunu duraklat","ko":"지도 애니메이션 일시정지","fr":"Mettre en pause l’animation de la carte","zh":"暂停图谱动画"}.get(lang,"Pause map animation")
     map_html=BVL_MINDMAP_HTML.get(lang,BVL_MINDMAP_HTML["en"])
     map_html=map_html.replace('<div class="bvl-mm-network">','<button type="button" id="bvl-map-pause" aria-pressed="false">'+e(motion_label)+'</button><div class="bvl-mm-network">',1)
-    content=dialog("about",c["title"],about+map_html)+dialog("results",c["rtitle"],results)+dialog("dataset",ds_copy[1],ds_content)+dialog("protocol",protocol_copy[1],protocol)
+    content=dialog("about",c["title"],about+map_html)+dialog("results",c["rtitle"],results)+dialog("dataset",ds_copy[1],ds_content)+dialog("protocol",protocol_copy[1],protocol)+dialog("support",support["title"],support_content)
     return header if part=="header" else content if part=="content" else header+content
 
 def ui_copy(lang):
@@ -1392,7 +2064,7 @@ def project_pages_js():
         if (document.documentElement.dataset.bvlProjectPages === '1') return [];
         document.documentElement.dataset.bvlProjectPages='1';
         const html=document.documentElement;
-        const views=new Set(['lab','about','results','dataset','protocol']);
+        const views=new Set(['lab','about','results','dataset','protocol','support']);
         const route=()=>{const v=location.hash.replace(/^#bvl-/,'');return views.has(v)?v:'lab';};
         html.dataset.bvlView=route();
         const localeNames={en:'Language',tr:'Dil',ko:'언어',fr:'Langue','zh-Hans':'语言'};
@@ -1620,7 +2292,14 @@ ACADEMIC_CSS += """
 
 /* Shared page frame: only the content below the counters changes. */
 .gradio-container .bvn-copy .bvl-prototype-badge{display:inline-flex;align-items:center;max-width:100%;border:1px solid #d8b76b;background:#2a3440;color:#ffe3a3!important;font-size:.78rem;font-weight:700;letter-spacing:.015em;padding:6px 10px;border-radius:5px;margin:0 0 14px;line-height:1.4}
-.gradio-container .bvn-copy .bvn-author,.gradio-container .bvn-copy .bvn-eyebrow{color:#f1d8df!important}
+/* Shared native banner follows the approved muted gold/navy palette in every locale and theme. */
+.gradio-container .bvn-copy .bvn-author,.gradio-container .bvn-copy .bvn-eyebrow{color:#edcb81!important}
+.gradio-container .bvn-feature{--bvn-signal:#edcb81;border-top-color:#b58a3f!important}
+.gradio-container .bvn-key-reference,.gradio-container .bvn-key-review{border-color:#edcb81!important}
+.gradio-container .bvn-svg .bvn-path{stroke:#b98f48!important}
+.gradio-container .bvn-svg .bvn-signal{stroke:#ffe9a7!important}
+.gradio-container .bvn-svg .bvn-reference,.gradio-container .bvn-svg .bvn-reference-ring,.gradio-container .bvn-svg .bvg-reference-reticle{stroke:#edcb81!important}
+.gradio-container .bvn-svg :is(.bvn-junctions,.bvg-earth-signal-node,.bvg-sat-signal-node){fill:#edcb81!important;stroke:#634b2d!important}
 .gradio-container #bvl-scroll-top {position:fixed!important;right:max(18px,env(safe-area-inset-right));bottom:max(120px,calc(env(safe-area-inset-bottom) + 120px));width:44px!important;height:44px;display:inline-flex!important;align-items:center;justify-content:center;border:1px solid var(--bvl-line);border-radius:9px;background:var(--bvl-paper);color:var(--bvl-ink);z-index:80;box-shadow:0 4px 16px rgba(0,0,0,.22);cursor:pointer}
 .gradio-container #bvl-scroll-top:hover,.gradio-container #bvl-scroll-top:focus-visible {border-color:var(--bvl-accent);background:var(--bvl-accent-tint);outline:2px solid var(--bvl-focus);outline-offset:2px}
 @media(max-width:750px){.gradio-container #bvl-scroll-top {right:10px;bottom:max(160px,calc(env(safe-area-inset-bottom) + 160px))}}
@@ -1631,11 +2310,11 @@ ACADEMIC_CSS += """
 .gradio-container .bvl-project-open[aria-current="page"] {border-color:var(--bvl-accent);background:var(--bvl-accent-tint);color:var(--bvl-ink)}
 .gradio-container #bvl-menu-toggle,.gradio-container #bvl-lang-toggle,.gradio-container .bvl-lang-trigger {display:none!important}
 .gradio-container #bvl-project-content,.gradio-container .bvl-project-page {display:none!important}
-html:is([data-bvl-view="about"],[data-bvl-view="results"],[data-bvl-view="dataset"],[data-bvl-view="protocol"]) .gradio-container #bvl-project-content {display:block!important}
-html:is([data-bvl-view="about"],[data-bvl-view="results"],[data-bvl-view="dataset"],[data-bvl-view="protocol"]) .gradio-container #bvl-lab-content {display:none!important}
-html[data-bvl-view="about"] .gradio-container #bvl-about-page,html[data-bvl-view="results"] .gradio-container #bvl-results-page,html[data-bvl-view="dataset"] .gradio-container #bvl-dataset-page,html[data-bvl-view="protocol"] .gradio-container #bvl-protocol-page {display:block!important}
+html:is([data-bvl-view="about"],[data-bvl-view="results"],[data-bvl-view="dataset"],[data-bvl-view="protocol"],[data-bvl-view="support"]) .gradio-container #bvl-project-content {display:block!important}
+html:is([data-bvl-view="about"],[data-bvl-view="results"],[data-bvl-view="dataset"],[data-bvl-view="protocol"],[data-bvl-view="support"]) .gradio-container #bvl-lab-content {display:none!important}
+html[data-bvl-view="about"] .gradio-container #bvl-about-page,html[data-bvl-view="results"] .gradio-container #bvl-results-page,html[data-bvl-view="dataset"] .gradio-container #bvl-dataset-page,html[data-bvl-view="protocol"] .gradio-container #bvl-protocol-page,html[data-bvl-view="support"] .gradio-container #bvl-support-page {display:block!important}
 .gradio-container .bvl-project-inner {width:100%;min-height:0;border:1px solid var(--bvl-line);border-top:3px solid var(--bvl-accent);border-radius:8px;padding:clamp(16px,3vw,44px);margin:0}
-@media(max-width:1050px){
+@media(max-width:1250px){
   .gradio-container #bvl-menu-toggle,.gradio-container #bvl-lang-toggle {display:inline-flex!important;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--bvl-line);border-radius:7px;background:var(--bvl-bg);color:var(--bvl-ink);cursor:pointer;flex:0 0 auto}
   .gradio-container #bvl-menu-toggle {margin-inline-start:auto;}
   .gradio-container #bvl-lang-toggle {width:auto!important;padding:0 12px;gap:8px;font-size:.9rem;font-weight:700;white-space:nowrap}
@@ -1675,6 +2354,45 @@ html[data-bvl-map-paused="1"] .bvl-mm,html[data-bvl-map-paused="1"] .bvl-mm *,ht
 .gradio-container #bvl-scroll-top{right:max(40px,calc((100vw - 1520px)/2 + 24px),env(safe-area-inset-right))}
 @media(max-width:750px){.gradio-container #bvl-scroll-top{right:max(16px,env(safe-area-inset-right))}}
 @media(prefers-reduced-motion:reduce){.bvl-mm,.bvl-mm *,.bvl-mm *::before,.bvl-mm *::after{animation:none!important}}
+"""
+
+ACADEMIC_CSS += """
+/* Public transparency panel: neutral status text, no funding claims encoded by colour. */
+.gradio-container .bvl-support-date{font-weight:650;color:var(--bvl-ink);margin-bottom:20px!important}
+.gradio-container .bvl-support-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.gradio-container .bvl-support-overview article,.gradio-container .bvl-support-confirmed{border:1px solid var(--bvl-line);border-top:3px solid #b58a3f;border-radius:8px;padding:16px;background:var(--bvl-paper)}
+.gradio-container .bvl-support-overview article h2{margin-top:0!important}
+.gradio-container .bvl-support-amount{font-size:1.55rem!important;font-weight:750!important;line-height:1.2!important}
+ .gradio-container .bvl-support-provider{border:1px solid var(--bvl-line);border-inline-start:3px solid var(--bvl-accent);border-radius:8px;padding:14px 16px;margin:12px 0;background:var(--bvl-paper)}
+.gradio-container #bvl-support-page a{color:var(--bvl-ink)!important;text-decoration:underline;text-decoration-color:#b58a3f;text-underline-offset:3px}
+.gradio-container .bvl-support-provider h3{margin:0 0 5px!important;font-size:1.1rem!important;color:var(--bvl-ink)!important;overflow-wrap:anywhere}
+  .gradio-container .bvl-support-provider[data-support-tone="pending"]{border-inline-start-color:#557b9a}
+.gradio-container .bvl-support-provider[data-support-tone="muted"]{border-inline-start-color:#858c96}
+.gradio-container .bvl-support-provider[data-support-tone="confirmed"]{border-color:#c89b4b;border-width:2px}
+.gradio-container .bvl-support-cta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+.gradio-container .bvl-support-cta-grid article{border:1px solid var(--bvl-line);border-top:2px solid #b58a3f;border-radius:7px;padding:12px;min-width:0;overflow-wrap:anywhere;background:var(--bvl-paper)}
+.gradio-container .bvl-support-cta-grid h3{margin:0 0 8px!important;font-size:1.05rem!important;color:var(--bvl-ink)!important}
+@media(max-width:700px){.gradio-container .bvl-support-cta-grid{grid-template-columns:1fr}}
+.gradio-container .bvl-support-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.gradio-container .bvl-support-grid>.bvl-support-provider{min-width:0;margin:0}
+.gradio-container .bvl-support-brand{display:flex;align-items:center;justify-content:center;min-height:84px;margin:0 0 12px;border:1px solid #a98a4b;border-radius:6px;background:#122b43;color:#f2d18f!important;font-size:1.5rem;font-weight:800;letter-spacing:.08em;padding:15px;box-sizing:border-box}
+.gradio-container .bvl-support-brand img{max-width:80%;height:auto;object-fit:contain;display:block}
+.gradio-container .bvl-support-brand span{color:#f2d18f!important;font-weight:800}
+.gradio-container .bvl-support-brand-logo{background:#fff!important}
+@media(max-width:1150px){.gradio-container .bvl-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gradio-container .bvl-support-award{font-size:.88rem!important;margin:0 0 10px!important;color:var(--bvl-ink)!important}
+@media(max-width:700px){.gradio-container .bvl-support-grid{grid-template-columns:1fr}}
+.gradio-container .bvl-support-status-label{font-weight:650;color:var(--bvl-ink)!important;margin:0 0 10px!important}
+.gradio-container .bvl-support-provider summary{cursor:pointer;min-height:44px;display:list-item;color:var(--bvl-ink)!important}
+.gradio-container .bvl-support-provider summary:focus-visible{outline:2px solid var(--bvl-focus);outline-offset:3px}
+.gradio-container .bvl-support-models{padding:0!important;list-style:none!important}
+.gradio-container .bvl-support-models li{border-top:1px solid var(--bvl-line);padding:9px 0;margin:0;color:var(--bvl-ink)!important}
+.gradio-container .bvl-support-models li p{margin:6px 0!important}
+
+.gradio-container .bvl-support-status>div{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);padding:12px;border:1px solid var(--bvl-line);border-radius:6px;gap:12px;background:var(--bvl-paper)}
+.gradio-container .bvl-support-status dt{font-weight:700;color:var(--bvl-ink);overflow-wrap:anywhere}
+.gradio-container .bvl-support-status dd{margin:0!important;min-width:0;color:var(--bvl-ink);overflow-wrap:anywhere}
+@media(max-width:700px){.gradio-container .bvl-support-overview,.gradio-container .bvl-support-status>div{grid-template-columns:1fr}}
 """
 
 def shared_footer_js():
