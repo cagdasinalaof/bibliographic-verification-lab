@@ -8,7 +8,7 @@ const D1={prepare(sql){return {async all(){return {results:db.prepare(sql).all()
  async run(){return db.prepare(sql).run(...p)},
  async all(){return {results:db.prepare(sql).all(...p)}}
 }}}},async batch(items){for(const item of items)await item.run()}};
-let calls=0;const env={DB:D1,LAB_ACCESS_PASSWORD:'TestPassword89!',NVIDIA_API_KEY:'fake-nvidia-key',CF_FREE_ENABLED:'true',AI:{async run(){calls++;return {response:'MATCH'}}}};
+let calls=0;const env={DB:D1,LAB_SESSION_BINDING_KEY:'a'.repeat(64),LAB_ACCESS_PASSWORD:'TestPassword89!',NVIDIA_API_KEY:'fake-nvidia-key',CF_FREE_ENABLED:'true',AI:{async run(){calls++;return {response:'MATCH'}}}};
 db.exec("CREATE TABLE visits(started INTEGER,seconds INTEGER,country TEXT,device TEXT,ip_tag TEXT)");
 db.prepare("INSERT INTO visits VALUES(?,?,?,?,?)").run(Math.floor(Date.now()/1000),40,"TR","desktop","rotating-pseudonym-test");
 env.ANALYTICS=D1;

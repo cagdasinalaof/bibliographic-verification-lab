@@ -13,7 +13,7 @@ const D1={
  }},async batch(items){db.exec('BEGIN');try{for(const item of items)await item.run();db.exec('COMMIT')}catch(err){db.exec('ROLLBACK');throw err}}
 };
 let calls=0;
-const env={DB:D1,LAB_ACCESS_PASSWORD:'MockAdminOnly!1234',NVIDIA_API_KEY:'mock-only',AI:{async run(){calls++;throw Error('Unexpected provider call')}}};
+const env={DB:D1,LAB_SESSION_BINDING_KEY:'a'.repeat(64),LAB_ACCESS_PASSWORD:'MockAdminOnly!1234',NVIDIA_API_KEY:'mock-only',AI:{async run(){calls++;throw Error('Unexpected provider call')}}};
 globalThis.fetch=async()=>{calls++;throw Error('Unexpected network call')};
 const req=(path,auth,body={})=>worker.fetch(new Request('https://fixture.invalid/v1/session/'+path,{method:'POST',headers:{Authorization:auth??'','Content-Type':'application/json'},body:JSON.stringify(body)}),env);
 const basic=(u,p)=>'Basic '+Buffer.from(u+':'+p).toString('base64');

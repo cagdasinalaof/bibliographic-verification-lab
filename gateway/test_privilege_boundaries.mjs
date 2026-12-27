@@ -8,7 +8,7 @@ const D1={prepare(sql){return {async all(){return {results:db.prepare(sql).all()
 }}}},async batch(items){db.exec('BEGIN');try{for(const item of items)await item.run();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
 const password='fictional-admin-fixture-only', guestPwd='fictional-member-fixture-only', memberB='fictional-other-fixture-only';
 let providerCalls=0;
-const env={DB:D1,LAB_ACCESS_PASSWORD:password,NVIDIA_API_KEY:'fixture-api-only',AI:{async run(){providerCalls++;throw Error('Provider calls forbidden')}}};
+const env={DB:D1,LAB_SESSION_BINDING_KEY:'a'.repeat(64),LAB_ACCESS_PASSWORD:password,NVIDIA_API_KEY:'fixture-api-only',AI:{async run(){providerCalls++;throw Error('Provider calls forbidden')}}};
 globalThis.fetch=async()=>{providerCalls++;throw Error('Provider calls forbidden')};
 const basic=(u,p)=>'Basic '+Buffer.from(u+':'+p).toString('base64');
 const request=(path,auth,body={},headers={})=>worker.fetch(new Request('https://fixture.invalid/v1/session/'+path,{method:'POST',headers:{Authorization:auth??'','Content-Type':'application/json',...headers},body:JSON.stringify(body)}),env);

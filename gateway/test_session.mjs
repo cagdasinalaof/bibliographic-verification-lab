@@ -8,7 +8,7 @@ const D1={prepare(sql){return {async all(){return {results:db.prepare(sql).all()
  async run(){return db.prepare(sql).run(...p)},
  async all(){return {results:db.prepare(sql).all(...p)}}
 }}}},async batch(items){for(const item of items)await item.run()}};
-let calls=0;const env={DB:D1,LAB_ACCESS_PASSWORD:'TestPassword89!',NVIDIA_API_KEY:'fake-nvidia-key',CF_FREE_ENABLED:'true',AI:{async run(){calls++;return {response:'MATCH'}}}};
+let calls=0;const env={DB:D1,LAB_SESSION_BINDING_KEY:'a'.repeat(64),LAB_ACCESS_PASSWORD:'TestPassword89!',NVIDIA_API_KEY:'fake-nvidia-key',CF_FREE_ENABLED:'true',AI:{async run(){calls++;return {response:'MATCH'}}}};
 const req=(path,auth,body={})=>worker.fetch(new Request('https://lab.example/v1/'+path,{method:'POST',headers:{Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);
 const basic='Basic '+Buffer.from('admin:'+env.LAB_ACCESS_PASSWORD).toString('base64');
 let r=await req('session/login',basic);assert.equal(r.status,200);let j=await r.json();assert.equal(j.username,'admin');assert.equal(j.token.length,64);const auth='Bearer '+j.token;
