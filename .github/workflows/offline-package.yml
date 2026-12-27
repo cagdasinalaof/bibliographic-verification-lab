@@ -19,7 +19,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install hash-locked build-only dependencies
-        run: python -m pip install --require-hashes --only-binary=:all: --index-url https://pypi.org/simple -r offline-package/build-requirements.txt
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --index-url https://pypi.org/simple -r offline-package/build-requirements.txt
       - name: Build two identical wheels from exact reviewed public files
         shell: bash
         run: |
