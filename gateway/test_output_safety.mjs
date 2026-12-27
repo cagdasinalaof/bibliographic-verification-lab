@@ -1,0 +1,31 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+const D1={prepare(sql){return {async all(){return {results:db.prepare(sql).all()}},bind(...p){return {
+ async first(){return db.prepare(sql).get(...p)},async run(){return db.prepare(sql).run(...p)},async all(){return {results:db.prepare(sql).all(...p)}}
+}}}},async batch(items){for(const item of items)await item.run()}};
+const fakeKey='fixture-fake-provider-KEY-example';
+const fakePassword='fixture-fake-admin-password';
+const env={DB:D1,LAB_ACCESS_PASSWORD:fakePassword,NVIDIA_API_KEY:fakeKey,CF_FREE_ENABLED:'false'};
+let mockCalls=0;
+globalThis.fetch=async()=>{mockCalls++;
+ const content=mockCalls===1?fakeKey:mockCalls===2?'X'.repeat(3990)+fakeKey:'MATCH';
+ return new Response(JSON.stringify({choices:[{message:{content}}],model:mockCalls===1?fakeKey:mockCalls===2?'unverified-provider-label':mockCalls===3?'nvidia/nemotron-3.5-lightning-30b-a3b':null,usage:{prompt_tokens:mockCalls===1?fakeKey:1,completion_tokens:mockCalls===1?-10:1,other:fakeKey}}));
+};
+const payload={provider:'nvidia',model:'nvidia/nemotron-3.5-lightning-30b-a3b',case_count:6,max_tokens:12};
+const r=await worker.fetch(new Request('https://fixture.invalid/v1/compare',{method:'POST',headers:{Authorization:'Basic '+Buffer.from('admin:'+fakePassword).toString('base64'),'Content-Type':'application/json'},body:JSON.stringify(payload)}),env);
+assert.equal(r.status,200);assert.equal(mockCalls,6);
+const data=await r.json(),encoded=JSON.stringify(data);
+const stored=db.prepare('SELECT payload FROM results').get().payload;
+console.log('Synthetic provider key echo: response contains fixture='+encoded.includes(fakeKey)+', SQLite contains fixture='+stored.includes(fakeKey)+', truncation contains fixture prefix='+data.rows[1][7].includes(fakeKey.slice(0,10)));
+assert(!encoded.includes(fakeKey));assert(!stored.includes(fakeKey));
+assert(!data.rows[1][7].includes(fakeKey.slice(0,10)));
+assert.equal(data.audit[0].reported_model,null);
+assert.equal(data.audit[1].reported_model,null);
+assert.equal(data.audit[2].reported_model,payload.model);
+assert.deepEqual(data.audit[0].usage,{});
+assert.deepEqual(data.audit[2].usage,{prompt_tokens:1,completion_tokens:1});
+assert.equal(data.rows[0][6],'INVALID');
+console.log('PASS provider output/metadata redaction before truncation; no credentials in response or result storage');
