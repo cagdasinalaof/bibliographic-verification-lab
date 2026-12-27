@@ -67,6 +67,17 @@ class Tests(unittest.TestCase):
   exported=ns['csv_safe_rows']([row])[0]
   self.assertEqual(exported[5:7],row[5:7]);self.assertEqual(exported[8],row[8]);self.assertEqual(exported[7],"'"+raw)
   self.assertEqual(row[7],raw)
+ def test_member_title_contact_validation(self):
+  row=['S1','Fictional title','2027','100','Fictional title','2027','100']
+  validate=ns['validate_member_records']
+  for title in ('Fictional (İstanbul) title','Répertoire @ home','한글 도서','中文目录','Archive a.b','Archive a@b','Archive a@.b','A'*200,'Ab'+'.'*196+'@b'):
+   for column in (1,4):
+    test=row.copy();test[column]=title
+    self.assertEqual(validate([test])[0][column],title)
+  for title in ('Fictional https://example.invalid','Fictional HTTP://example.invalid','Fictional a@b.example','Fictional a@b..c','Fictional 安@文.字','Fictional a@b.example@other','a'*201,'x'*50000,'x@'+'a'*100+'.'*96+'b','a'*50000+'@b.example'):
+   for column in (1,4):
+    test=row.copy();test[column]=title
+    with self.assertRaisesRegex(ValueError,'title'):validate([test])
  def test_js_parse(self):
   for name in ('dataset_manager_js','project_pages_js'):
    source=ns[name]()

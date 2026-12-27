@@ -19,6 +19,19 @@ const show=(key)=>{manager=new El({memberView:key,records:'records',remove:'remo
 const hide=(key)=>{manager=null;suspended=key?new El({memberSuspended:key}):null;observer()};
 const count=(m)=>m.querySelector('[data-ds-body]').children.length;
 let m=show('verified-session-one');
+const headers=['id','candidate_title','candidate_year','candidate_pages','evidence_title','evidence_year','evidence_pages'];
+async function addTitle(title){
+ const row=['S1',title,'2027','100','Fictional title','2027','100'];
+ headers.forEach((key,i)=>m.querySelector('input[name="'+key+'"]').value=row[i]);
+ await callbacks.click({target:new El({dsAction:'add'})});
+}
+for(const title of ['Fictional (İstanbul) title','Répertoire @ home','한글 도서','中文目录','Archive a.b','Archive a@b','Archive a@.b','A'.repeat(200)]){
+ await addTitle(title);assert.equal(count(m),1);
+ await callbacks.click({target:new El({dsAction:'clear'})});
+}
+for(const title of ['Fictional HTTP://example.invalid','Fictional a@b.example','Fictional a@b..c','a'.repeat(201),'x'.repeat(50000),'x@'+'a'.repeat(100)+'.'.repeat(96)+'b']){
+ await addTitle(title);assert.equal(count(m),0);
+}
 await callbacks.click({target:new El({dsAction:'samples'})});assert.equal(count(m),150);
 // A transient network verification failure removes the entire workspace; no guest view renders draft.
 hide('verified-session-one');assert.equal(document.querySelector('.bvl-dataset[data-member-view]'),null);
