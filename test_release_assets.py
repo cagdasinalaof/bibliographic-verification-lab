@@ -66,6 +66,36 @@ class ReleaseAssetTests(unittest.TestCase):
         with patch.object(r, 'assert_tag'), patch.object(r, 'api', return_value={'object': {'sha': 'b'*40}}), self.assertRaises(ValueError):
             r.guard_future_ref(REF, COMMIT)
 
+    def test_resolve_one_empty_draft_on_approved_main(self):
+        release = {**sample_release(), 'target_commitish': 'main'}
+        with patch.object(r, 'list_releases', return_value=[release]):
+            self.assertEqual(r.resolve_empty_draft(TAG, COMMIT), 23)
+        for values in ([], [release, release], [{**release, 'draft': False}],
+                       [{**release, 'target_commitish': 'unapproved'}],
+                       [sample_release(assets={r.FUTURE[0]: 'c'*64})]):
+            with patch.object(r, 'list_releases', return_value=values), self.assertRaises(ValueError):
+                r.resolve_empty_draft(TAG, COMMIT)
+
+    def test_create_tag_requires_exact_main_empty_draft_and_absent_ref(self):
+        main = {'object': {'sha': COMMIT}}
+        release = {**sample_release(), 'target_commitish': 'main'}
+        created = {'ref': REF, 'object': {'sha': COMMIT}}
+        with patch.object(r, 'api', side_effect=[main, [], main, release, main]), patch.object(r, 'resolve_empty_draft', return_value=23), patch.object(r, 'assert_tag') as verify, patch.object(r.subprocess, 'check_output', return_value=json.dumps(created).encode()) as command:
+            self.assertEqual(r.create_draft_tag(TAG, COMMIT, 'refs/heads/main', COMMIT), 23)
+            verify.assert_called_once_with(TAG, COMMIT)
+            self.assertIn('ref=' + REF, command.call_args.args[0])
+            self.assertIn('sha=' + COMMIT, command.call_args.args[0])
+        for tag, ref, sha in ((r.OLD_TAG,'refs/heads/main',COMMIT), (TAG, REF, COMMIT), (TAG,'refs/heads/main','b'*40)):
+            with patch.object(r.subprocess, 'check_output') as command, self.assertRaises(ValueError):
+                r.create_draft_tag(tag,COMMIT,ref,sha)
+            command.assert_not_called()
+        with patch.object(r, 'api', side_effect=[main,[{'ref':REF}]]), patch.object(r,'resolve_empty_draft',return_value=23), patch.object(r.subprocess, 'check_output') as command, self.assertRaises(ValueError):
+            r.create_draft_tag(TAG,COMMIT,'refs/heads/main',COMMIT)
+        command.assert_not_called()
+        with patch.object(r, 'api', side_effect=[main,[],{'object':{'sha':'b'*40}}]), patch.object(r,'resolve_empty_draft',return_value=23), patch.object(r.subprocess, 'check_output') as command, self.assertRaises(ValueError):
+            r.create_draft_tag(TAG,COMMIT,'refs/heads/main',COMMIT)
+        command.assert_not_called()
+
     def test_tag_resolution_plain_and_annotated(self):
         commit_object = {'sha': COMMIT, 'type': 'commit', 'url': f'https://api.github.com/repos/{r.REPO}/git/commits/{COMMIT}'}
         with patch.object(r, 'api', return_value={'object': commit_object}):
