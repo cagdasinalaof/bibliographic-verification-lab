@@ -10,6 +10,7 @@ from bvl_credit import credit_html
 from bvl_brand import logo_masthead
 from evidence_network import evidence_network_html
 from analytics_consent import consent_html, consent_head
+from public_discovery import discovery_app_kwargs, discovery_head
 import gradio as gr
 import spaces
 import torch
@@ -1339,6 +1340,10 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     def table(headers,rows):
         return '<div class="bvl-archive-scroll" tabindex="0"><table><thead><tr>'+''.join('<th scope="col">'+e(x)+'</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+e(x)+'</td>' for x in r)+'</tr>' for r in rows)+'</tbody></table></div>'
     links='<nav class="bvl-project-links"><a href="https://github.com/cagdasinalaof/bibliographic-verification-lab" target="_blank" rel="noopener noreferrer">'+e(c["source"])+' ↗</a><a href="https://manifund.org/projects/dynamic-decision-authority--phase-1-review-reliability-lab" target="_blank" rel="noopener noreferrer">'+e(c["fund"])+' ↗</a></nav>'
+    discovery_labels={"en":("Research updates (RSS)","Sitemap","LLM overview"),"tr":("Araştırma güncellemeleri (RSS)","Site haritası","LLM özeti"),"ko":("연구 업데이트 (RSS)","사이트맵","LLM 개요"),"fr":("Actualités de recherche (RSS)","Plan du site","Présentation LLM"),"zh":("研究更新 (RSS)","站点地图","LLM 概览")}
+    discovery_base="https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/"
+    discovery_links="".join('<a href="'+discovery_base+path+'" target="_blank" rel="noopener noreferrer">'+e(label)+' ↗</a>' for path,label in zip(("rss.xml","sitemap.xml","llms.txt"),discovery_labels.get(lang,discovery_labels["en"])))
+    links=links.replace("</nav>",discovery_links+"</nav>")
     def dialog(key,title,content):
         return '<section class="bvl-project-page" id="bvl-'+key+'-page" aria-labelledby="bvl-'+key+'-title"><div class="bvl-project-inner"><h1 id="bvl-'+key+'-title">'+e(title)+'</h1>'+content+links+'</div></section>'
     about=''.join('<section><h2>'+e(h)+'</h2><p>'+e(p)+'</p></section>' for h,p in zip(c["questions"],c["body"]))
@@ -1772,6 +1777,8 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
                         '筹资页面或协议并不代表获资助或收到款项。',
                         '已记录状态；金额尚未确定。']}}
     support=support_copy.get(lang,support_copy["en"])
+    support["measured_note"]={"en":"Recording began 27 December 2026. The cumulative approved recorded duration has not yet been verified. Historical research or development periods are not converted into working hours.","tr":"Kayıt başlangıcı: 27 Aralık 2026. Birikimli kayıtlı süre henüz doğrulanmadı. Geçmiş araştırma ve geliştirme dönemleri çalışma saati olarak hesaplanmaz.","ko":"기록 시작: 2026년 12월 27일. 승인된 누적 기록 시간은 아직 확인되지 않았습니다. 이전 연구 및 개발 기간을 작업 시간으로 환산하지 않습니다.","fr":"Début de l'enregistrement : 27 décembre 2026. La durée cumulée enregistrée et approuvée n'est pas encore vérifiée. Les périodes antérieures de recherche et de développement ne sont pas converties en heures de travail.","zh":"记录开始日期：2026年12月27日。经批准的累计记录时长尚未核实。以往研究和开发周期不折算为工时。"}.get(lang,support["measured_note"])
+
     support_providers=[('SpeakLeash', 9, 'https://speakleash.org/', [], '2026-12-27', 'Bielik'),
      ('OpenLLM-France', 9, 'https://openllm-france.fr/', [], '2026-12-27', ''),
      ('LightOn', 9, 'https://lighton.ai/', [], '2026-12-27', ''),
@@ -2291,6 +2298,7 @@ ACADEMIC_CSS += """
 ACADEMIC_CSS += """
 
 /* Shared page frame: only the content below the counters changes. */
+.gradio-container .bvn-copy .bvl-badge-pair{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px}.gradio-container .bvn-copy .bvl-badge-pair .bvl-prototype-badge{margin:0}.gradio-container .bvn-copy .bvl-beta-svg{display:inline-block;vertical-align:middle;flex-shrink:0;width:78px;height:24px}
 .gradio-container .bvn-copy .bvl-prototype-badge{display:inline-flex;align-items:center;max-width:100%;border:1px solid #d8b76b;background:#2a3440;color:#ffe3a3!important;font-size:.78rem;font-weight:700;letter-spacing:.015em;padding:6px 10px;border-radius:5px;margin:0 0 14px;line-height:1.4}
 /* Shared native banner follows the approved muted gold/navy palette in every locale and theme. */
 .gradio-container .bvn-copy .bvn-author,.gradio-container .bvn-copy .bvn-eyebrow{color:#edcb81!important}
@@ -2452,7 +2460,9 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
             badge={"en":"Early-stage research prototype","tr":"Erken aşama araştırma prototipi","ko":"초기 연구 프로토타입","fr":"Prototype de recherche préliminaire","zh":"早期研究原型"}.get(lang,"Early-stage research prototype")
             banner=evidence_network_html(lang,t('title'),t('intro'))
             marker='<span class="bvn-author">Çağdaş İNAL</span>'
-            banner=banner.replace(marker,marker+'<span class="bvl-prototype-badge">'+escape(badge)+'</span>',1)
+            beta_label={"en":"BETA status","tr":"BETA durumu","ko":"BETA 상태","fr":"Statut BETA","zh":"BETA 状态"}.get(lang,"BETA status")
+            beta_svg='<svg class="bvl-beta-svg" xmlns="http://www.w3.org/2000/svg" width="78" height="24" viewBox="0 0 78 24" role="img" aria-label="BETA status"><title>BETA status</title><path d="M5.5 0.5H76L77.5 2V18.5L72.5 23.5H2L0.5 22V5.5Z" fill="#0B162C" stroke="#A3884D" stroke-width="1"/><path d="M0.5 9V5.5L5.5 0.5H9.5M77.5 15V18.5L72.5 23.5H68.5" fill="none" stroke="#E0BF6E" stroke-width="1.25" stroke-linecap="square"/><path d="M6.5 9H11L13 11H15M8.5 15H11L13 13H15" fill="none" stroke="#A3884D" stroke-width="1" stroke-linecap="square"/><circle cx="6.5" cy="9" r="1" fill="#E0BF6E"/><circle cx="8.5" cy="15" r="0.9" fill="#A3884D"/><circle cx="17" cy="12" r="2.25" fill="#0B162C" stroke="#E0BF6E" stroke-width="1"/><circle cx="17" cy="12" r="0.85" fill="#E0BF6E"/><line x1="23.5" y1="6" x2="23.5" y2="18" stroke="#A3884D" stroke-opacity="0.55" stroke-width="1"/><text x="51" y="15.8" text-anchor="middle" fill="#E0BF6E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \'Liberation Mono\', monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BETA</text></svg>'.replace("BETA status",escape(beta_label))
+            banner=banner.replace(marker,marker+'<span class="bvl-badge-pair"><span class="bvl-prototype-badge">'+escape(badge)+'</span>'+beta_svg+'</span>',1)
             gr.HTML(banner,elem_classes=["bvl-shell"])
             gr.HTML(bvl_hero(lang),elem_classes=["bvl-shell"])
         project_content=gr.HTML(project_pages_html("en",part="content"),elem_classes=["bvl-shell"],elem_id="bvl-project-content")
@@ -2597,4 +2607,4 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
     app.load(fn=None,inputs=None,outputs=None,js=dataset_manager_js(),queue=False,api_name=False)
     language.change(credit_html,inputs=language,outputs=shared_credit,queue=False,api_name=False)
     app.load(fn=None,inputs=None,outputs=None,js=shared_footer_js(),queue=False,api_name=False)
-app.queue(max_size=8).launch(css=ACADEMIC_CSS+"\n"+Path(__file__).with_name("analytics_consent.css").read_text(encoding="utf-8"),head=consent_head())
+app.queue(max_size=8).launch(css=ACADEMIC_CSS+"\n"+Path(__file__).with_name("analytics_consent.css").read_text(encoding="utf-8"),head=consent_head()+discovery_head(),app_kwargs=discovery_app_kwargs())
