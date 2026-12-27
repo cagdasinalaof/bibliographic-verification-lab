@@ -104,6 +104,26 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(r["status"],"complete");self.assertEqual(r["counts"]["invalid"],1)
         self.assertEqual(r["metrics"]["models"][0]["invalid"],1)
         self.assertEqual(r["metrics"]["models"][0]["incorrect_valid"],1)
+    def test_raw_fixture_text_is_not_persisted_in_any_run_artifact(self):
+        marker = "SYNTHETIC-UNVALIDATED-RESPONSE-MARKER"
+        class RawFixture:
+            fixture_only = True
+            def __call__(self, *, model_spec, case_id, prompt, request_id):
+                return marker if case_id == "S02" else json.dumps(
+                    {"case_id": case_id, "label": "MATCH", "confidence": 0.7})
+        result = run_batch(manifest=self.manifest, cases=self.cases, execute=True,
+                           run_dir=self.run_dir, adapter=RawFixture())
+        self.assertEqual(result["status"], "complete")
+        self.assertFalse(result["publishable"])
+        checkpoint = json.loads((self.run_dir / "checkpoint.json").read_text(encoding="utf-8"))
+        invalid = next(job for job in checkpoint["requests"] if job["case_id"] == "S02")
+        self.assertEqual((invalid["status"], invalid["label"], invalid["confidence"]),
+                         ("invalid", None, None))
+        self.assertEqual({p.name for p in self.run_dir.iterdir()},
+                         {"manifest.json", "checkpoint.json", "summary.private.json"})
+        for artifact in self.run_dir.iterdir():
+            self.assertNotIn(marker, artifact.read_text(encoding="utf-8"))
+
     def test_tampered_manifest_and_dataset_rejected(self):
         changed=copy.deepcopy(self.cases);changed[0]["candidate"]["title"]="Modified"
         with self.assertRaisesRegex(ValueError,"manifest_mismatch"):run_batch(manifest=self.manifest,cases=changed)

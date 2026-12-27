@@ -2,7 +2,7 @@ import ast, datetime, json, pathlib, re, subprocess, unittest, unicodedata
 from types import SimpleNamespace
 
 SOURCE=pathlib.Path(__file__).with_name('app.py')
-tree=ast.parse(SOURCE.read_text())
+tree=ast.parse(SOURCE.read_text(encoding="utf-8"))
 functions={n.name:n for n in tree.body if isinstance(n,ast.FunctionDef)}
 selected=['sanitize_model_text','sanitize_model_result','csv_safe_cell','csv_safe_rows','valid_session','project_member_status','project_member_key','header_logout','session_logout','project_member_refresh','dataset_storage','dataset_manager_js','project_pages_js','validate_member_records']
 class GatewayError(Exception):pass
@@ -81,7 +81,7 @@ class Tests(unittest.TestCase):
  def test_js_parse(self):
   for name in ('dataset_manager_js','project_pages_js'):
    source=ns[name]()
-   p=subprocess.run(['node','--check'],input='('+source+')',capture_output=True,text=True)
+   p=subprocess.run(['node','--check'],input='('+source+')',capture_output=True,text=True,encoding='utf-8',timeout=10)
    self.assertEqual(p.returncode,0,p.stderr)
 
 if __name__=='__main__':unittest.main(verbosity=2)

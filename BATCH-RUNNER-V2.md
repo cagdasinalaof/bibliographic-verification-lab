@@ -12,6 +12,12 @@ The 150-case proposal is a **draft awaiting independent review and freeze**. The
 - `checkpoint.json`: stable per-request IDs, attempted states and validated label/confidence only. No raw model text, credentials, hidden gold or external error bodies. The model adapter receives only a copy of its model spec, case ID, rendered prompt and request ID. It never receives gold or the scoring key.
 - `summary.private.json`: status and counts; metrics only after all requested rows have valid or invalid structured responses. Failed, uncertain or pending rows make the batch partial/unscored. All results remain nonpublishable by the runner, even if complete.
 
+## Prospective provenance and evidence retention
+
+The public demonstration can report the SHA-256 of its actual application source; its source commit is null unless established independently. Runtime-reported model and tokenizer revisions are not execution pins. An explicitly approved future evaluation must record and verify the exact source commit, model and tokenizer revisions, settings, dataset/prompt hashes and comparator/parser version before execution; unknown historical values must not be filled from current metadata.
+
+The fixture runner intentionally discards raw model text and error bodies. For a future scientific run, decide on a separately reviewed evidence-retention policy before changing this behaviour: keep only necessary bounded raw response evidence and its integrity digest in an access-controlled private run archive, record redaction/truncation and parser versions, never retain credentials, private reasoning traces or personal records, and publish only approved aggregates. A digest is not a substitute for independently inspectable evidence. No new raw-response retention, scientific protocol approval or real-model adapter is enabled here.
+
 ## Resuming
 
 Re-use the exact manifest and dataset. The runner verifies the manifest and checkpoint shape/identity and rejects changes. Atomic writes, private directory/file modes and exclusive run lock prevent concurrent writes. A normal limited fixture run resumes remaining pending rows. A failed row is not retried automatically; an interrupted in-flight row becomes uncertain, never silently repeated. A hard process crash may leave the lock; inspect the checkpoint before explicit operator cleanup. Local checkpoint validation is structural, not a digital signature: protect the run directory, and use signed or immutable archives later where needed. There is no automatic retry, no external provider call and no automatic upload.
