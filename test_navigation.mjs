@@ -7,7 +7,7 @@ tree=ast.parse(pathlib.Path("app.py").read_text(encoding="utf-8"))
 fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="project_pages_js")
 print(ast.literal_eval(fn.body[-1].value))`],{encoding:'utf8'});
 const code='('+source+');';
-function setup(hash=''){
+function setup(hash='',mobile=true){
  const h={dataset:{},lang:'tr'}, listeners={}, nodes={}; let focus='', scrolled='', historyCalls=0, raf=[];
  class E {
   constructor(id,props={}) {this.id=id;this.dataset=props;this.attrs={};this.textContent=id;this.span={textContent:'Language'};}
@@ -20,7 +20,7 @@ function setup(hash=''){
  nodes['bvl-menu-items'].dataset.bvlLocale='ko';
  const loc={hash,pathname:'/',search:'?example=1'};
  const callbacks={}; const winCallbacks={};
- const ctx={Element:E,document:{documentElement:h,body:{},getElementById:id=>nodes[id],querySelectorAll:s=>s.includes('[data-project-page]')?nav:[],querySelector:s=>s.includes('lab')?nav[0]:null,addEventListener:(name,fn)=>((listeners[name]??=[]).push(fn)),scrollingElement:{scrollTo:()=>{}}},location:loc,history:{pushState:(_a,_b,u)=>{historyCalls++;loc.hash=u.startsWith('#')?u:'';}},window:{scrollY:0,scrollTo:()=>{scrolled='top'},matchMedia:()=>({matches:true}),addEventListener:(k,f)=>{winCallbacks[k]=f;}},addEventListener:(k,f)=>{callbacks[k]=f;},requestAnimationFrame:f=>raf.push(f),MutationObserver:class {constructor(f){this.f=f;} observe(){callbacks.mutation=this.f;}},getComputedStyle:()=>({display:'block'})};
+ const ctx={Element:E,document:{documentElement:h,body:{},getElementById:id=>nodes[id],querySelectorAll:s=>s.includes('[data-project-page]')?nav:[],querySelector:s=>s.includes('aria-current')?nav.find(x=>x.attrs['aria-current']==='page'):s.includes('lab')?nav[0]:null,addEventListener:(name,fn)=>((listeners[name]??=[]).push(fn)),scrollingElement:{scrollTo:()=>{}}},location:loc,history:{pushState:(_a,_b,u)=>{historyCalls++;loc.hash=u.startsWith('#')?u:'';}},window:{scrollY:0,scrollTo:()=>{scrolled='top'},matchMedia:()=>({matches:true}),addEventListener:(k,f)=>{winCallbacks[k]=f;}},addEventListener:(k,f)=>{callbacks[k]=f;},requestAnimationFrame:f=>raf.push(f),MutationObserver:class {constructor(f){this.f=f;} observe(){callbacks.mutation=this.f;}},getComputedStyle:()=>({display:mobile?'block':'none'})};
  vm.runInNewContext(code,ctx)();
  const flush=()=>{for(let i=0;raf.length&&i<20;i++)raf.shift()();assert.equal(raf.length,0);};
  const click=el=>{for(const f of listeners.click??[])f({target:el});flush();};
@@ -37,7 +37,7 @@ t.loc.hash='#bvl-about';t.callbacks.popstate();t.flush();assert.equal(t.h.datase
 for(const lang of ['en','tr','fr','zh-Hans']){t.nodes['bvl-menu-items'].dataset.bvlLocale=lang;t.callbacks.mutation();t.flush();assert.equal(t.h.lang,lang);assert.equal(t.h.dataset.bvlView,'about');}
 t.click(t.nav[0]);assert.equal(t.loc.hash,'');assert.equal(t.scrolled(),'top');
 t.ctx.window.scrollY=300;t.winCallbacks.scroll();assert.equal(t.h.dataset.bvlScrolled,'1');
-t.click(t.nodes['bvl-scroll-top']);assert.equal(t.scrolled(),'top');
+t.click(t.nodes['bvl-scroll-top']);assert.equal(t.scrolled(),'top');assert.equal(t.focus(),'bvl-menu-toggle');
 t.click(t.nodes['bvl-lang-toggle']);// actual language change event uses a native Element
 t.nodes['bvl-menu-toggle'].selectors.push('.bvl-language');
 for(const fn of t.listeners.change??[])fn({target:t.nodes['bvl-menu-toggle']});t.flush();
@@ -47,5 +47,11 @@ for(const [i,name] of ['about','results','dataset','protocol'].entries()){
 }
 t=setup('#bvl-protocol');assert.equal(t.h.dataset.bvlView,'protocol');assert.equal(t.focus(),'bvl-protocol-title');assert.equal(t.calls(),0);
 t=setup('#bvl-unknown');assert.equal(t.h.dataset.bvlView,'lab');
+assert.equal(t.ctx.document.title,'nav-lab | Bibliographic Verification Lab');
+t=setup('#bvl-results',false);assert.equal(t.ctx.document.title,'nav-results | Bibliographic Verification Lab');
+t.click(t.nodes['bvl-scroll-top']);assert.equal(t.scrolled(),'top');assert.equal(t.focus(),'nav-results');assert.equal(t.h.dataset.bvlView,'results');assert.equal(t.loc.hash,'#bvl-results');
+t.nav[2].textContent='Araştırma sonuçları';t.nodes['bvl-menu-items'].dataset.bvlLocale='tr';t.callbacks.mutation();t.flush();
+assert.equal(t.ctx.document.title,'Araştırma sonuçları | Bibliographic Verification Lab');
+t.click(t.nav[0]);assert.equal(t.focus(),'nav-lab');assert.equal(t.ctx.document.title,'nav-lab | Bibliographic Verification Lab');
 console.log('PASS: initial deep links, unknown route, 5 locales, route history, focus, menu exclusivity, Escape, home, no duplicate history.');
 

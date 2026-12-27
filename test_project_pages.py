@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 LANGS=("en","tr","ko","fr","zh")
 NAMES={"PROJECT_PAGES","PROJECT_LOCK","ARCHIVED_RUNS","ARCHIVED_CASES","ARCHIVED_REPEAT",
-       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML"}
+       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY"}
 FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js"}
 
 
@@ -61,3 +61,20 @@ class ProjectPageTests(unittest.TestCase):
                 for section in ("about","results","dataset","protocol"):
                     self.assertIn('id="bvl-'+section+'-page"',guest)
                     self.assertIn('id="bvl-'+section+'-page"',member)
+
+    def test_public_versioned_glossary_and_historical_scope(self):
+        from html import escape
+        render=self.ns["project_pages_html"]
+        for lang in LANGS:
+            title,note,terms=self.ns["METRIC_GLOSSARY_COPY"][lang]
+            guest=render(lang,None,"content")
+            self.assertEqual(guest.count('id="bvl-metrics-glossary"'),1)
+            self.assertEqual(guest.count('id="bvl-glossary-title"'),1)
+            self.assertIn(escape(title,quote=True),guest)
+            self.assertEqual(len(terms),8)
+            for term,definition in terms:
+                self.assertIn("<dt>"+escape(term,quote=True)+"</dt>",guest)
+                self.assertIn("<dd>"+escape(definition,quote=True)+"</dd>",guest)
+            self.assertEqual(guest.count(escape(note,quote=True)),2)
+            self.assertNotIn("data-member-archive=",guest)
+            self.assertNotIn("data-member-view=",guest)
