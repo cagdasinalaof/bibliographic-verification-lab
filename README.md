@@ -1,10 +1,48 @@
 # Bibliographic Verification Lab
 
-**Çağdaş İNAL | Independent research demonstration**
+**Çağdaş İNAL | Independent research · Early-stage research prototype**
 
-[Open the interactive GPU demonstration on Hugging Face](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo)
+[Open the interactive research prototype on Hugging Face](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo)
 
 This educational lab compares selected open-weight language models on the same fictional library catalogue records. It is a transparent illustration of evidence verification and abstention, not a validated benchmark or decision-authority system. It does not contain private research data, books, real personal records, or human-subject responses.
+
+## Research project: Dynamic Decision Authority Between Humans and Artificial Intelligence
+
+**Research question:** When should an AI system make a bounded decision, defer to a human, or ask for independent review of a human decision?
+
+**Confidence is not authority.** A confidence score or agreement between models is not enough to justify acting on uncertain evidence, especially when the consequences are difficult to reverse. Humans and AI may make different mistakes, or both may agree on the same incorrect result. The project examines how independent evidence, uncertainty, error costs, the cost of waiting, reversibility and reviewer capacity can inform decisions about who has authority to act.
+
+### Why this laboratory exists
+
+The Bibliographic Verification Lab is an early-stage research prototype for a deliberately narrow, reproducible civilian use case: checking fictional catalogue metadata. It offers a safe way to explore independent reference checks before moving to more demanding research settings. The app compares candidate records with source evidence using a deterministic reference and the three labels `MATCH`, `REVIEW` and `CONFLICT`. Keeping the reference separate from model prompts makes it possible to measure whether model agreement corresponds to actual correctness.
+
+### Research scope and objectives
+
+- Investigate independent agreement, shared errors, missed conflicts, unnecessary review requests and correction rates rather than merely comparing accuracy.
+- Separate probability of correctness from permission to act; study when an additional independent check or human review may be warranted.
+- Compare multiple model families and capability tiers using identical, appropriately versioned cases and documented settings.
+- Build reproducible synthetic datasets, transparent evaluation protocols and auditable result records, including negative and inconclusive findings.
+- Investigate bidirectional human–AI review in a later, appropriately approved study. Neither human nor AI reviewers are assumed infallible.
+
+### Planned research phases
+
+| Phase | Timing (planned) | Work and evidence |
+| --- | --- | --- |
+| 1 — AI-only evaluation | January–February 2027 | Develop a larger synthetic dataset (initial target 150 cases, subject to design and resources); define independent reference labels; compare model families, repeat tests, record model versions and analyse joint errors. |
+| 2 — Human–AI study | June–July 2027, conditional | Voluntary human participants, informed consent, appropriate independent ethics review and protected study records; compare human and AI decisions and the cost and accuracy of review. |
+| Synthesis and dissemination | Following evaluation | Independent expert scrutiny, analysis of limitations, reproducible aggregate findings, an academic manuscript for independent review and documented source releases. |
+
+These are research plans, not completed studies. Timing and scope depend on funding, model access, ethics review and the findings of earlier phases.
+
+### Expected outputs and contribution
+
+We intend to publish a reproducible evaluation protocol, appropriately shareable synthetic data, source code, aggregate model results and a manuscript for independent academic review. This work may help identify circumstances in which automated agreement is insufficient and decisions should receive further scrutiny. It does not currently establish a validated decision-authority algorithm, a causal safety benefit, human–AI complementarity or a model ranking.
+
+### Responsible research and public access
+
+The prototype contains fictional catalogue records only. The public app is not intended to collect personally identifying information, medical records, private manuscripts or human-subject data. Access to private member workspace functionality is separate and must be authorised; credentials, member data and unpublished research material are excluded from the public code. A future participant study must wait for appropriate independent ethics review and consent. Publication and grant awards are not guaranteed.
+
+[Try the early-stage prototype on Hugging Face](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo) · [Support the research via Manifund](https://manifund.org/projects/dynamic-decision-authority--phase-1-review-reliability-lab) (funding request, not an awarded grant).
 
 ## Features
 - Custom fictional catalogue-pair sandbox, separate from the frozen teaching set: type title, year and page count; compare independent model responses with a deterministic reference. Do not enter private or real-person information.
@@ -225,4 +263,5 @@ Provider-specific accordion sections retain 3 local models, 13 currently selecta
 
 ## 2026-12-26 live UI and gateway update
 
-The [live Space](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo) code is maintained in sync with this repository. This update aligns the header and panels, avoids duplicate navigation on language switches, preserves successful results, and adds sign-in/sign-out, a short-lived server-side session and an admin-only dashboard with users, roles, quotas, session duration, model runs, and separate opt-in aggregate visitor analytics. Daily hosted application quota is 60 attempted API calls per account, not shared across users; six cases per model. Unattempted reservations are returned, and a separate conservative Cloudflare cost guard remains in force. Provider limits still apply independently. NVIDIA Gemma 3 4B and 12B returned HTTP 404 and are temporarily not executable; they are retained transparently as catalogue entries. 17 retired or absent Cloudflare candidates are not executable (12 current candidates remain; their inference availability is not yet universally verified). No paid plan is enabled by this release. Do not enter real records, private data, or API keys in the UI.
+The [live Space](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo) is deployed separately; this section documents the 26 December source release. Newer live changes are verified and then synchronised through source releases. This update aligns the header and panels, avoids duplicate navigation on language switches, preserves successful results, and adds sign-in/sign-out, a short-lived server-side session and an admin-only dashboard with users, roles, quotas, session duration, model runs, and separate opt-in aggregate visitor analytics. Daily hosted application quota is 60 attempted API calls per account, not shared across users; six cases per model. Unattempted reservations are returned, and a separate conservative Cloudflare cost guard remains in force. Provider limits still apply independently. NVIDIA Gemma 3 4B and 12B returned HTTP 404 and are temporarily not executable; they are retained transparently as catalogue entries. 17 retired or absent Cloudflare candidates are not executable (12 current candidates remain; their inference availability is not yet universally verified). No paid plan is enabled by this release. Do not enter real records, private data, or API keys in the UI.
+
