@@ -158,8 +158,11 @@ def export_provenance(directory, commit):
     exact_files(directory, FUTURE + (FUTURE_BUNDLE,))
     line = provenance_line(directory, commit)
     # no overwrite, no historical custom assertions permitted
-    with (directory / FUTURE_PROVENANCE).open('xb') as output:
-        output.write(line)
+    try:
+        with (directory / FUTURE_PROVENANCE).open('xb') as output:
+            output.write(line)
+    except FileExistsError as error:
+        raise ValueError('Provenance export already exists; no overwrite') from error
 
 
 def verify_signature(directory, commit, ref, historical=False):
