@@ -373,3 +373,13 @@ The live prototype now includes supplementary versioned metrics for **new** eval
 - [Model revision candidates](MODEL-PINS-CANDIDATES.md): candidate revisions are not confirmed execution pins. Review and freeze the proposed 150-case dataset, reference key, model/tokenizer revisions, settings and research protocol before conducting a genuine new evaluation. The 150-case study dataset and private gold labels are not published in this repository.
 
 This release does **not** represent a new scientific inference run, a model ranking, completed human-participant research or a validated benchmark. Any protected hosted execution remains subject to legitimate authorisation, provider credit and quota safeguards. Phase 2 remains conditional upon appropriate independent ethics review and consent.
+
+## Public discovery
+
+- [Static research overview](https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html) — accessible, no JavaScript or inference required.
+- [Interactive lab](https://cagdasinal-bibliographic-verification-demo.hf.space/) — separate canonical application URL.
+- [Sitemap](https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/sitemap.xml) — lists the static overview within this path scope.
+- [RSS](https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/rss.xml) — curated public project updates.
+- [LLM summary](https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/llms.txt) and [extended summary](https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/llms-full.txt) — optional machine-readable aids.
+
+The managed Gradio SSR host intercepts conventional root discovery URLs. Use the exact prefixed resource URLs above. Search-engine and AI indexing are not guaranteed.

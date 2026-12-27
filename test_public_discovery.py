@@ -13,6 +13,7 @@ from public_discovery import PublicDiscoveryMiddleware, discovery_app_kwargs, di
 ROOT=Path(__file__).resolve().parent
 ROUTES={'/sitemap.xml':('sitemap.xml','application/xml'),'/llms.txt':('llms.txt','text/plain'),'/llm.txt':('llms.txt','text/plain'),'/llms-full.txt':('llms-full.txt','text/plain'),'/rss.xml':('rss.xml','application/rss+xml'),'/feed.xml':('rss.xml','application/rss+xml')}
 ROUTES.update({"/gradio_api/bvl-discovery"+path:value for path,value in tuple(ROUTES.items())})
+ROUTES["/gradio_api/bvl-discovery/overview.html"]=("overview.html","text/html")
 class PublicDiscoveryTests(unittest.TestCase):
     def test_asgi_exact_paths_without_dependencies(self):
         async def fake(scope,receive,send):
@@ -31,7 +32,10 @@ class PublicDiscoveryTests(unittest.TestCase):
                 self.assertEqual(dict(messages[0]["headers"])[b"content-type"],(kind+"; charset=utf-8").encode())
                 self.assertEqual(messages[1]["body"],(ROOT/filename).read_bytes())
                 self.assertEqual(head[1]["body"],b"")
-        for path,method,kind in (("/private","GET","http"),("/gradio_api/bvl-discovery/private.json","GET","http"),("/rss.xml","POST","http"),("/rss.xml","GET","websocket")):
+                headers=dict(messages[0]["headers"])
+                if filename=="overview.html": self.assertIn(b"default-src",headers[b"content-security-policy"])
+                else: self.assertNotIn(b"content-security-policy",headers)
+        for path,method,kind in (("/private","GET","http"),("/overview.html","GET","http"),("/gradio_api/bvl-discovery/overview.html/more","GET","http"),("/gradio_api/bvl-discovery/overview.html","POST","http"),("/gradio_api/bvl-discovery/private.json","GET","http"),("/rss.xml","POST","http"),("/rss.xml","GET","websocket")):
             self.assertEqual(asyncio.run(request(path,method,kind))[0]["type"],"delegated")
 
     def setUp(self):
@@ -67,13 +71,38 @@ class PublicDiscoveryTests(unittest.TestCase):
     def test_public_xml(self):
         sitemap=ET.parse(ROOT/'sitemap.xml').getroot()
         locations=[e.text for e in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-        self.assertEqual(locations,['https://cagdasinal-bibliographic-verification-demo.hf.space/'])
+        self.assertEqual(locations,['https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html'])
         rss=ET.parse(ROOT/'rss.xml').getroot()
         items=rss.findall('channel/item')
-        self.assertEqual(len(items),8)
+        self.assertEqual(len(items),9)
+        self.assertEqual(items[0].findtext("pubDate"),"Sun, 27 Dec 2026 13:28:37 GMT")
         self.assertEqual(len({e.findtext('guid') for e in items}),len(items))
         for item in items:self.assertEqual(item.findtext('guid'),item.findtext('link'))
         self.assertIn('/rss.xml',discovery_head())
+    def test_public_overview_semantics(self):
+        from html.parser import HTMLParser
+        import json
+        class Parse(HTMLParser):
+            def __init__(self):
+                super().__init__(); self.tags=[]; self.schemas=[]; self.ld=False
+            def handle_starttag(self,tag,attrs):
+                a=dict(attrs); self.tags.append((tag,a)); self.ld=tag=="script" and a.get("type")=="application/ld+json"
+            def handle_data(self,text):
+                if self.ld: self.schemas.append(json.loads(text))
+            def handle_endtag(self,tag):
+                if tag=="script": self.ld=False
+        p=Parse();p.feed((ROOT/"overview.html").read_text(encoding="utf-8"))
+        canon=[a["href"] for t,a in p.tags if t=="link" and a.get("rel")=="canonical"]
+        self.assertEqual(canon,["https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html"])
+        self.assertEqual(sum(t=="h1" for t,a in p.tags),1)
+        self.assertEqual({a.get("lang") for t,a in p.tags if t=="section"},{"en","tr","ko","fr","zh-Hans"})
+        self.assertEqual(len(p.schemas),1)
+        self.assertEqual(p.schemas[0]["url"],canon[0])
+        self.assertEqual(p.schemas[0]["about"]["url"],"https://cagdasinal-bibliographic-verification-demo.hf.space/")
+        self.assertFalse(any(t in {"form","iframe","input"} or (t=="script" and a.get("type")!="application/ld+json") or any(k.startswith("on") for k in a) for t,a in p.tags))
+        self.assertTrue(any(t=="meta" and a.get("name")=="description" for t,a in p.tags))
+        self.assertIn("bvl-discovery-metadata",discovery_head())
+        self.assertIn("bvl-discovery-schema",discovery_head())
     @unittest.skipIf(FastAPI is None,"FastAPI optional fixture not installed")
     def test_gradio_exact_integration(self):
         try: import gradio as gr

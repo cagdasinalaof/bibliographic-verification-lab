@@ -31,3 +31,5 @@ Public documentation and aggregate data are separately licensed; private draft s
 ## Discovery maintenance
 
 The RSS feed is curated by the project maintainer from verified public releases and announcements. It is updated with approved releases, not by monitoring private communications, user sessions, or model outputs.
+
+- [Human-readable public research overview](https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html): Static accessible five-language summary.
