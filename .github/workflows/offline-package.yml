@@ -1,19 +1,6 @@
 name: Offline Python package build and verification
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'offline-package/**'
-      - 'scripts/build_offline_package.py'
-      - 'scripts/verify_offline_package.py'
-      - '.github/workflows/offline-package.yml'
-      - 'benchmark_core.py'
-      - 'benchmark_v2.py'
-      - 'batch_runner_v2.py'
-      - 'test_benchmark_v2.py'
-      - 'test_batch_runner_v2.py'
-      - 'test_parser_properties.py'
-      - 'LICENSE'
+  workflow_call:
   push:
     branches: [main]
   workflow_dispatch:
