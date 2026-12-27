@@ -108,5 +108,14 @@
   ".github/workflows/release-assets.yml",
   "RELEASE-ASSET-SIGNING.md",
   "scripts/release_assets.py",
-  "test_release_assets.py"
+  "test_release_assets.py",
+  ".github/workflows/offline-package.yml",
+  "OFFLINE-PACKAGE.md",
+  "offline-package/README.md",
+  "offline-package/build-requirements.txt",
+  "offline-package/pyproject.toml",
+  "offline-package/src/bvl_offline/__init__.py",
+  "offline-package/src/bvl_offline/cli.py",
+  "scripts/build_offline_package.py",
+  "scripts/verify_offline_package.py"
 ]
