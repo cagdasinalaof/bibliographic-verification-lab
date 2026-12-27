@@ -25,7 +25,7 @@ The Bibliographic Verification Lab is an early-stage research prototype for a de
 
 ### Evaluation architecture
 
-<img src="bvl-evaluation-architecture.svg" alt="Synthetic candidate and evidence records feed independent reference calculation and AI model evaluation; labels are compared and metrics are audited." width="100%" />
+<img src="bvl-evaluation-architecture-gold.svg" alt="Synthetic candidate and evidence records feed independent reference calculation and AI model evaluation; labels are compared and metrics are audited." width="100%" />
 
 The conceptual workflow shows the present synthetic evaluation rather than delegated real-world decision authority. The reference and model prompts remain independent; shared mistakes and missed reviews are measured explicitly.
 
