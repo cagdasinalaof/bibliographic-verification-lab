@@ -297,7 +297,7 @@ class GatewayTests(unittest.TestCase):
     def test_source_wiring(self):
         source=(ROOT/"app.py").read_text(encoding="utf-8")
         for needle in ('with gr.Accordion("NVIDIA NIM','with gr.Accordion("Cloudflare Workers AI',
-                       'with gr.Accordion("Hugging Face hosted API','own_models=gr.CheckboxGroup(choices=MODELS,value=MODELS',
+                       'with gr.Accordion("Hugging Face "+ui_copy(lang)[1]','own_models=gr.CheckboxGroup(choices=MODELS,value=MODELS',
                        'type="password"','analytics_enabled=False'):
             self.assertIn(needle,source)
         tree=ast.parse(source)
