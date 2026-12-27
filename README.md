@@ -29,6 +29,78 @@ The Bibliographic Verification Lab is an early-stage research prototype for a de
 
 The conceptual workflow shows the present synthetic evaluation rather than delegated real-world decision authority. The reference and model prompts remain independent; shared mistakes and missed reviews are measured explicitly.
 
+### Conceptual research map and branch explorer
+
+This English-language concept map was generated with NotebookLM from the public research documentation and reviewed for consistency with the project scope. It separates the pilot, planned phases and intended outputs. It does not represent a theory validated by experimental evidence.
+
+**Confidence is not authority.** GitHub README supports native disclosure controls, not an executable network graph. Expand any of the seven branches below using the disclosure controls (mouse, touch, or keyboard).
+
+<details>
+<summary><strong>Research question and core focus</strong></summary>
+
+- Decision authority: bounded AI decisions, human deferral, or independent review
+- Evidence and uncertainty: error costs, waiting costs, reversibility, and independent evidence
+- Reviewer capacity: factoring human capacity and limitations into decision authority
+
+</details>
+<details>
+<summary><strong>Evidence and reference protocol</strong></summary>
+
+- Fictional catalogue records: narrow, reproducible civilian use case
+- Deterministic reference: kept separate from model prompts to measure actual correctness
+- Evaluation labels: MATCH, REVIEW, and CONFLICT
+
+</details>
+<details>
+<summary><strong>Independent model comparison and shared errors</strong></summary>
+
+- Model evaluation: comparing Qwen2.5-1.5B-Instruct, SmolLM2-1.7B-Instruct, and TinyLlama-1.1B-Chat-v1.0
+- Agreement limitations: consensus does not establish truth or actual correctness
+- Joint-error findings: models sharing identical wrong predictions
+
+</details>
+<details>
+<summary><strong>Pilot limitations and scope</strong></summary>
+
+- Early-stage prototype: not a validated benchmark, decision-authority system, or model ranking
+- Exclusions: no private research data, real personal records, human subjects, funding guarantees, or military applications
+- Observed pilot results: distinguished from planned future research and generalizable findings
+
+</details>
+<details>
+<summary><strong>Phase 1 AI-only evaluation (Jan–Feb 2027)</strong></summary>
+
+- Dataset expansion: initial target of 150 synthetic cases, subject to resources
+- Protocol definition: independent reference labels, version pinning, and repeat tests
+- Error analysis: analyzing joint errors and model family comparisons
+
+</details>
+<details>
+<summary><strong>Phase 2 conditional human–AI study (Jun–Jul 2027)</strong></summary>
+
+- Participant involvement: voluntary human participants with informed consent
+- Ethics and protection: independent ethics review and protected study records
+- Review comparison: comparing human and AI decisions, cost, and review accuracy
+
+</details>
+<details>
+<summary><strong>Planned reproducible outputs</strong></summary>
+
+- Protocols and data: reproducible evaluation protocol and shareable synthetic data
+- Source code and results: source code releases and aggregate model results
+- Academic dissemination: manuscript for independent academic review
+
+</details>
+
+<details>
+<summary>View original NotebookLM visual map (English)</summary>
+
+[![Original conceptual research map: confidence is not authority, with seven expandable branches transcribed in text above.](bvl-conceptual-research-map.png)](bvl-conceptual-research-map.png)
+
+[Open the original map at full resolution](bvl-conceptual-research-map.png).
+
+</details>
+
 ### Research scope and objectives
 
 - Investigate independent agreement, shared errors, missed conflicts, unnecessary review requests and correction rates rather than merely comparing accuracy.
