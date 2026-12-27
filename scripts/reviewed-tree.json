@@ -104,5 +104,9 @@
   "qa/property/README.md",
   "qa/property/metadata.property.mjs",
   "qa/property/package-lock.json",
-  "qa/property/package.json"
+  "qa/property/package.json",
+  ".github/workflows/release-assets.yml",
+  "RELEASE-ASSET-SIGNING.md",
+  "scripts/release_assets.py",
+  "test_release_assets.py"
 ]
