@@ -1274,6 +1274,54 @@ PROTOCOL_COPY={
 }
 
 
+METRIC_GLOSSARY_COPY = {
+ "en": ("Metric glossary · v2.0", "Historical 24-case and 6-case smoke tests are descriptive feasibility records, not an independently validated benchmark or model ranking. Their immutable model revisions and missing measurements were not verified; later candidate revision hashes do not identify the historical runs. The reference comparator is deterministic, not independent human adjudication. No new human or AI results are implied.", [
+  ("MATCH / REVIEW / CONFLICT", "Agreement under the specified fields; missing required evidence with no conflict; or any non-missing conflicting field. A conflict takes precedence over missing fields."),
+  ("Valid, invalid, unscored", "A valid output is an accepted label, not necessarily correct. An invalid completed response is malformed. Unscored quota, transport and incomplete model runs are reported separately, never represented as zero-accuracy runs."),
+  ("Coverage and accuracy", "Coverage = valid labels / expected cases. All-expected accuracy = correct / expected cases for the model being scored; valid-only accuracy = correct / valid labels. The V2 browser supplement excludes failed or partial models from its scored table."),
+  ("Valid agreement and joint error", "Agreement = identical valid labels / cases where both outputs are valid. Joint error given valid agreement = identical wrong valid labels / identical valid labels. Invalid–invalid coincidence is not agreement."),
+  ("Cohen’s kappa", "Chance-adjusted agreement among pairs of valid labels. It can be negative; 1 means perfect agreement; 0 means chance-level agreement. Undefined when the denominator is zero. It is not an accuracy score."),
+  ("Baseline and constant predictor", "A baseline is a reference comparison, not another tested model. Constant and seeded random labels are reported; a constant predictor can produce agreement without evidence of shared reasoning."),
+  ("Confidence and authority", "Stated confidence is the model’s self-reported certainty; it is not correctness or authority. Current public single-label tests do not collect it. JSON confidence and NFC comparator modes are separate opt-in offline protocols."),
+  ("Null and scope", "Null indicates an undefined or unavailable measure, not zero. Metrics are descriptive for the specified synthetic cases; no generalisation or human–AI effectiveness claim follows.")]),
+ "tr": ("Ölçüm sözlüğü · v2.0", "Geçmiş 24 ve 6 vakalık işlevsel denemeler betimleyici uygulanabilirlik kayıtlarıdır; bağımsız doğrulanmış kıyaslama veya model sıralaması değildir. Değişmez model sürümleri ve eksik ölçümler doğrulanmamıştır; sonraki aday sürüm hash'leri geçmiş koşuları tanımlamaz. Referans karşılaştırıcı belirlenimcidir, bağımsız insan değerlendirmesi değildir. Yeni insan veya AI sonucu iddia edilmez.", [
+  ("MATCH / REVIEW / CONFLICT", "Belirtilen alanların kurala göre eşleşmesi; çelişki yokken gerekli kanıtın eksikliği; ya da karşılıklı eksik olmayan herhangi bir alanın çelişkisi. Çelişki eksikliğe önceliklidir."),
+  ("Geçerli, geçersiz, puanlanmamış", "Geçerli çıktı kabul edilen etikettir, mutlaka doğru değildir. Tamamlanmış ama biçimi hatalı yanıt geçersizdir. Kota, bağlantı ve tamamlanmamış model koşuları ayrı raporlanır; sıfır doğruluk olarak gösterilmez."),
+  ("Kapsama ve doğruluk", "Kapsama = geçerli etiket / beklenen vaka. Puanlanan modelde tüm beklenen vaka doğruluğu = doğru / beklenen vaka; yalnız geçerli doğruluk = doğru / geçerli etiket. Tarayıcıdaki V2 ek ölçümü, başarısız veya kısmi modelleri puan tablosu dışında tutar."),
+  ("Geçerli uzlaşı ve ortak hata", "Uzlaşı = aynı geçerli etiket / ikisinin geçerli olduğu vaka. Geçerli uzlaşı koşulunda ortak hata = aynı yanlış geçerli etiket / aynı geçerli etiket. İki geçersiz çıktı uzlaşı sayılmaz."),
+  ("Cohen kappa katsayısı", "İki geçerli etiket arasındaki tesadüfe göre düzeltilmiş uzlaşı. Negatif olabilir; 1 tam uzlaşı, 0 tesadüf düzeyinde uzlaşıdır. Payda sıfırsa tanımsızdır. Doğruluk puanı değildir."),
+  ("Referans temel ve sabit tahmin", "Temel, karşılaştırma için kullanılan referanstır; test edilmiş başka model değildir. Sabit ve tohumlanmış rastgele etiketler raporlanır. Sabit tahmin, ortak muhakeme kanıtı olmadan uzlaşı yaratabilir."),
+  ("Güven ve yetki", "Beyan edilen güven modelin kendi kesinlik ifadesidir; doğruluk veya yetki değildir. Mevcut kamuya açık tek etiketli test bunu toplamaz. JSON güven ve NFC karşılaştırıcı ayrı, isteğe bağlı çevrimdışı protokollerdir."),
+  ("Null ve kapsam", "Null tanımsız veya mevcut olmayan ölçümdür, sıfır değildir. Ölçümler belirtilen kurmaca vakalar için betimleyicidir; genelleme ya da insan–AI etkinliği iddiası doğurmaz.")]),
+ "ko": ("지표 용어집 · v2.0", "기존 24개 및 6개 사례의 스모크 테스트는 설명적 타당성 점검 기록이며 독립적으로 검증된 벤치마크나 모델 순위가 아닙니다. 불변 모델 리비전과 누락 지표는 검증되지 않았으며 이후 후보 리비전 해시는 과거 실행을 식별하지 않습니다. 결정론적 비교기는 독립적인 인간 판정이 아닙니다. 새로운 인간 또는 AI 결과를 주장하지 않습니다.", [
+  ("MATCH / REVIEW / CONFLICT", "지정된 필드의 일치, 충돌이 없으나 필수 증거 누락, 또는 누락되지 않은 필드의 충돌입니다. 충돌이 누락보다 우선합니다."),
+  ("유효, 무효, 미채점", "유효 출력은 허용된 라벨이며 반드시 정답인 것은 아닙니다. 형식이 잘못된 완료 응답은 무효입니다. 할당량·연결 실패와 미완료 모델 실행은 분리하며 정확도 0으로 표시하지 않습니다."),
+  ("커버리지와 정확도", "커버리지 = 유효 라벨 / 예상 사례. 전체 예상 사례 정확도 = 정답 / 예상 사례; 유효 출력 정확도 = 정답 / 유효 라벨. 브라우저 V2 보조 지표는 실패 또는 부분 완료 모델을 채점 표에서 제외합니다."),
+  ("유효 일치와 공동 오류", "일치 = 동일한 유효 라벨 / 두 출력이 유효한 사례. 유효 일치 조건부 공동 오류 = 동일한 유효 오답 라벨 / 동일한 유효 라벨. 두 무효 출력은 일치가 아닙니다."),
+  ("코헨 카파", "유효 라벨 쌍의 우연 일치를 보정한 지표. 음수가 가능하며 1은 완전 일치, 0은 우연 수준입니다. 분모가 0이면 미정의이며 정확도 점수가 아닙니다."),
+  ("기준선과 상수 예측기", "기준선은 비교 기준이지 별도 시험 모델이 아닙니다. 상수 및 시드 기반 무작위 라벨을 기록하며, 상수 예측기는 공동 추론 없이 일치를 만들 수 있습니다."),
+  ("신뢰도와 권한", "표명한 신뢰도는 모델의 자기 보고 확신이며 정답이나 권한이 아닙니다. 현재 공개 단일 라벨 시험은 수집하지 않습니다. JSON 신뢰도 및 NFC 비교기는 별도의 선택적 오프라인 프로토콜입니다."),
+  ("null과 범위", "null은 미정의 또는 이용 불가 지표이며 0이 아닙니다. 지정 합성 사례에 대한 설명적 결과이며 일반화 또는 인간–AI 효과를 주장하지 않습니다.")]),
+ "fr": ("Glossaire des mesures · v2.0", "Les essais historiques de 24 et 6 cas sont des observations descriptives de faisabilité, non un benchmark validé indépendamment ni un classement de modèles. Les révisions immuables et les mesures manquantes n’ont pas été vérifiées ; les empreintes de révisions candidates ultérieures n’identifient pas ces essais. Le comparateur déterministe ne constitue pas une adjudication humaine indépendante. Aucun nouveau résultat humain ou IA n’est revendiqué.", [
+  ("MATCH / REVIEW / CONFLICT", "Accord selon les champs définis ; donnée obligatoire manquante sans conflit ; ou conflit entre deux valeurs présentes. Le conflit prime sur l’absence."),
+  ("Valide, invalide, non noté", "Une sortie valide porte une étiquette autorisée, pas nécessairement correcte. Une réponse achevée mal formée est invalide. Les quotas, échecs de connexion et essais incomplets sont séparés, jamais traités comme une exactitude nulle."),
+  ("Couverture et exactitude", "Couverture = étiquettes valides / cas prévus. Exactitude sur tous les cas prévus = corrects / cas prévus ; exactitude conditionnelle = corrects / étiquettes valides. Le supplément V2 du navigateur exclut les modèles incomplets ou en échec du tableau noté."),
+  ("Accord valide et erreur conjointe", "Accord = étiquettes valides identiques / cas ayant deux sorties valides. Erreur conjointe conditionnelle = mêmes étiquettes valides erronées / accords valides. Deux sorties invalides ne constituent pas un accord."),
+  ("Kappa de Cohen", "Accord corrigé du hasard pour les paires valides. Peut être négatif ; 1 signifie l’accord parfait, 0 le niveau du hasard. Indéfini si le dénominateur est nul. Ce n’est pas une mesure d’exactitude."),
+  ("Référence et prédicteur constant", "Une référence sert à la comparaison, ce n’est pas un modèle testé. Les étiquettes constantes et aléatoires à graine fixée sont rapportées ; un prédicteur constant peut créer un accord sans preuve de raisonnement partagé."),
+  ("Confiance et autorité", "La confiance déclarée est la certitude auto-évaluée du modèle ; elle ne confère ni exactitude ni autorité. Le test public à une étiquette ne la collecte pas. La confiance JSON et le comparateur NFC sont des protocoles hors ligne distincts et optionnels."),
+  ("Null et portée", "Null indique une mesure indéfinie ou indisponible, et non zéro. Ces résultats décrivent uniquement les cas synthétiques spécifiés ; aucune généralisation ni efficacité humain–IA n’est établie.")]),
+ "zh": ("指标术语表 · v2.0", "历史 24 个与 6 个案例冒烟测试是描述性可行性记录，并非经过独立验证的基准或模型排名。不可变模型版本及缺失指标未经核实；之后的候选版本哈希不能识别历史运行。确定性参考比较器并非独立人工裁决。不声称有新的人类或 AI 结果。", [
+  ("MATCH / REVIEW / CONFLICT", "指定字段按规则一致；无冲突但缺少必需证据；或任一对应非缺失字段冲突。冲突优先于缺失。"),
+  ("有效、无效、未评分", "有效输出是允许的标签，不一定正确。已完成但格式错误的输出为无效。额度、传输失败以及未完成模型运行单独报告，不作为零准确率。"),
+  ("覆盖率与准确率", "覆盖率 = 有效标签 / 预期案例。全预期案例准确率 = 正确 / 预期案例；仅有效准确率 = 正确 / 有效标签。浏览器 V2 补充指标将失败或部分完成模型排除在评分表外。"),
+  ("有效一致与共同错误", "一致 = 相同有效标签 / 两者均有效的案例。有效一致条件下共同错误 = 相同的错误有效标签 / 相同有效标签。两个无效输出不算一致。"),
+  ("Cohen’s kappa", "针对有效标签对的机会一致校正指标。可能为负值；1 为完全一致，0 为机会水平。分母为零时未定义。不是准确率。"),
+  ("基线与恒定预测器", "基线用于比较，并非另一已测试模型。报告恒定标签和固定种子随机标签；恒定预测器可能产生一致而无法证明共同推理。"),
+  ("置信度与权威", "声明的置信度是模型自评的确定性，不是正确性或权威。当前公开单标签测试不收集置信度。JSON 置信度和 NFC 比较器是单独可选的离线协议。"),
+  ("null 与范围", "null 表示未定义或不可用，不是零。指标仅描述指定合成案例，不能推出广泛适用性或人机协作效果。")])
+}
+
 PROJECT_LOCK={'en': ('Members only', 'Sign in using the laboratory account to access detailed results and the dataset manager. Public summaries remain visible.'), 'tr': ('Yalnızca üyeler', 'Ayrıntılı sonuçlar ve veri seti yöneticisi için laboratuvar hesabınızla giriş yapın. Kamuya açık özetler görünür kalır.'), 'ko': ('회원 전용', '상세 결과와 데이터셋 관리자에 접근하려면 실험실 계정으로 로그인하세요. 공개 요약은 계속 볼 수 있습니다.'), 'fr': ('Réservé aux membres', 'Connectez-vous avec votre compte du laboratoire pour accéder aux résultats détaillés et au gestionnaire de données. Les résumés publics restent visibles.'), 'zh': ('仅限会员', '请使用实验室账户登录以查看详细结果和数据集管理器。公开摘要仍然可见。')}
 # Public conceptual research graph; localised static text, native details controls.
 # No member data, model calls, executable JavaScript, or external dependencies.
@@ -1294,6 +1342,8 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     result_rows=[(d,p+" · "+m,n,v,k,i) for d,p,m,n,v,k,i in ARCHIVED_RUNS]
     detail_rows=[(p,case,truth,pred,c["yes"] if ok else c["no"]) for p,case,truth,pred,ok in ARCHIVED_CASES]
     results='<p class="bvl-project-lede">'+e(c['rintro'])+'</p>'+table(c['rcols'],result_rows)+'<p>'+e(c['pair'])+'</p>'
+    glossary_title,archive_note,glossary_pairs=METRIC_GLOSSARY_COPY.get(lang,METRIC_GLOSSARY_COPY["en"])
+    results+='<p class="bvl-project-lede">'+e(archive_note)+'</p>'
     if member_key:
         archive=json.dumps({"dataset":"public-synthetic-v1.0","status":"illustrative historical smoke tests; null=not separately verified","summary_columns":["date","provider","model","cases","valid_labels","correct","invalid_labels"],"summary":ARCHIVED_RUNS,"case_columns":["provider","case","reference","prediction","correct"],"provider_cases":ARCHIVED_CASES,"separate_repeat":ARCHIVED_REPEAT},ensure_ascii=False)
         results+='<h2>'+e(c["detail"])+'</h2>'+table(c["dcols"],detail_rows)+'<div class="bvl-project-links" data-member-archive="'+e(archive)+'"><button type="button" class="bvl-archive-download" data-format="csv">'+e(c["csv"])+'</button><button type="button" class="bvl-archive-download" data-format="json">'+e(c["json"])+'</button></div>'
@@ -1305,6 +1355,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
         ds_content='<div data-member-suspended="'+e(suspended_key)+'" role="status">'+lock_html+'</div>'
     protocol_copy=PROTOCOL_COPY.get(lang,PROTOCOL_COPY["en"])
     protocol=''.join('<section><h2>'+e(protocol_copy[i])+'</h2><p>'+e(protocol_copy[i+1])+'</p></section>' for i in (2,4,6,8))
+    protocol+='<section id="bvl-metrics-glossary" aria-labelledby="bvl-glossary-title"><h2 id="bvl-glossary-title">'+e(glossary_title)+'</h2><dl>'+''.join('<dt>'+e(term)+'</dt><dd>'+e(definition)+'</dd>' for term,definition in glossary_pairs)+'</dl></section><p>'+e(archive_note)+'</p>'
     filters='<div class="bvl-archive-filters"><label>'+e(protocol_copy[10])+'<select data-archive-date><option value="">'+e(protocol_copy[12])+'</option>'+''.join('<option>'+e(x)+'</option>' for x in sorted(set(r[0] for r in ARCHIVED_RUNS)))+'</select></label><label>'+e(protocol_copy[11])+'<select data-archive-model multiple size="3">'+''.join('<option>'+e(r[1]+" · "+r[2])+'</option>' for r in ARCHIVED_RUNS)+'</select></label><button type="button" data-archive-clear>'+e(protocol_copy[13])+'</button><p role="status" data-archive-empty hidden>'+e(protocol_copy[14])+'</p></div>'
     results=results.replace('<div class="bvl-archive-scroll"',filters+'<div data-archive-summary class="bvl-archive-scroll"',1)
     home,menu={"en":("Laboratory","Menu"),"tr":("Laboratuvar","Menü"),"ko":("실험실","메뉴"),"fr":("Laboratoire","Menu"),"zh":("实验室","菜单")}.get(lang,("Laboratory","Menu"))
@@ -1340,7 +1391,7 @@ def project_pages_js():
         const select=(view)=>{
            html.dataset.bvlView=view;
            for(const b of document.querySelectorAll('#bvl-menu-items [data-project-page]')){
-              if(b.dataset.projectPage===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+              if(b.dataset.projectPage===view){b.setAttribute('aria-current','page');const label=b.textContent.trim();if(label)document.title=label+' | Bibliographic Verification Lab';}else b.removeAttribute('aria-current');
            }
         };
         const refresh=()=>{
@@ -1357,11 +1408,12 @@ def project_pages_js():
         refresh();
         const scrollStatus=()=>{html.dataset.bvlScrolled=(window.scrollY>220||document.documentElement.scrollTop>220)?'1':'0';};
         const toTop=()=>{window.scrollTo({top:0,behavior:'instant'});document.scrollingElement?.scrollTo({top:0,behavior:'instant'});};
+        const focusHeader=()=>{const trigger=document.getElementById('bvl-menu-toggle');if(trigger && getComputedStyle(trigger).display!=='none'){trigger.focus({preventScroll:true});return;}document.querySelector('#bvl-menu-items [aria-current="page"]')?.focus({preventScroll:true});};
         function showRoute(view){
           select(views.has(view)?view:'lab');
           html.dataset.bvlMenu='0';html.dataset.bvlLang='0';refresh();
           requestAnimationFrame(()=>{
-            if(html.dataset.bvlView==='lab'){const trigger=document.getElementById('bvl-menu-toggle');if(trigger && getComputedStyle(trigger).display!=='none')trigger.focus({preventScroll:true});else document.querySelector('[data-project-page="lab"]')?.focus({preventScroll:true});toTop();return;}
+            if(html.dataset.bvlView==='lab'){focusHeader();toTop();return;}
             const heading=document.getElementById('bvl-'+html.dataset.bvlView+'-title');
             heading?.setAttribute('tabindex','-1');
             heading?.focus({preventScroll:true});
@@ -1374,7 +1426,7 @@ def project_pages_js():
         window.addEventListener('scroll',scrollStatus,{passive:true});scrollStatus();
         document.addEventListener('click',event=>{
            const e=event.target instanceof Element?event.target:null;
-           if(e?.closest('#bvl-scroll-top')){toTop();return;}
+           if(e?.closest('#bvl-scroll-top')){html.dataset.bvlMenu='0';html.dataset.bvlLang='0';refresh();toTop();focusHeader();return;}
            if(e?.closest('#bvl-menu-toggle')){html.dataset.bvlMenu=html.dataset.bvlMenu==='1'?'0':'1';html.dataset.bvlLang='0';refresh();}
            if(e?.closest('#bvl-lang-toggle')){html.dataset.bvlLang=html.dataset.bvlLang==='1'?'0':'1';html.dataset.bvlMenu='0';refresh();}
         });
@@ -1504,6 +1556,10 @@ def dataset_storage_result_js():
 
 ACADEMIC_CSS += """
 /* Header navigation and full-page, keyboard-accessible project views. */
+.gradio-container #bvl-metrics-glossary dl{margin:12px 0 20px}
+.gradio-container #bvl-metrics-glossary dt{font-weight:700;margin:16px 0 3px;color:var(--bvl-ink)}
+.gradio-container #bvl-metrics-glossary dd{margin:0 0 10px;line-height:1.65;overflow-wrap:anywhere;color:var(--bvl-ink)}
+
 .gradio-container .bvl-masthead {flex-wrap:wrap}
 .gradio-container .bvl-project-buttons {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-inline-start:clamp(34px,6vw,116px)}
 .gradio-container .bvl-project-open,.gradio-container .bvl-project-back,.gradio-container .bvl-archive-download {display:inline-flex;align-items:center;justify-content:center;width:auto!important;padding:8px 16px;border:1px solid var(--bvl-line);border-radius:7px;background:var(--bvl-bg);color:var(--bvl-ink);font:inherit;font-size:.9rem;font-weight:700;line-height:1.4;cursor:pointer;min-height:40px;box-sizing:border-box}
