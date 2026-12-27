@@ -72,3 +72,10 @@ jobs:
             echo "::endgroup::"
           done
           exit "$status"
+      - name: Install locked property-test dependencies (test-only)
+        working-directory: qa/property
+        run: npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+      - name: Run bounded generated metadata properties
+        shell: bash
+        run: |
+          env -i PATH="$PATH" HOME="$HOME" node --import='data:text/javascript,globalThis.fetch=async()=>{throw new Error("Unexpected network access in offline CI")}' qa/property/metadata.property.mjs

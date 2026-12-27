@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 LANGS=("en","tr","ko","fr","zh")
 NAMES={"PROJECT_PAGES","PROJECT_LOCK","ARCHIVED_RUNS","ARCHIVED_CASES","ARCHIVED_REPEAT",
-       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY","PUBLIC_BUDGET_BREAKDOWN_CENTS","PUBLIC_BUDGET_BREAKDOWN_COPY","PUBLIC_INFOGRAPHIC_COPY","PUBLIC_INFOGRAPHIC_SECONDARY_COPY","PUBLIC_QUALITY_COPY","PUBLIC_QUALITY_LINKS"}
-FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html","public_budget_breakdown_html","public_globe_motion_html","public_infographic_html","public_quality_html"}
+       "DATASET_COPY","DATASET_STORAGE_COPY","DATASET_FIELDS","PROTOCOL_COPY","BVL_MINDMAP_HTML","METRIC_GLOSSARY_COPY","PUBLIC_BUDGET_COPY","PUBLIC_BUDGET_BREAKDOWN_CENTS","PUBLIC_BUDGET_BREAKDOWN_COPY","PUBLIC_INFOGRAPHIC_COPY","PUBLIC_INFOGRAPHIC_SECONDARY_COPY","PUBLIC_QUALITY_COPY","PUBLIC_QUALITY_LINKS","AUTHOR_MOTIVATION_COPY"}
+FUNCTIONS={"dataset_manager_html","project_pages_html","project_pages_js","public_budget_html","public_budget_breakdown_html","public_globe_motion_html","public_infographic_html","public_quality_html","public_author_motivation_html"}
 
 
 class ProjectPageTests(unittest.TestCase):
@@ -245,6 +245,22 @@ class ProjectPageTests(unittest.TestCase):
         self.assertIn("html[data-bvl-globe-paused=",source)
         self.assertIn("html[data-bvl-map-paused=",source)
         self.assertIn("budgetDisclosureIntent",source)
+
+    def test_author_motivation_is_attributed_and_precedes_infographic(self):
+        for lang in LANGS:
+            c=self.ns["AUTHOR_MOTIVATION_COPY"][lang]
+            fragment=self.ns["public_author_motivation_html"](lang)
+            self.assertIn('id="bvl-author-motivation-title"',fragment)
+            self.assertIn("Çağdaş İNAL",fragment)
+            self.assertEqual(fragment.count("https://www.cagdasinal.com.tr/"),1)
+            self.assertEqual(fragment.count("<p>"),3)
+            full=self.ns["project_pages_html"](lang,None,"content")
+            self.assertEqual(full.count('id="bvl-author-motivation"'),1)
+            self.assertLess(full.index('id="bvl-author-motivation"'),full.index('id="bvl-infographic"'))
+            self.assertGreater(len(c[2]),60)
+        self.assertIn("I want to understand how dependent people are becoming",self.ns["AUTHOR_MOTIVATION_COPY"]["en"][2])
+        self.assertEqual(self.ns["AUTHOR_MOTIVATION_COPY"]["tr"][2:5],('Günümüzde insanların yapay zekâya ne kadar bağımlı hâle geleceğini ve bu bağımlılığın ne kadar doğru olduğunu anlamak istiyorum. Yapay zekâ veriyi bizden daha hızlı işleyebiliyor. Peki doğru işleyebiliyor mu? Bugün yanlış görünen bir kararın beş hamle ya da beş ay sonra doğru bir sonuca ulaşabileceğini öngörebiliyor mu?', 'Bir satranç oyunu gibi düşünelim. O an yanlış görünen bir hamle, sonraki on hamleyi düşündüğümüzde doğru bir karar olabilir. Ekonomide, piyasa koşullarında veya hava koşullarına bağlı kararlarımızda da benzer bir durum söz konusu. Yapay zekâ mevcut veriler üzerinden bir kararı yanlış değerlendirebilirken, insan geçmiş deneyimlerinden ve değişen koşullardan hareketle farklı bir sonuca ulaşabilir. Elbette insan da yanılabilir.', 'Benim araştırmak istediğim nokta tam olarak burada başlıyor: İnsan faktörünü tamamen devreden çıkarıp kontrolü yapay zekâya bırakmak ne kadar doğru ve etik? İnsan, yapay zekânın kararına nerede dur demeli? Yapay zekâ da insanın hatalı kararını hangi koşullarda sorgulamalı?'))
+        self.assertIn("And under what circumstances should AI question a human decision?",self.ns["AUTHOR_MOTIVATION_COPY"]["en"][4])
 
     def test_public_quality_evidence_is_collapsed_and_scoped(self):
         for lang in LANGS:
