@@ -29,13 +29,30 @@ async function authenticate(request,env){
 const SESSION_MS=30*60*1000;
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 async function tokenHash(token){return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token))))}
+// Separate secret solely for per-session admin credential binding; never exposed.
+async function adminSessionBinding(env,sessionId){
+ const key=env.LAB_SESSION_BINDING_KEY;
+ if(typeof key!=="string"||!(/^[a-f0-9]{64}$/i.test(key))||
+    typeof env.LAB_ACCESS_PASSWORD!=="string"||env.LAB_ACCESS_PASSWORD.length<8)return null;
+ const enc=new TextEncoder();
+ const raw=Uint8Array.from(key.match(/../g),v=>parseInt(v,16));
+ const signingKey=await crypto.subtle.importKey("raw",raw,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ return hex(new Uint8Array(await crypto.subtle.sign("HMAC",signingKey,
+   enc.encode("bvl-admin-session-binding-v1\0"+sessionId+"\0"+env.LAB_ACCESS_PASSWORD))));
+}
 async function sessionAuth(request,env){
  const header=request.headers.get("Authorization")||"";
  if(!/^Bearer [a-f0-9]{64}$/.test(header)||!env.DB)return {status:401};
  const hash=await tokenHash(header.slice(7)), now=new Date().toISOString();
  const row=await env.DB.prepare("SELECT session_id,username,signed_in,expires,last_seen FROM operator_sessions WHERE token_hash=?1 AND signed_out IS NULL AND expires>?2").bind(hash,now).first();
  if(!row)return {status:401};
- if(row.username!=="admin"){
+ if(row.username==="admin"){
+  const current=await adminSessionBinding(env,row.session_id);
+  if(!current)return {status:401};
+  const binding=await env.DB.prepare("SELECT binding_digest FROM admin_session_bindings WHERE session_id=?1").bind(row.session_id).first();
+  // Legacy admin bearers without an epoch binding fail closed; re-login required.
+  if(!binding||!(await fixedEqual(binding.binding_digest,current)))return {status:401};
+ }else{
   const g=await env.DB.prepare("SELECT username,salt FROM guest_access WHERE username=?1 AND revoked=0 AND expires>?2").bind(row.username,now).first();
   if(!g?.salt)return {status:401};
   // Bind each guest bearer to its credential epoch on every session route.
@@ -113,14 +130,18 @@ async function sessionRoute(path,request,env){
   const now=new Date(), signed_in=now.toISOString(), expires=new Date(now.getTime()+SESSION_MS).toISOString();
   const token=hex(crypto.getRandomValues(new Uint8Array(32))), hash=await tokenHash(token), session_id=crypto.randomUUID();
   const datasetOwner=await tokenHash("bvl-member-dataset-v1:"+auth.username+(auth.username==="admin"?"":"\0"+auth.guestSalt));
+  const adminBinding=auth.username==="admin"?await adminSessionBinding(env,session_id):null;
+  if(auth.username==="admin"&&!adminBinding)return reply({error:"session_unavailable"},503);
   // Limited operational records. Expired sessions are closed at their last observed activity, not claimed as actual logout.
   await env.DB.batch([
    env.DB.prepare("UPDATE operator_sessions SET signed_out=last_seen,end_reason='expired' WHERE signed_out IS NULL AND expires<=?1").bind(signed_in),
    env.DB.prepare("DELETE FROM operator_session_runs WHERE created<?1").bind(new Date(now.getTime()-30*86400000).toISOString()),
    env.DB.prepare("DELETE FROM operator_sessions WHERE signed_in<?1").bind(new Date(now.getTime()-30*86400000).toISOString()),
+   env.DB.prepare("DELETE FROM admin_session_bindings WHERE created_at<?1").bind(new Date(now.getTime()-30*86400000).toISOString()),
    env.DB.prepare("INSERT INTO operator_sessions(token_hash,session_id,username,signed_in,expires,last_seen) VALUES(?1,?2,?3,?4,?5,?4)").bind(hash,session_id,auth.username,signed_in,expires),
    env.DB.prepare("DELETE FROM member_dataset_sessions WHERE created_at<?1").bind(new Date(now.getTime()-30*86400000).toISOString()),
-   env.DB.prepare("INSERT INTO member_dataset_sessions(session_id,owner_key,created_at) VALUES(?1,?2,?3)").bind(session_id,datasetOwner,signed_in)
+   env.DB.prepare("INSERT INTO member_dataset_sessions(session_id,owner_key,created_at) VALUES(?1,?2,?3)").bind(session_id,datasetOwner,signed_in),
+   ...(adminBinding?[env.DB.prepare("INSERT INTO admin_session_bindings(session_id,binding_digest,created_at) VALUES(?1,?2,?3)").bind(session_id,adminBinding,signed_in)]:[])
   ]);
   return reply({username:auth.username,signed_in,expires,token,remaining_daily_calls:await remaining(env,auth.username)});
  }
@@ -227,7 +248,7 @@ function cfError(e){
  if(/timeout/i.test(msg))return "provider_http_408";
  return "provider_call_failed";
 }
-function activeSecrets(env){return [env.NVIDIA_API_KEY,env.LAB_ACCESS_PASSWORD].filter(s=>typeof s==="string"&&s.length>=8)}
+function activeSecrets(env){return [env.NVIDIA_API_KEY,env.LAB_ACCESS_PASSWORD,env.LAB_SESSION_BINDING_KEY].filter(s=>typeof s==="string"&&s.length>=8)}
 function safeRaw(v,env){if(typeof v!=="string")return "";let raw=v;for(const s of activeSecrets(env))raw=raw.split(s).join("[redacted]");return raw.slice(0,4000).trim()}
 function safeReportedModel(v,env,requested){return typeof v==="string"&&v.length<=200&&(v===requested||NVA.has(v)||CF_CURRENT.has(v))&&!activeSecrets(env).some(s=>v.includes(s))?v:null}
 function safeUsage(v){if(!v||typeof v!=="object")return null;const out={};for(const k of ["prompt_tokens","completion_tokens","total_tokens"])if(Number.isSafeInteger(v[k])&&v[k]>=0&&v[k]<=10000000)out[k]=v[k];return out}

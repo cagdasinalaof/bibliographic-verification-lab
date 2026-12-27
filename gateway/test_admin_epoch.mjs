@@ -1,0 +1,48 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+const D1={prepare(sql){return {async all(){return {results:db.prepare(sql).all()}},bind(...p){return {async first(){return db.prepare(sql).get(...p)},async run(){return db.prepare(sql).run(...p)},async all(){return {results:db.prepare(sql).all(...p)}}}}}},async batch(items){db.exec('BEGIN');try{for(const item of items)await item.run();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
+let unexpected=0;globalThis.fetch=async()=>{unexpected++;throw Error('forbidden')};
+const env={DB:D1,LAB_ACCESS_PASSWORD:'synthetic-admin-old-credential',LAB_SESSION_BINDING_KEY:'a'.repeat(64),AI:{async run(){unexpected++;throw Error('forbidden')}}};
+const request=(path,auth,body={})=>worker.fetch(new Request('https://fixture.invalid/v1/session/'+path,{method:'POST',headers:{Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);
+const basic=(username,password)=>'Basic '+Buffer.from(username+':'+password).toString('base64');
+const login=async (username,password)=>{const r=await request('login',basic(username,password));assert.equal(r.status,200);return 'Bearer '+(await r.json()).token};
+const hash=async(s)=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('hex');
+const guest='fixture-guest', guestPassword='synthetic-guest-credential', salt='synthetic-salt';
+db.prepare('INSERT INTO guest_access(username,salt,password_hash,expires,max_calls) VALUES(?,?,?,?,6)').run(guest,salt,await hash(salt+'\0'+guestPassword),new Date(Date.now()+3600000).toISOString());
+const guestBearer=await login(guest,guestPassword);
+const oldBasic=basic('admin',env.LAB_ACCESS_PASSWORD);
+const oldBearer=await login('admin',env.LAB_ACCESS_PASSWORD);
+const otherBearer=await login('admin',env.LAB_ACCESS_PASSWORD);
+const bindings=db.prepare('SELECT binding_digest FROM admin_session_bindings').all();
+assert.equal(bindings.length,2);assert.notEqual(bindings[0].binding_digest,bindings[1].binding_digest);
+assert.equal((await request('status',oldBearer)).status,200);
+const row=['S1','Fictional Record','2020','10','Fictional Record','2020','10'];
+assert.equal((await request('datasets/save',oldBearer,{synthetic_only:true,records:[row]})).status,200);
+// Missing migration binding must deny legacy bearer, not guest.
+db.prepare('DELETE FROM admin_session_bindings WHERE session_id=(SELECT session_id FROM operator_sessions WHERE token_hash=?)').run(await hash(otherBearer.slice(7)));
+assert.equal((await request('status',otherBearer)).status,401);
+env.LAB_ACCESS_PASSWORD='synthetic-admin-new-credential';
+for(const route of ['status','local','records','admin-dashboard','datasets/load','datasets/delete','logout']){
+ assert.equal((await request(route,oldBearer)).status,401);
+}
+assert.equal((await request('login',oldBasic)).status,401);
+const current=await login('admin',env.LAB_ACCESS_PASSWORD);
+assert.equal((await request('status',current)).status,200);
+assert.deepEqual((await (await request('datasets/load',current)).json()).records,[row]);
+assert.equal((await request('status',guestBearer)).status,200);
+env.LAB_SESSION_BINDING_KEY='b'.repeat(64);
+assert.equal((await request('status',current)).status,401);
+const afterKeyRotation=await login('admin',env.LAB_ACCESS_PASSWORD);
+assert.equal((await request('status',afterKeyRotation)).status,200);
+const key=env.LAB_SESSION_BINDING_KEY;delete env.LAB_SESSION_BINDING_KEY;
+assert.equal((await request('status',afterKeyRotation)).status,401);
+assert.equal((await request('login',basic('admin',env.LAB_ACCESS_PASSWORD))).status,503);
+assert.equal((await request('status',guestBearer)).status,200);
+env.LAB_SESSION_BINDING_KEY=key;
+const dbText=JSON.stringify(db.prepare('SELECT * FROM admin_session_bindings').all());
+for(const value of [key,env.LAB_ACCESS_PASSWORD,oldBearer.slice(7),afterKeyRotation.slice(7)])assert(!dbText.includes(value));
+assert.equal(unexpected,0);
+console.log('PASS admin epoch: rotation invalidates old bearer; isolated new sessions, guest continuity, own dataset continuity, legacy fail-closed, binding-key rotation/missing key, redacted stored values and zero provider calls');

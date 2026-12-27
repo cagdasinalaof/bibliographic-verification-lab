@@ -10,7 +10,7 @@ const D1={prepare(sql){return {async all(){return {results:db.prepare(sql).all()
 }}}},async batch(items){for(const item of items)await item.run()}};
 
 let calls=0,fail=false;
-const env={DB:D1,LAB_ACCESS_PASSWORD:'TestPassword89!',NVIDIA_API_KEY:'fake-nvidia-key',CF_FREE_ENABLED:'true',AI:{async run(){calls++;if(fail)throw Error('simulated failure');return {response:'MATCH'}}}};
+const env={DB:D1,LAB_SESSION_BINDING_KEY:'a'.repeat(64),LAB_ACCESS_PASSWORD:'TestPassword89!',NVIDIA_API_KEY:'fake-nvidia-key',CF_FREE_ENABLED:'true',AI:{async run(){calls++;if(fail)throw Error('simulated failure');return {response:'MATCH'}}}};
 globalThis.fetch=async()=>{calls++;return fail?new Response('',{status:429}):new Response(JSON.stringify({choices:[{message:{content:'MATCH'}}]}))};
 const req=(path,auth,body={})=>worker.fetch(new Request('https://lab.example/v1/'+path,{method:'POST',headers:{Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);
 const basic='Basic '+Buffer.from('admin:'+env.LAB_ACCESS_PASSWORD).toString('base64');

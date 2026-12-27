@@ -8,7 +8,7 @@ const D1={prepare(sql){return {async all(){return {results:db.prepare(sql).all()
 }}}},async batch(items){for(const item of items)await item.run()}};
 const fakeKey='fixture-fake-provider-KEY-example';
 const fakePassword='fixture-fake-admin-password';
-const env={DB:D1,LAB_ACCESS_PASSWORD:fakePassword,NVIDIA_API_KEY:fakeKey,CF_FREE_ENABLED:'false'};
+const env={DB:D1,LAB_SESSION_BINDING_KEY:'a'.repeat(64),LAB_ACCESS_PASSWORD:fakePassword,NVIDIA_API_KEY:fakeKey,CF_FREE_ENABLED:'false'};
 let mockCalls=0;
 globalThis.fetch=async()=>{mockCalls++;
  const content=mockCalls===1?fakeKey:mockCalls===2?'X'.repeat(3990)+fakeKey:'MATCH';

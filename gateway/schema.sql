@@ -33,3 +33,11 @@ CREATE TABLE IF NOT EXISTS member_dataset_sessions (
  created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS member_dataset_sessions_created ON member_dataset_sessions(created_at);
+
+-- Additive migration: no existing dataset or session row is modified.
+CREATE TABLE IF NOT EXISTS admin_session_bindings (
+ session_id TEXT PRIMARY KEY NOT NULL,
+ binding_digest TEXT NOT NULL,
+ created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS admin_session_bindings_created ON admin_session_bindings(created_at);
