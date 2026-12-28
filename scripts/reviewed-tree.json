@@ -120,5 +120,7 @@
   "scripts/verify_offline_package.py",
   ".github/workflows/pypi-publish.yml",
   "test_pypi_publish.py",
-  "PYPI-PUBLICATION.md"
+  "PYPI-PUBLICATION.md",
+  ".github/workflows/beta1-rebuild-provenance.yml",
+  "test_research_support_snapshot.py"
 ]
