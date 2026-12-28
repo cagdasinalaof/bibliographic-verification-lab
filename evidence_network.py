@@ -1,6 +1,7 @@
 """Original conceptual wireframe: no external assets, scripts, telemetry or real data."""
 from html import escape
 from globe_geometry import world_groups
+from bvl_globe import globe_html
 from math import sin,cos,sqrt,pi,atan2
 
 COPY={
@@ -97,4 +98,4 @@ def evidence_network_html(lang,title=None,intro=None):
       <div class="bvn-copy"><span class="bvn-eyebrow">{eyebrow}</span><h1>{main_title}</h1><span class="bvn-author">Çağdaş İNAL</span><p>{main_intro}</p>
       <ul class="bvn-legend"><li><span class="bvn-key bvn-key-record" aria-hidden="true"></span>{records}</li><li><span class="bvn-key bvn-key-model" aria-hidden="true"></span>{models}</li><li><span class="bvn-key bvn-key-reference" aria-hidden="true"></span>{reference}</li><li><span class="bvn-key bvn-key-review" aria-hidden="true"></span>{review}</li></ul>
       <p class="bvn-disclaimer">{note}</p></div>
-      <div class="bvn-visual">{evidence_svg(lang)}</div></section>'''
+      <div class="bvn-visual">{evidence_svg(lang)}{globe_html(lang)}</div></section>'''

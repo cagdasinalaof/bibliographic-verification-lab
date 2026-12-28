@@ -122,5 +122,19 @@
   "test_pypi_publish.py",
   "PYPI-PUBLICATION.md",
   ".github/workflows/beta1-rebuild-provenance.yml",
-  "test_research_support_snapshot.py"
+  "test_research_support_snapshot.py",
+  "bvl_globe.py",
+  "inal_globe/LICENSE-d3-array.txt",
+  "inal_globe/LICENSE-d3-geo.txt",
+  "inal_globe/LICENSE-topojson-client.txt",
+  "inal_globe/LICENSE-world-atlas.txt",
+  "inal_globe/NOTICE.md",
+  "inal_globe/d3-array.min.js",
+  "inal_globe/d3-geo.min.js",
+  "inal_globe/globe.css",
+  "inal_globe/globe.js",
+  "inal_globe/topojson-client.min.js",
+  "inal_globe/world-atlas.js",
+  "test_globe.mjs",
+  "test_globe.py"
 ]
