@@ -140,5 +140,6 @@
   "inal_globe/topojson-client.min.js",
   "inal_globe/world-atlas.js",
   "test_globe.mjs",
-  "test_globe.py"
+  "test_globe.py",
+  "requirements-ci-discovery.txt"
 ]
