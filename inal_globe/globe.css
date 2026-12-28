@@ -1,0 +1,21 @@
+/* Isolated compact home-hero style; doesn't alter Gradio controls elsewhere. */
+.bvl-ig[hidden]{display:none!important}
+.bvn-feature.bvl-ig-enhanced .bvn-visual>.bvn-svg,.bvn-feature.bvl-ig-enhanced #bvl-globe-pause{display:none!important}
+.bvn-feature .bvl-ig{width:100%;min-width:0;max-width:470px;padding:6px 15px 12px;text-align:center;color:#dce6ee;box-sizing:border-box}
+.bvl-ig-stage{width:100%;display:grid;place-items:center}
+.bvl-ig-stage svg{display:block;width:min(100%,340px);height:auto;max-height:340px;aspect-ratio:1;touch-action:none;cursor:grab;overflow:visible}
+.bvl-ig-stage svg.bvl-ig-dragging{cursor:grabbing}
+.bvl-ig-stage svg:focus-visible{outline:2px solid #72e3f0;outline-offset:4px;border-radius:50%}
+.bvl-ig-ocean{stroke:none;filter:drop-shadow(0 0 15px rgba(58,200,222,.24))}
+.bvl-ig-graticule{fill:none;stroke:#42b3c4;stroke-width:.7;stroke-opacity:.21}
+.bvl-ig-land{fill:#14333b;stroke:#d9b866;stroke-width:1.05;stroke-linejoin:round}
+.bvl-ig-borders{fill:none;stroke:#d9b866;stroke-opacity:.42;stroke-width:.65}
+.bvl-ig-rim{fill:none;stroke:#58ccdb;stroke-width:1.8;filter:drop-shadow(0 0 6px rgba(75,215,230,.44))}
+.bvl-ig-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:4px 0}
+.bvl-ig-controls button{min-height:44px;padding:7px 12px;max-width:100%;width:auto!important;border:1px solid #527b87;border-radius:6px;color:#dffcff!important;background:#142631!important;font:600 .78rem system-ui;cursor:pointer}
+.bvl-ig-controls button:focus-visible{outline:2px solid #72e3f0;outline-offset:3px}
+.bvn-feature .bvl-ig-hint,.bvn-feature .bvl-ig-note{margin:6px 0;font-size:.74rem;line-height:1.4;color:#bdcdd9!important}
+.bvn-feature .bvl-ig-note{font-size:.69rem;color:#92a8b7!important}
+@media(max-width:720px){.bvl-ig-stage svg{width:min(100%,270px);max-height:270px}.bvn-feature .bvl-ig{padding:4px 10px 10px}}
+/* The previous legend describes the fallback conceptual satellite drawing, not map boundaries. */
+.bvn-feature.bvl-ig-enhanced .bvn-legend{display:none!important}

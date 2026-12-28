@@ -9,6 +9,7 @@ from pathlib import Path
 from bvl_credit import credit_html
 from bvl_brand import logo_masthead
 from evidence_network import evidence_network_html
+from bvl_globe import globe_head
 from analytics_consent import consent_html, consent_head
 from public_discovery import discovery_app_kwargs, discovery_head
 import gradio as gr
@@ -2861,4 +2862,4 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
     app.load(fn=None,inputs=None,outputs=None,js=dataset_manager_js(),queue=False,api_name=False)
     language.change(credit_html,inputs=language,outputs=shared_credit,queue=False,api_name=False)
     app.load(fn=None,inputs=None,outputs=None,js=shared_footer_js(),queue=False,api_name=False)
-app.queue(max_size=8).launch(css=ACADEMIC_CSS+"\n"+Path(__file__).with_name("analytics_consent.css").read_text(encoding="utf-8"),head=consent_head()+discovery_head(),app_kwargs=discovery_app_kwargs())
+app.queue(max_size=8).launch(css=ACADEMIC_CSS+"\n"+Path(__file__).with_name("analytics_consent.css").read_text(encoding="utf-8"),head=consent_head()+discovery_head()+globe_head(),app_kwargs=discovery_app_kwargs())

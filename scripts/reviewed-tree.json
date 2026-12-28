@@ -126,5 +126,19 @@
   "scripts/sync_platform_release.py",
   "test_sync_platform_release.py",
   "PLATFORM-RELEASE-SYNC.md",
-  ".github/workflows/sync-platform-releases.yml"
+  ".github/workflows/sync-platform-releases.yml",
+  "bvl_globe.py",
+  "inal_globe/LICENSE-d3-array.txt",
+  "inal_globe/LICENSE-d3-geo.txt",
+  "inal_globe/LICENSE-topojson-client.txt",
+  "inal_globe/LICENSE-world-atlas.txt",
+  "inal_globe/NOTICE.md",
+  "inal_globe/d3-array.min.js",
+  "inal_globe/d3-geo.min.js",
+  "inal_globe/globe.css",
+  "inal_globe/globe.js",
+  "inal_globe/topojson-client.min.js",
+  "inal_globe/world-atlas.js",
+  "test_globe.mjs",
+  "test_globe.py"
 ]
