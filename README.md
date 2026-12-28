@@ -149,6 +149,19 @@ The prototype contains fictional catalogue records only. The public app is not i
 
 [Try the early-stage prototype on Hugging Face](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo) · [Support the research via Manifund](https://manifund.org/projects/dynamic-decision-authority--phase-1-review-reliability-lab) (funding request, not an awarded grant).
 
+
+## Research access and transparency — recorded 28 December 2026
+
+The MiniCPM Spark Initiative Academic Research Track confirmed that the project passed preliminary review on 28 December. This advances the application, but is **not** a final academic scholarship award or a received funding allocation.
+
+- **ModelScope:** eligible to request up to 10,000 platform credits, valid for three months from activation. Account profile and email verification are complete; resource registration is pending. Programme credits have not been received or activated.
+- **ModelBest:** the separate MiniCPM API registration requires a mainland China mobile number. An international verification route has been requested; access and credits remain unconfirmed.
+- **AMD:** the global AI Developer Program profile and ROCm training registration are complete, with 100 profile points. An eligible general US$100 cloud-credit offer has not been activated and is not a project-specific grant. A separate China-region developer identifier remains unverified.
+- **Cerebras and Verda:** support confirmed that the relevant complimentary research-access initiative / free-credit programme is currently unavailable; no credits were awarded through these enquiries.
+
+These are summaries of recorded communications and account status, not endorsements. No separate cash value has been assigned to platform credits. The personal research allocation and confirmed external-support total are unchanged. The updated five-language Research Support cards document these distinctions. The live Space is deployed separately; a source commit does not itself establish live deployment.
+
+
 ## Features
 - Custom fictional catalogue-pair sandbox, separate from the frozen teaching set: type title, year and page count; compare independent model responses with a deterministic reference. Do not enter private or real-person information.
 - Pairwise agreement audit: common cases, identical predictions, both correct, both wrong and exclusive correctness. Agreement is not evidence of truth. Invalid outputs count as incorrect.
