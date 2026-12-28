@@ -1468,7 +1468,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
     results=results.replace('<div class="bvl-archive-scroll"',filters+'<div data-archive-summary class="bvl-archive-scroll"',1)
     support_copy={'en': {'menu': 'Research Support',
             'title': 'Support & Transparency',
-            'date': 'Status snapshot · 27 December 2026',
+            'date': 'Status snapshot · 28 December 2026',
             'founder': 'Founder and research contribution',
             'budget': 'Personal research budget allocated',
             'budget_note': 'US$3,000 allocated by the founder. This is a personal budget, not expenditure, an '
@@ -1505,7 +1505,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
                                  'verified by this listing.',
             'no_model': 'We have not identified a specific model for this entry.',
             'inactive': 'Contact route inactive or not completed',
-            'source': 'Source: project communication records, status snapshot 27 Dec 2026.',
+            'source': 'Source: project communication records, status snapshot 28 Dec 2026.',
             'source_link': 'Public source ↗',
             'model_link': 'Model catalogue ↗',
             'amount_unknown': 'Support amount: not yet known',
@@ -1546,7 +1546,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
                         'Recorded status; amount not established.']},
      'tr': {'menu': 'Araştırma Desteği',
             'title': 'Destek ve Şeffaflık',
-            'date': 'Durum kaydı · 27 Aralık 2026',
+            'date': 'Durum kaydı · 28 Aralık 2026',
             'founder': 'Kurucu ve araştırma katkısı',
             'budget': 'Araştırma için ayrılan kişisel bütçe',
             'budget_note': 'Kurucu tarafından ayrılan 3.000 ABD doları. Bu tutar kişisel bütçedir; gerçekleşmiş '
@@ -1582,7 +1582,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
             'model_notverified': 'Model, kurumun resmî belgelerinde yer alıyor. Projemizin modele eriştiği veya modeli test ettiği anlamına gelmez.',
             'no_model': 'Bu kayıt için henüz belirli bir model tespit etmedik.',
             'inactive': 'İletişim kanalı etkin değil veya tamamlanmadı',
-            'source': 'Kaynak: proje iletişim kayıtları, 27 Aralık 2026 durum kaydı.',
+            'source': 'Kaynak: proje iletişim kayıtları, 28 Aralık 2026 durum kaydı.',
             'source_link': 'Kamuya açık kaynak ↗',
             'model_link': 'Model kataloğu ↗',
             'amount_unknown': 'Destek tutarı: henüz belli değil',
@@ -1624,7 +1624,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
                         'Alınan destek kaydı; tutar henüz belli değil.']},
      'ko': {'menu': '연구 지원',
             'title': '지원 및 투명성',
-            'date': '현황 기록 · 2026년 12월 27일',
+            'date': '현황 기록 · 2026년 12월 28일',
             'founder': '설립자 및 연구 기여',
             'budget': '개인 연구 예산 배정',
             'budget_note': '설립자가 미화 3,000달러를 배정했습니다. 개인 예산이며 지출, 외부 보조금 또는 기부금이 아닙니다.',
@@ -1657,7 +1657,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
             'model_notverified': '공식 문서에 등록된 모델이나 이 목록은 프로젝트의 접근 또는 시험을 확인하지 않습니다.',
             'no_model': '이 항목의 특정 모델은 아직 확인하지 못했습니다.',
             'inactive': '연락 경로가 비활성 또는 미완료',
-            'source': '출처: 프로젝트 연락 기록, 2026년 12월 27일 현황.',
+            'source': '출처: 프로젝트 연락 기록, 2026년 12월 28일 현황.',
             'source_link': '공개 출처 ↗',
             'model_link': '모델 카탈로그 ↗',
             'amount_unknown': '지원 금액: 아직 미정',
@@ -1697,7 +1697,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
                         '현황 기록이며 금액은 확정되지 않았습니다.']},
      'fr': {'menu': 'Soutien à la recherche',
             'title': 'Soutien et transparence',
-            'date': 'État des lieux · 27 décembre 2026',
+            'date': 'État des lieux · 28 décembre 2026',
             'founder': 'Fondateur et contribution à la recherche',
             'budget': 'Budget personnel affecté à la recherche',
             'budget_note': '3 000 USD affectés par le fondateur. Il s’agit d’un budget personnel, et non de dépenses '
@@ -1735,7 +1735,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
                                  'son évaluation.',
             'no_model': 'Nous n’avons pas encore identifié de modèle précis pour cette entrée.',
             'inactive': 'Canal de contact inactif ou démarche non achevée',
-            'source': 'Source : registre des communications du projet, état au 27 décembre 2026.',
+            'source': 'Source : registre des communications du projet, état au 28 décembre 2026.',
             'source_link': 'Source publique ↗',
             'model_link': 'Catalogue des modèles ↗',
             'amount_unknown': 'Montant du soutien : pas encore connu',
@@ -1777,7 +1777,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
                         'Statut enregistré ; montant non établi.']},
      'zh': {'menu': '研究支持',
             'title': '支持与透明度',
-            'date': '状态记录 · 2026 年 12 月 27 日',
+            'date': '状态记录 · 2026 年 12 月 28 日',
             'founder': '创始人与研究贡献',
             'budget': '个人研究预算分配',
             'budget_note': '创始人已分配 3,000 美元个人研究预算。这不是已发生的支出、外部资助或捐赠。',
@@ -1810,7 +1810,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
             'model_notverified': '官方文档列出的模型；本记录并不确认该项目获得访问权限或完成测试。',
             'no_model': '我们尚未为此记录确认具体模型。',
             'inactive': '联系渠道未启用或流程未完成',
-            'source': '来源：项目沟通记录，2026 年 12 月 27 日状态。',
+            'source': '来源：项目沟通记录，2026 年 12 月 28 日状态。',
             'source_link': '公开来源 ↗',
             'model_link': '模型目录 ↗',
             'amount_unknown': '支持金额：尚未确定',
@@ -1868,14 +1868,14 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
       '2026-12-27',
       ''),
      ('BharatGen', 9, 'https://bharatgen.com/', [], '2026-12-27', 'Param'),
-     ('Verda', 9, 'https://verda.com/', [], '2026-12-27', ''),
+     ('Verda', 6, 'https://verda.com/', [], '2026-12-28', ''),
      ('Vast AI', 9, 'https://vast.ai/', [], '2026-12-27', ''),
      ('DigitalOcean', 7, 'https://www.digitalocean.com/company/contact/support', [], '2026-12-27', ''),
      ('Lightning AI', 9, 'https://lightning.ai/', [], '2026-12-27', ''),
      ('Databricks Research', 9, 'https://databricks.com/', [], '2026-12-27', ''),
      ('Huawei Cloud', 9, 'https://huawei.com/', [], '2026-12-27', ''),
      ('Apple AI/ML Research', 9, 'https://apple.com/', [], '2026-12-27', ''),
-     ('AMD Developer Cloud', 9, 'https://amd.com/', [], '2026-12-27', ''),
+     ('AMD Developer Cloud', 1, 'https://developer.amd.com/ai-developer-program/', [], '2026-12-28', ''),
      ('Core42', 9, 'https://core42.ai/', [], '2026-12-27', 'Compass / Jais'),
      ('Swiss AI Initiative', 9, 'https://swiss-ai.org/', [], '2026-12-27', 'Apertus'),
      ('Qualcomm', 9, 'https://qualcomm.com/', [], '2026-12-27', ''),
@@ -1947,14 +1947,14 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
       'Phi'),
      ('01.AI', 9, 'https://01.ai/', [], '2026-12-27', 'Yi'),
      ('ModelBest / OpenBMB',
-      1,
+      0,
       'https://openbmb.cn/docs/en/community/minicpm-spark-program-academic',
       [('MiniCPM4.1-8B', 'https://openbmb.cn/docs/en/guides/minicpm-text/minicpm4.1-and-minicpm4'),
        ('MiniCPM4-8B', 'https://openbmb.cn/docs/en/guides/minicpm-text/minicpm4.1-and-minicpm4'),
        ('MiniCPM4-0.5B', 'https://openbmb.cn/docs/en/guides/minicpm-text/minicpm4.1-and-minicpm4')],
-      '2026-12-27',
+      '2026-12-28',
       'MiniCPM'),
-     ('ModelScope', 9, 'https://modelscope.cn/', [], '2026-12-27', ''),
+     ('ModelScope', 1, 'https://modelscope.cn/docs/magicube/intro', [], '2026-12-28', ''),
      ('SiliconFlow', 9, 'https://siliconflow.com/', [], '2026-12-27', ''),
      ('Nous Research', 9, 'https://nousresearch.com/', [], '2026-12-27', ''),
      ('WRITER', 9, 'https://writer.com/', [], '2026-12-27', ''),
@@ -1994,7 +1994,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
      ('BytePlus', 5, 'https://www.byteplus.com/en/contact-us', [], '2026-12-26', 'Seed ModelArk'),
      ('Perplexity', 6, 'https://docs.perplexity.ai/docs/getting-started/pricing', [], '2026-12-27', 'Sonar / Agent API'),
      ('Hyperbolic', 2, 'https://hyperbolic.ai/', [], '2026-12-27', ''),
-     ('Cerebras', 9, 'https://cerebras.net/', [], '2026-12-27', ''),
+     ('Cerebras', 6, 'https://cerebras.net/', [], '2026-12-28', ''),
      ('Krutrim Cloud', 3, 'https://olakrutrim.com/', [], '2026-12-27', 'AI Studio'),
      ('Technology Innovation Institute', 10, 'https://tii.ae/', [], '2026-12-27', 'Falcon'),
      ('AI21 Labs', 9, 'https://ai21.com/', [], '2026-12-27', ''),
@@ -2096,7 +2096,43 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
         "research": '<svg class="bvl-support-illustration" viewBox="0 0 104 52" width="104" height="52" aria-hidden="true" focusable="false"><g fill="none" stroke="#222222" stroke-width="1.4"><path d="M14 9h18l7 6h12m-37-6v33h18l7-6h12m2-21h12l7-6h18v33H72l-7-6H53"/><rect x="44" y="17" width="16" height="18" rx="2" fill="#ffffff" stroke="#222222"/><path d="M47 23h10m-10 6h10" stroke="#222222"/><circle cx="14" cy="9" r="3" fill="#ffffff" stroke="#222222"/><circle cx="14" cy="42" r="3" fill="#ffffff" stroke="#222222"/><circle cx="90" cy="9" r="3" fill="#ffffff" stroke="#222222"/><circle cx="90" cy="42" r="3" fill="#ffffff" stroke="#222222"/><path d="M52 5v9m0 24v9" stroke="#222222"/></g></svg>'
     }
     support_declined_label={'en': 'Request declined', 'tr': 'Destek talebimiz reddedildi', 'ko': '지원 요청 거절', 'fr': 'Demande de soutien refusée', 'zh': '资助请求遭拒'}
-    support_provider_reasons={'ModelBest / OpenBMB': {'en': 'We received an email invitation to the MiniCPM Spark Academic Track programme. We submitted our application on 27 December 2026. Our application has been received; the preliminary review result will be communicated within 15 business days.', 'tr': 'MiniCPM Spark Academic Track programına e-postayla davet aldık. Başvurumuzu 27 Aralık 2026’da gönderdik. Başvurumuz alındı; ön değerlendirme sonucu 15 iş günü içinde bildirilecek.', 'ko': 'MiniCPM Spark Academic Track 프로그램의 이메일 초대를 받았습니다. 2026년 12월 27일에 신청서를 제출했습니다. 신청이 접수되었으며, 예비 심사 결과는 영업일 기준 15일 이내에 안내됩니다.', 'fr': 'Nous avons reçu une invitation par e-mail au programme MiniCPM Spark Academic Track. Nous avons envoyé notre candidature le 27 décembre 2026. Notre candidature a bien été reçue ; le résultat de l’examen préliminaire nous sera communiqué sous 15 jours ouvrés.', 'zh': '我们通过电子邮件收到了 MiniCPM Spark Academic Track 计划的邀请。我们于2026年12月27日提交了申请。申请已被接收，初步审核结果将在15个工作日内通知我们。'}}
+    support_provider_reasons={
+      "ModelBest / OpenBMB": {
+        "en": "On 28 December 2026, the MiniCPM Spark Initiative Academic Research Track confirmed that the project passed preliminary review. The academic scholarship decision is not final. Separate MiniCPM API credit registration is blocked by a mainland China mobile-number requirement; an alternative verification route has been requested. No API credits have been allocated or accessed.",
+        "tr": "28 Aralık 2026 tarihinde MiniCPM Spark Initiative Akademik Araştırma Programı, projenin ön değerlendirmeyi geçtiğini doğruladı. Akademik burs kararı henüz kesinleşmedi. Ayrı MiniCPM API kredisi kaydı Çin ana karasına ait cep telefonu numarası şartı nedeniyle tamamlanamadı; alternatif doğrulama yolu talep edildi. API kredisi tahsis edilmedi veya kullanılmadı.",
+        "ko": "2026년 12월 28일 MiniCPM Spark Initiative 학술 연구 트랙에서 본 프로젝트의 예비 심사 통과를 확인했습니다. 학술 장학금 결정은 아직 최종 확정되지 않았습니다. 별도의 MiniCPM API 크레딧 등록은 중국 본토 휴대전화 번호 요건으로 완료되지 않아 대체 인증 방법을 요청했습니다. API 크레딧은 아직 배정되거나 사용되지 않았습니다.",
+        "fr": "Le 28 décembre 2026, le volet recherche académique de l’initiative MiniCPM Spark a confirmé que le projet avait franchi la présélection. La décision finale relative à la bourse académique n’a pas encore été prise. L’inscription distincte aux crédits API MiniCPM est bloquée par l’exigence d’un numéro de téléphone mobile de Chine continentale ; une autre méthode de vérification a été demandée. Aucun crédit API n’a été attribué ni utilisé.",
+        "zh": "2026年12月28日，MiniCPM 火种计划学术研究赛道确认本项目已通过初审。学术奖学金尚未最终确定。单独申请 MiniCPM API 额度时，因需中国大陆手机号码而无法完成注册，已请求其他验证方式。尚未分配或使用 API 额度。"
+      },
+      "ModelScope": {
+        "en": "Following the MiniCPM preliminary review, this project is eligible to request up to 10,000 ModelScope credits, valid for three months from activation. The account profile and email verification are complete; resource registration is pending. No programme credits have been received or activated. Ordinary account rewards are not project-specific support.",
+        "tr": "MiniCPM ön değerlendirmesi sonrasında proje, etkinleştirme tarihinden itibaren üç ay geçerli en fazla 10.000 ModelScope kredisi talep edebiliyor. Hesap profili ve e-posta doğrulaması tamamlandı; kaynak kaydı bekliyor. Programa ait kredi alınmadı veya etkinleştirilmedi. Genel hesap ödülleri projeye özel destek değildir.",
+        "ko": "MiniCPM 예비 심사 후 본 프로젝트는 활성화일부터 3개월간 유효한 최대 10,000 ModelScope 크레딧을 신청할 수 있습니다. 계정 프로필과 이메일 인증은 완료했으며 리소스 등록은 대기 중입니다. 프로그램 크레딧은 아직 수령하거나 활성화하지 않았습니다. 일반 계정 보상은 프로젝트 전용 지원이 아닙니다.",
+        "fr": "À la suite de la présélection MiniCPM, le projet peut demander jusqu’à 10 000 crédits ModelScope, valables trois mois à compter de leur activation. Le profil du compte et la vérification de l’adresse électronique sont achevés ; l’enregistrement des ressources est en attente. Aucun crédit du programme n’a été reçu ni activé. Les récompenses ordinaires du compte ne constituent pas un soutien spécifique au projet.",
+        "zh": "通过 MiniCPM 初审后，本项目可申请最多 10,000 魔搭魔粒，有效期自激活起三个月。账户资料已完善，邮箱已验证；资源登记尚未完成。计划提供的魔粒尚未收到或激活。普通账户奖励不属于项目专属资助。"
+      },
+      "AMD Developer Cloud": {
+        "en": "The global AMD AI Developer Program profile and ROCm training registration are complete; 100 profile points were earned. A general US$100 cloud-credit offer is available to eligible members but has not been activated. It is not a confirmed project grant. The separate China-region developer ID has not been verified.",
+        "tr": "AMD AI Developer Program küresel hesap profili ve ROCm eğitim kaydı tamamlandı; 100 profil puanı kazanıldı. Uygun üyelere yönelik genel 100 ABD dolarlık bulut kredisi teklifi mevcut, ancak etkinleştirilmedi. Bu, doğrulanmış bir proje hibesi değildir. Çin bölgesine ait ayrı geliştirici kimliği doğrulanmadı.",
+        "ko": "글로벌 AMD AI Developer Program 프로필과 ROCm 교육 등록을 완료하고 프로필 포인트 100점을 획득했습니다. 자격 있는 회원에게 제공되는 일반 100달러 클라우드 크레딧은 아직 활성화하지 않았습니다. 프로젝트 보조금이 확정된 것은 아닙니다. 중국 지역 별도 개발자 ID는 확인되지 않았습니다.",
+        "fr": "Le profil du programme mondial AMD AI Developer Program et l’inscription à la formation ROCm sont complétés ; 100 points de profil ont été obtenus. Une offre générale de 100 USD de crédits cloud est disponible pour les membres éligibles, mais n’a pas été activée. Il ne s’agit pas d’une subvention confirmée pour le projet. L’identifiant développeur distinct pour la région Chine n’a pas été vérifié.",
+        "zh": "AMD AI Developer Program 全球账户资料与 ROCm 培训报名已完成，获得 100 个个人资料积分。符合条件的会员可获得通用 100 美元云额度，但尚未激活。这并非已确认的项目资助。中国地区单独的开发者 ID 尚未核实。"
+      },
+      "Cerebras": {
+        "en": "On 28 December 2026, support explained that no initiative matching our complimentary research-access request was currently available. No credits were allocated through this enquiry.",
+        "tr": "28 Aralık 2026 tarihinde destek ekibi, ücretsiz araştırma erişimi talebimize uygun bir girişimin şu anda mevcut olmadığını bildirdi. Bu başvuru üzerinden kredi tahsis edilmedi.",
+        "ko": "2026년 12월 28일 지원팀은 무상 연구 접근 요청에 해당하는 지원 사업이 현재 없다고 안내했습니다. 이 문의를 통해 크레딧은 배정되지 않았습니다.",
+        "fr": "Le 28 décembre 2026, le service d’assistance a indiqué qu’aucune initiative correspondant à notre demande d’accès gratuit à la recherche n’était actuellement disponible. Aucun crédit n’a été attribué à la suite de cette demande.",
+        "zh": "2026年12月28日，支持团队说明目前没有与我们的免费研究访问请求相符的支持计划。本次咨询未获得额度。"
+      },
+      "Verda": {
+        "en": "On 28 December 2026, support stated that no free-credit programme was currently offered. No credits were allocated through this enquiry.",
+        "tr": "28 Aralık 2026 tarihinde destek ekibi, şu anda ücretsiz kredi programı sunulmadığını bildirdi. Bu başvuru üzerinden kredi tahsis edilmedi.",
+        "ko": "2026년 12월 28일 지원팀은 현재 무료 크레딧 프로그램을 제공하지 않는다고 안내했습니다. 이 문의를 통해 크레딧은 배정되지 않았습니다.",
+        "fr": "Le 28 décembre 2026, le service d’assistance a indiqué qu’aucun programme de crédits gratuits n’était actuellement proposé. Aucun crédit n’a été attribué à la suite de cette demande.",
+        "zh": "2026年12月28日，支持团队说明目前不提供免费额度计划。本次咨询未获得额度。"
+      }
+    }
     support_groups='' 
     for code in (12,0,1,2,3,4,9,11,5,8,10,6,7):
         status=support["rows"][code]

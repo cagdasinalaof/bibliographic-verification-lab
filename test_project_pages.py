@@ -102,7 +102,7 @@ class ProjectPageTests(unittest.TestCase):
         for lang in LANGS:
             guest=self.ns["project_pages_html"](lang,None,"content")
             parsed=Groups();parsed.feed(guest)
-            expected={"0":5,"1":2,"2":1,"3":1,"4":3,"9":63,"11":1,"5":1,"8":1,"10":1,"6":1,"7":1}
+            expected={"0":6,"1":3,"2":1,"3":1,"4":3,"9":59,"11":1,"5":1,"8":1,"10":1,"6":3,"7":1}
             self.assertEqual(dict(parsed.counts),expected)
             self.assertEqual(list(parsed.groups),list(expected))
             self.assertTrue(all("open" not in a for a in parsed.groups.values()))
@@ -121,7 +121,7 @@ class ProjectPageTests(unittest.TestCase):
         assignments={t.id:n.value for n in ast.walk(tree) if isinstance(n,ast.Assign) for t in n.targets if isinstance(t,ast.Name)}
         providers=ast.literal_eval(assignments["support_providers"])
         digest=hashlib.sha256(json.dumps(providers,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
-        self.assertEqual(digest,"c2f0f7d83304785944eeaea5dd9e05f7e386b7e1680cd75c0d32317d2563ccbe")
+        self.assertEqual(digest,"6f90988ca6b54967b90c70ba294f36813245c9eb7ba820874a356c8cf9804846")
         marks=ast.literal_eval(assignments["support_brand_assets"])
         self.assertEqual(set(marks),{"Runpod","OpenRouter","Together AI","Cohere","DeepInfra","FriendliAI","WRITER"})
         for mark in marks.values():
@@ -199,22 +199,55 @@ class ProjectPageTests(unittest.TestCase):
         source=(ROOT/"app.py").read_text(encoding="utf8")
         self.assertEqual(source.count('gr.HTML(banner+public_budget_html(lang),elem_classes=["bvl-shell"])'),1)
 
-    def test_minicpm_invitation_is_specific_not_an_award(self):
+    def test_current_support_status_is_specific_not_an_award(self):
         from html import escape
         import ast
         tree=ast.parse((ROOT/"app.py").read_text(encoding="utf8"))
         reasons=next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="support_provider_reasons")
-        self.assertEqual(set(reasons),{"ModelBest / OpenBMB"})
+        expected={
+          "ModelBest / OpenBMB": {
+            "en": "On 28 December 2026, the MiniCPM Spark Initiative Academic Research Track confirmed that the project passed preliminary review. The academic scholarship decision is not final. Separate MiniCPM API credit registration is blocked by a mainland China mobile-number requirement; an alternative verification route has been requested. No API credits have been allocated or accessed.",
+            "tr": "28 Aralık 2026 tarihinde MiniCPM Spark Initiative Akademik Araştırma Programı, projenin ön değerlendirmeyi geçtiğini doğruladı. Akademik burs kararı henüz kesinleşmedi. Ayrı MiniCPM API kredisi kaydı Çin ana karasına ait cep telefonu numarası şartı nedeniyle tamamlanamadı; alternatif doğrulama yolu talep edildi. API kredisi tahsis edilmedi veya kullanılmadı.",
+            "ko": "2026년 12월 28일 MiniCPM Spark Initiative 학술 연구 트랙에서 본 프로젝트의 예비 심사 통과를 확인했습니다. 학술 장학금 결정은 아직 최종 확정되지 않았습니다. 별도의 MiniCPM API 크레딧 등록은 중국 본토 휴대전화 번호 요건으로 완료되지 않아 대체 인증 방법을 요청했습니다. API 크레딧은 아직 배정되거나 사용되지 않았습니다.",
+            "fr": "Le 28 décembre 2026, le volet recherche académique de l’initiative MiniCPM Spark a confirmé que le projet avait franchi la présélection. La décision finale relative à la bourse académique n’a pas encore été prise. L’inscription distincte aux crédits API MiniCPM est bloquée par l’exigence d’un numéro de téléphone mobile de Chine continentale ; une autre méthode de vérification a été demandée. Aucun crédit API n’a été attribué ni utilisé.",
+            "zh": "2026年12月28日，MiniCPM 火种计划学术研究赛道确认本项目已通过初审。学术奖学金尚未最终确定。单独申请 MiniCPM API 额度时，因需中国大陆手机号码而无法完成注册，已请求其他验证方式。尚未分配或使用 API 额度。"
+          },
+          "ModelScope": {
+            "en": "Following the MiniCPM preliminary review, this project is eligible to request up to 10,000 ModelScope credits, valid for three months from activation. The account profile and email verification are complete; resource registration is pending. No programme credits have been received or activated. Ordinary account rewards are not project-specific support.",
+            "tr": "MiniCPM ön değerlendirmesi sonrasında proje, etkinleştirme tarihinden itibaren üç ay geçerli en fazla 10.000 ModelScope kredisi talep edebiliyor. Hesap profili ve e-posta doğrulaması tamamlandı; kaynak kaydı bekliyor. Programa ait kredi alınmadı veya etkinleştirilmedi. Genel hesap ödülleri projeye özel destek değildir.",
+            "ko": "MiniCPM 예비 심사 후 본 프로젝트는 활성화일부터 3개월간 유효한 최대 10,000 ModelScope 크레딧을 신청할 수 있습니다. 계정 프로필과 이메일 인증은 완료했으며 리소스 등록은 대기 중입니다. 프로그램 크레딧은 아직 수령하거나 활성화하지 않았습니다. 일반 계정 보상은 프로젝트 전용 지원이 아닙니다.",
+            "fr": "À la suite de la présélection MiniCPM, le projet peut demander jusqu’à 10 000 crédits ModelScope, valables trois mois à compter de leur activation. Le profil du compte et la vérification de l’adresse électronique sont achevés ; l’enregistrement des ressources est en attente. Aucun crédit du programme n’a été reçu ni activé. Les récompenses ordinaires du compte ne constituent pas un soutien spécifique au projet.",
+            "zh": "通过 MiniCPM 初审后，本项目可申请最多 10,000 魔搭魔粒，有效期自激活起三个月。账户资料已完善，邮箱已验证；资源登记尚未完成。计划提供的魔粒尚未收到或激活。普通账户奖励不属于项目专属资助。"
+          },
+          "AMD Developer Cloud": {
+            "en": "The global AMD AI Developer Program profile and ROCm training registration are complete; 100 profile points were earned. A general US$100 cloud-credit offer is available to eligible members but has not been activated. It is not a confirmed project grant. The separate China-region developer ID has not been verified.",
+            "tr": "AMD AI Developer Program küresel hesap profili ve ROCm eğitim kaydı tamamlandı; 100 profil puanı kazanıldı. Uygun üyelere yönelik genel 100 ABD dolarlık bulut kredisi teklifi mevcut, ancak etkinleştirilmedi. Bu, doğrulanmış bir proje hibesi değildir. Çin bölgesine ait ayrı geliştirici kimliği doğrulanmadı.",
+            "ko": "글로벌 AMD AI Developer Program 프로필과 ROCm 교육 등록을 완료하고 프로필 포인트 100점을 획득했습니다. 자격 있는 회원에게 제공되는 일반 100달러 클라우드 크레딧은 아직 활성화하지 않았습니다. 프로젝트 보조금이 확정된 것은 아닙니다. 중국 지역 별도 개발자 ID는 확인되지 않았습니다.",
+            "fr": "Le profil du programme mondial AMD AI Developer Program et l’inscription à la formation ROCm sont complétés ; 100 points de profil ont été obtenus. Une offre générale de 100 USD de crédits cloud est disponible pour les membres éligibles, mais n’a pas été activée. Il ne s’agit pas d’une subvention confirmée pour le projet. L’identifiant développeur distinct pour la région Chine n’a pas été vérifié.",
+            "zh": "AMD AI Developer Program 全球账户资料与 ROCm 培训报名已完成，获得 100 个个人资料积分。符合条件的会员可获得通用 100 美元云额度，但尚未激活。这并非已确认的项目资助。中国地区单独的开发者 ID 尚未核实。"
+          },
+          "Cerebras": {
+            "en": "On 28 December 2026, support explained that no initiative matching our complimentary research-access request was currently available. No credits were allocated through this enquiry.",
+            "tr": "28 Aralık 2026 tarihinde destek ekibi, ücretsiz araştırma erişimi talebimize uygun bir girişimin şu anda mevcut olmadığını bildirdi. Bu başvuru üzerinden kredi tahsis edilmedi.",
+            "ko": "2026년 12월 28일 지원팀은 무상 연구 접근 요청에 해당하는 지원 사업이 현재 없다고 안내했습니다. 이 문의를 통해 크레딧은 배정되지 않았습니다.",
+            "fr": "Le 28 décembre 2026, le service d’assistance a indiqué qu’aucune initiative correspondant à notre demande d’accès gratuit à la recherche n’était actuellement disponible. Aucun crédit n’a été attribué à la suite de cette demande.",
+            "zh": "2026年12月28日，支持团队说明目前没有与我们的免费研究访问请求相符的支持计划。本次咨询未获得额度。"
+          },
+          "Verda": {
+            "en": "On 28 December 2026, support stated that no free-credit programme was currently offered. No credits were allocated through this enquiry.",
+            "tr": "28 Aralık 2026 tarihinde destek ekibi, şu anda ücretsiz kredi programı sunulmadığını bildirdi. Bu başvuru üzerinden kredi tahsis edilmedi.",
+            "ko": "2026년 12월 28일 지원팀은 현재 무료 크레딧 프로그램을 제공하지 않는다고 안내했습니다. 이 문의를 통해 크레딧은 배정되지 않았습니다.",
+            "fr": "Le 28 décembre 2026, le service d’assistance a indiqué qu’aucun programme de crédits gratuits n’était actuellement proposé. Aucun crédit n’a été attribué à la suite de cette demande.",
+            "zh": "2026年12月28日，支持团队说明目前不提供免费额度计划。本次咨询未获得额度。"
+          }
+        }
+        self.assertEqual(reasons,expected)
         for lang in LANGS:
             guest=self.ns["project_pages_html"](lang,None,"content")
-            self.assertEqual(guest.count("ModelBest / OpenBMB"),1)
-            self.assertEqual(guest.count(escape(reasons["ModelBest / OpenBMB"][lang],quote=True)),1)
+            for provider in expected:
+                self.assertEqual(guest.count("<h3>"+escape(provider,quote=True)+"</h3>"),1)
+                self.assertEqual(guest.count(escape(expected[provider][lang],quote=True)),1)
             self.assertEqual(guest.count('class="bvl-support-provider"'),81)
-        self.assertEqual(reasons["ModelBest / OpenBMB"]["tr"],"MiniCPM Spark Academic Track programına e-postayla davet aldık. Başvurumuzu 27 Aralık 2026’da gönderdik. Başvurumuz alındı; ön değerlendirme sonucu 15 iş günü içinde bildirilecek.")
-        self.assertEqual(reasons["ModelBest / OpenBMB"]['en'],'We received an email invitation to the MiniCPM Spark Academic Track programme. We submitted our application on 27 December 2026. Our application has been received; the preliminary review result will be communicated within 15 business days.')
-        self.assertEqual(reasons["ModelBest / OpenBMB"]['ko'],'MiniCPM Spark Academic Track 프로그램의 이메일 초대를 받았습니다. 2026년 12월 27일에 신청서를 제출했습니다. 신청이 접수되었으며, 예비 심사 결과는 영업일 기준 15일 이내에 안내됩니다.')
-        self.assertEqual(reasons["ModelBest / OpenBMB"]['fr'],'Nous avons reçu une invitation par e-mail au programme MiniCPM Spark Academic Track. Nous avons envoyé notre candidature le 27 décembre 2026. Notre candidature a bien été reçue ; le résultat de l’examen préliminaire nous sera communiqué sous 15 jours ouvrés.')
-        self.assertEqual(reasons["ModelBest / OpenBMB"]['zh'],'我们通过电子邮件收到了 MiniCPM Spark Academic Track 计划的邀请。我们于2026年12月27日提交了申请。申请已被接收，初步审核结果将在15个工作日内通知我们。')
 
     def test_budget_categories_reconcile_exactly(self):
         from html import escape
