@@ -159,7 +159,9 @@ jobs:
             cmp "$RUNNER_TEMP/rebuilt/$name" "$RUNNER_TEMP/published/$name"
             gh attestation verify "$RUNNER_TEMP/rebuilt/$name" --repo "$REPO" --bundle "$RUNNER_TEMP/rebuilt/$PROVENANCE" --predicate-type https://slsa.dev/provenance/v1 --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --signer-workflow "$REPO/.github/workflows/beta1-rebuild-provenance.yml" --deny-self-hosted-runners
           done
-          # Recheck after validation; upload without --clobber is a final race-safe server-side guard.
+          # Recheck release identity and tag after validation; upload without --clobber is the server-side duplicate guard.
+          test "$(gh api "repos/$REPO/git/ref/tags/$OLD_TAG" --jq '.object | select(.type=="commit") | .sha')" = "$OLD_COMMIT" || { echo "::error::Historical lightweight tag no longer references the exact commit"; exit 1; }
+          gh api "repos/$REPO/releases/tags/$OLD_TAG" --jq 'select(.id==499702823 and .draft==false and .prerelease==true) | .id' | grep -Fx "$OLD_RELEASE_ID"
           existing=$(gh api --paginate "repos/$REPO/releases/$OLD_RELEASE_ID/assets" --jq ".[] | select(.name==\"$PROVENANCE\") | .id")
           if [ -n "$existing" ]; then
             echo "::error::Rebuild provenance already exists; verify the existing asset instead of recreating or replacing it"
