@@ -1990,7 +1990,7 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
      ('NAVER', 9, 'https://navercorp.com/', [], '2026-12-27', 'HyperCLOVA X'),
      ('Together AI', 9, 'https://together.ai/', [], '2026-12-27', ''),
      ('SambaNova', 9, 'https://sambanova.ai/', [], '2026-12-27', ''),
-     ('Groq', 4, 'https://groq.com/', [], '2026-12-27', ''),
+     ('Groq', 6, 'https://groq.com/', [], '2026-12-28', ''),
      ('AI71', 9, 'https://ai71.ai/', [], '2026-12-27', 'Falcon'),
      ('BytePlus', 5, 'https://www.byteplus.com/en/contact-us', [], '2026-12-26', 'Seed ModelArk'),
      ('Perplexity', 6, 'https://docs.perplexity.ai/docs/getting-started/pricing', [], '2026-12-27', 'Sonar / Agent API'),
@@ -2118,6 +2118,13 @@ def project_pages_html(lang,member_key=None,part="all",suspended_key=None):
         "ko": "글로벌 AMD AI Developer Program 프로필과 ROCm 교육 등록을 완료하고 프로필 포인트 100점을 획득했습니다. 자격 있는 회원에게 제공되는 일반 100달러 클라우드 크레딧은 아직 활성화하지 않았습니다. 프로젝트 보조금이 확정된 것은 아닙니다. 중국 지역 별도 개발자 ID는 확인되지 않았습니다.",
         "fr": "Le profil du programme mondial AMD AI Developer Program et l’inscription à la formation ROCm sont complétés ; 100 points de profil ont été obtenus. Une offre générale de 100 USD de crédits cloud est disponible pour les membres éligibles, mais n’a pas été activée. Il ne s’agit pas d’une subvention confirmée pour le projet. L’identifiant développeur distinct pour la région Chine n’a pas été vérifié.",
         "zh": "AMD AI Developer Program 全球账户资料与 ROCm 培训报名已完成，获得 100 个个人资料积分。符合条件的会员可获得通用 100 美元云额度，但尚未激活。这并非已确认的项目资助。中国地区单独的开发者 ID 尚未核实。"
+      },
+      "Groq": {
+        "en": "On 28 December 2026, Groq stated that its shared infrastructure was at capacity and additional complimentary research allocation was not available. It indicated that reserved enterprise capacity starts at US$176,000 annually; this is a separate enterprise commitment, not a BVL cost estimate, award or accepted paid service. Groq indicated it could notify us when more capacity becomes available. No additional research credits were awarded.",
+        "tr": "28 Aralık 2026 tarihinde Groq, ortak altyapısının tam kapasitede olduğunu ve ek ücretsiz araştırma tahsisinin mümkün olmadığını bildirdi. Ayrılmış kurumsal kapasitenin yıllık 176.000 ABD dolarından başladığını belirtti; bu ayrı bir kurumsal taahhüttür, BVL maliyet tahmini, hibe veya kabul edilmiş ücretli hizmet değildir. Kapasite açıldığında bildirim yapabileceğini iletti. Ek araştırma kredisi verilmedi.",
+        "ko": "2026년 12월 28일 Groq는 공유 인프라가 최대 용량에 도달해 추가 무료 연구 할당이 불가능하다고 안내했습니다. 전용 기업용 예약 용량은 연간 176,000달러부터 시작한다고 설명했으며, 이는 별개의 기업용 계약으로 BVL의 비용 추정, 지원금 또는 수락한 유료 서비스가 아닙니다. 추가 용량이 확보되면 알릴 수 있다고 안내했습니다. 추가 연구 크레딧은 지급되지 않았습니다.",
+        "fr": "Le 28 décembre 2026, Groq a indiqué que son infrastructure mutualisée avait atteint sa capacité maximale et qu’aucune allocation de recherche gratuite supplémentaire n’était disponible. La capacité réservée aux entreprises correspond à un engagement distinct à partir de 176 000 USD par an ; il ne s’agit ni d’une estimation du coût du BVL, ni d’une subvention, ni d’un service payant accepté. Groq a indiqué pouvoir nous informer lorsque de nouvelles capacités seraient disponibles. Aucun crédit de recherche supplémentaire n’a été accordé.",
+        "zh": "2026年12月28日，Groq 表示其共享基础设施已达到容量上限，暂时无法提供额外免费研究额度。专属企业预留容量的独立年度承诺从176,000美元起，这并非 BVL 项目成本估算、资助或已接受的付费服务。Groq 表示可在容量增加后通知我们。本次未获额外研究额度。"
       },
       "Cerebras": {
         "en": "On 28 December 2026, support explained that no initiative matching our complimentary research-access request was currently available. No credits were allocated through this enquiry.",

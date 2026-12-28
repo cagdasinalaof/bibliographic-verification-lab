@@ -22,7 +22,7 @@ class ResearchSupportSnapshotTests(unittest.TestCase):
 
     def test_named_statuses_and_dates(self):
         expected = {"ModelBest / OpenBMB": 0, "ModelScope": 1,
-                    "AMD Developer Cloud": 1, "Cerebras": 6, "Verda": 6}
+                    "AMD Developer Cloud": 1, "Cerebras": 6, "Verda": 6, "Groq": 6}
         for provider, code in expected.items():
             with self.subTest(provider=provider):
                 self.assertEqual(self.records[provider][1], code)
@@ -41,6 +41,11 @@ class ResearchSupportSnapshotTests(unittest.TestCase):
     def test_declines_are_specific_not_generalised(self):
         self.assertIn("currently available", self.reasons["Cerebras"]["en"])
         self.assertIn("currently offered", self.reasons["Verda"]["en"])
+        groq = self.reasons["Groq"]["en"]
+        self.assertIn("shared infrastructure was at capacity", groq)
+        self.assertIn("US$176,000 annually", groq)
+        self.assertIn("not a BVL cost estimate, award or accepted paid service", groq)
+        self.assertIn("No additional research credits were awarded", groq)
 
     def test_no_contacts_or_exchange_value(self):
         for provider in self.reasons.values():
