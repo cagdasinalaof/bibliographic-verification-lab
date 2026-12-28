@@ -245,7 +245,7 @@ class ProjectPageTests(unittest.TestCase):
         for lang in LANGS:
             guest=self.ns["project_pages_html"](lang,None,"content")
             for provider in expected:
-                self.assertEqual(guest.count(escape(provider,quote=True)),1)
+                self.assertEqual(guest.count("<h3>"+escape(provider,quote=True)+"</h3>"),1)
                 self.assertEqual(guest.count(escape(expected[provider][lang],quote=True)),1)
             self.assertEqual(guest.count('class="bvl-support-provider"'),81)
 
