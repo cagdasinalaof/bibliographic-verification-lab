@@ -108,7 +108,17 @@ jobs:
           import re
           def canonical(name):
               return re.sub(r"[-_.]+", "-", name).lower()
-          expected = dict(line.split()[0].split("==", 1) for line in Path("requirements-ci-discovery.txt").read_text().splitlines() if line and not line.startswith("#"))
+          expected = {}
+          for line in Path("requirements-ci-discovery.txt").read_text().splitlines():
+              if not line.strip() or line.lstrip().startswith("#"):
+                  continue
+              name, version = line.split()[0].split("==", 1)
+              key = canonical(name)
+              if key in expected:
+                  raise SystemExit(f"Duplicate locked package: {key}")
+              expected[key] = version
+          # Python 3.12's clean venv bootstraps pip only. Any additional
+          # package (including setuptools or wheel) must be explicitly locked.
           actual = {canonical(d.metadata["Name"]): d.version for d in distributions() if canonical(d.metadata["Name"]) != "pip"}
           if expected != actual:
               raise SystemExit(f"Fixture lock mismatch: expected {expected!r}; actual {actual!r}")
