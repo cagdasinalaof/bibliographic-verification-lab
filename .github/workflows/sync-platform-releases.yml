@@ -1,0 +1,214 @@
+name: Synchronise verified public BVL releases
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-platform-releases.yml'
+      - 'scripts/sync_platform_release.py'
+      - 'scripts/reviewed-tree.json'
+      - 'test_sync_platform_release.py'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Exact already published, attested BVL release tag
+        required: true
+        type: string
+      dry_run:
+        description: Validate/stage only; uncheck only after destination authorisation
+        default: true
+        required: true
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: bvl-platform-release-sync
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Validate and stage public release
+    if: github.repository == 'cagdasinalaof/bibliographic-verification-lab' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
+      commit: ${{ steps.source.outputs.commit }}
+      archive_sha: ${{ steps.source.outputs.archive_sha }}
+      deploy: ${{ steps.source.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact published release or dry-run on PR
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            tag=v0.0.0-alpha.0
+            commit="$GITHUB_SHA"
+            deploy=false
+            python3 scripts/build_public_zip.py --repo . --commit "$commit" \
+              --allowlist scripts/reviewed-tree.json --output "$RUNNER_TEMP/release-assets"
+          else
+            if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+              tag="$EVENT_TAG"
+              deploy=true
+            elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              tag="$INPUT_TAG"
+              deploy=false
+              if [[ "$DRY_RUN" == false ]]; then deploy=true; fi
+            else
+              exit 1
+            fi
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
+            [[ "$tag" != v0.1.0-beta.1 ]]
+            commit="$(git rev-parse "refs/tags/$tag^{commit}")"
+            [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+            if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+              [[ "$GITHUB_REF" == "refs/tags/$tag" && "$GITHUB_SHA" == "$commit" ]]
+            fi
+            git merge-base --is-ancestor "$commit" refs/remotes/origin/main
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$RUNNER_TEMP/published-release.json"
+            jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and (.published_at | type == "string")' "$RUNNER_TEMP/published-release.json"
+            # Exact successful offline test run on protected main, not another revision.
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/offline-ci.yml/runs?head_sha=$commit&event=push&status=success&per_page=100" \
+              | jq -e --arg sha "$commit" 'any(.workflow_runs[]; .head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")'
+            mkdir "$RUNNER_TEMP/release-assets"
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release-assets" \
+              --pattern bvl-public-source.zip --pattern bvl-source-manifest.json --pattern SHA256SUMS.txt \
+              --pattern bvl-public-source.sigstore.json --pattern bvl-public-source.intoto.jsonl
+            # Confirm GitHub's own asset digests for the five downloaded assets.
+            python3 - "$RUNNER_TEMP/published-release.json" "$RUNNER_TEMP/release-assets" <<'PY'
+          import hashlib, json, pathlib, sys
+          release = json.loads(pathlib.Path(sys.argv[1]).read_bytes())
+          directory = pathlib.Path(sys.argv[2])
+          expected = {p.name: 'sha256:' + hashlib.sha256(p.read_bytes()).hexdigest() for p in directory.iterdir()}
+          actual = {a['name']: a['digest'] for a in release['assets'] if a['name'] in expected and a.get('state') == 'uploaded'}
+          if len(expected) != 5 or len(actual) != 5 or actual != expected:
+              raise SystemExit('Published asset digest mismatch')
+          PY
+            # Verify genuine GitHub signed SLSA bundle and every subject, bound to tag and commit.
+            python3 scripts/release_assets.py verify --directory "$RUNNER_TEMP/release-assets" \
+              --commit "$commit" --ref "refs/tags/$tag"
+          fi
+          archive_sha="$(sha256sum "$RUNNER_TEMP/release-assets/bvl-public-source.zip" | cut -d' ' -f1)"
+          python3 scripts/sync_platform_release.py stage --directory "$RUNNER_TEMP/release-assets" \
+            --output "$RUNNER_TEMP/public-mirror" --tag "$tag" --commit "$commit"
+          printf 'tag=%s\ncommit=%s\narchive_sha=%s\ndeploy=%s\n' "$tag" "$commit" "$archive_sha" "$deploy" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reviewed-platform-release
+          path: ${{ runner.temp }}/public-mirror/
+          if-no-files-found: error
+          retention-days: 7
+
+  huggingface:
+    name: Publish huggingface verified mirror
+    needs: verify
+    if: needs.verify.outputs.deploy == 'true' && vars.BVL_HF_SYNC_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: bvl-huggingface-sync
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: reviewed-platform-release
+          path: ${{ runner.temp }}/public-mirror/
+      - name: Verify staging and publish only to the pre-existing approved repository
+        shell: bash
+        env:
+          BVL_SYNC_TOKEN: ${{ secrets.BVL_SYNC_TOKEN }}
+          BVL_EXPECTED_HEAD: ${{ vars.BVL_EXPECTED_HEAD }}
+          BVL_TARGET_REPO: cagdasinal/bibliographic-verification-demo
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+          SOURCE_COMMIT: ${{ needs.verify.outputs.commit }}
+          ARCHIVE_SHA: ${{ needs.verify.outputs.archive_sha }}
+        run: |
+          set -euo pipefail
+          python3 scripts/sync_platform_release.py deploy --folder "$RUNNER_TEMP/public-mirror/hf" \
+            --target hf --tag "$RELEASE_TAG" --commit "$SOURCE_COMMIT" --archive-sha "$ARCHIVE_SHA" \
+            --repo "$BVL_TARGET_REPO" --first-head "$BVL_EXPECTED_HEAD"
+
+  modelscope-dataset:
+    name: Publish modelscope-dataset verified mirror
+    needs: verify
+    if: needs.verify.outputs.deploy == 'true' && vars.BVL_MODELSCOPE_DATASET_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: bvl-modelscope-dataset-sync
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: reviewed-platform-release
+          path: ${{ runner.temp }}/public-mirror/
+      - name: Verify staging and publish only to the pre-existing approved repository
+        shell: bash
+        env:
+          BVL_SYNC_TOKEN: ${{ secrets.BVL_SYNC_TOKEN }}
+          BVL_EXPECTED_HEAD: ${{ vars.BVL_EXPECTED_HEAD }}
+          BVL_TARGET_REPO: ${{ vars.BVL_TARGET_REPO }}
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+          SOURCE_COMMIT: ${{ needs.verify.outputs.commit }}
+          ARCHIVE_SHA: ${{ needs.verify.outputs.archive_sha }}
+        run: |
+          set -euo pipefail
+          python3 scripts/sync_platform_release.py deploy --folder "$RUNNER_TEMP/public-mirror/dataset" \
+            --target dataset --tag "$RELEASE_TAG" --commit "$SOURCE_COMMIT" --archive-sha "$ARCHIVE_SHA" \
+            --repo "$BVL_TARGET_REPO" --first-head "$BVL_EXPECTED_HEAD"
+
+  modelscope-studio:
+    name: Publish modelscope-studio verified mirror
+    needs: verify
+    if: needs.verify.outputs.deploy == 'true' && vars.BVL_MODELSCOPE_STUDIO_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: bvl-modelscope-studio-sync
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: reviewed-platform-release
+          path: ${{ runner.temp }}/public-mirror/
+      - name: Verify staging and publish only to the pre-existing approved repository
+        shell: bash
+        env:
+          BVL_SYNC_TOKEN: ${{ secrets.BVL_SYNC_TOKEN }}
+          BVL_EXPECTED_HEAD: ${{ vars.BVL_EXPECTED_HEAD }}
+          BVL_TARGET_REPO: ${{ vars.BVL_TARGET_REPO }}
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+          SOURCE_COMMIT: ${{ needs.verify.outputs.commit }}
+          ARCHIVE_SHA: ${{ needs.verify.outputs.archive_sha }}
+        run: |
+          set -euo pipefail
+          python3 scripts/sync_platform_release.py deploy --folder "$RUNNER_TEMP/public-mirror/studio" \
+            --target studio --tag "$RELEASE_TAG" --commit "$SOURCE_COMMIT" --archive-sha "$ARCHIVE_SHA" \
+            --repo "$BVL_TARGET_REPO" --first-head "$BVL_EXPECTED_HEAD"
