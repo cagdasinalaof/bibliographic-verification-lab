@@ -122,5 +122,9 @@
   "test_pypi_publish.py",
   "PYPI-PUBLICATION.md",
   ".github/workflows/beta1-rebuild-provenance.yml",
-  "test_research_support_snapshot.py"
+  "test_research_support_snapshot.py",
+  "scripts/sync_platform_release.py",
+  "test_sync_platform_release.py",
+  "PLATFORM-RELEASE-SYNC.md",
+  ".github/workflows/sync-platform-releases.yml"
 ]
