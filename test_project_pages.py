@@ -102,7 +102,7 @@ class ProjectPageTests(unittest.TestCase):
         for lang in LANGS:
             guest=self.ns["project_pages_html"](lang,None,"content")
             parsed=Groups();parsed.feed(guest)
-            expected={"0":6,"1":3,"2":1,"3":1,"4":2,"9":59,"11":1,"5":1,"8":1,"10":1,"6":4,"7":1}
+            expected={"0":6,"1":3,"2":1,"3":1,"4":2,"9":58,"11":1,"5":1,"8":1,"10":1,"6":5,"7":1}
             self.assertEqual(dict(parsed.counts),expected)
             self.assertEqual(list(parsed.groups),list(expected))
             self.assertTrue(all("open" not in a for a in parsed.groups.values()))
@@ -121,7 +121,7 @@ class ProjectPageTests(unittest.TestCase):
         assignments={t.id:n.value for n in ast.walk(tree) if isinstance(n,ast.Assign) for t in n.targets if isinstance(t,ast.Name)}
         providers=ast.literal_eval(assignments["support_providers"])
         digest=hashlib.sha256(json.dumps(providers,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
-        self.assertEqual(digest,"4552f9886aaa72b3914452fc9b5c1fe50a2733dd0e3577e197e5bbb88035aa59")
+        self.assertEqual(digest,"65ba94d88308212fe784aa3987a3f3c1919a944600b8f13b1340bc0d1e1b9076")
         marks=ast.literal_eval(assignments["support_brand_assets"])
         self.assertEqual(set(marks),{"Runpod","OpenRouter","Together AI","Cohere","DeepInfra","FriendliAI","WRITER"})
         for mark in marks.values():
@@ -205,6 +205,13 @@ class ProjectPageTests(unittest.TestCase):
         tree=ast.parse((ROOT/"app.py").read_text(encoding="utf8"))
         reasons=next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="support_provider_reasons")
         expected={
+          "Moonshot AI": {
+            "en": "On 29 December 2026, Kimi confirmed that complimentary API credits, free research quotas and dedicated sponsorship for independent researchers are not currently offered. No project credits were awarded; no paid service was accepted.",
+            "tr": "29 Aralık 2026 tarihinde Kimi, bağımsız araştırmacılara şu anda ücretsiz API kredisi, araştırma kotası veya özel sponsorluk sunmadığını bildirdi. Projeye kredi tahsis edilmedi; ücretli hizmet kabul edilmedi.",
+            "ko": "2026년 12월 29일 Kimi는 현재 독립 연구자를 위한 무료 API 크레딧, 연구 사용량 또는 별도 후원 프로그램을 제공하지 않는다고 확인했습니다. 프로젝트 크레딧은 지급되지 않았으며 유료 서비스도 수락하지 않았습니다.",
+            "fr": "Le 29 décembre 2026, Kimi a confirmé ne proposer actuellement aucun crédit API gratuit, quota de recherche gratuit ni programme de soutien dédié aux chercheurs indépendants. Aucun crédit n’a été attribué au projet et aucun service payant n’a été accepté.",
+            "zh": "2026年12月29日，Kimi 确认目前不向独立研究人员提供免费 API 额度、免费研究配额或专门赞助。本项目未获额度，也未接受付费服务。"
+          },
           "ModelBest / OpenBMB": {
             "en": "On 28 December 2026, the MiniCPM Spark Initiative Academic Research Track confirmed that the project passed preliminary review. The academic scholarship decision is not final. Separate MiniCPM API credit registration is blocked by a mainland China mobile-number requirement; an alternative verification route has been requested. No API credits have been allocated or accessed.",
             "tr": "28 Aralık 2026 tarihinde MiniCPM Spark Initiative Akademik Araştırma Programı, projenin ön değerlendirmeyi geçtiğini doğruladı. Akademik burs kararı henüz kesinleşmedi. Ayrı MiniCPM API kredisi kaydı Çin ana karasına ait cep telefonu numarası şartı nedeniyle tamamlanamadı; alternatif doğrulama yolu talep edildi. API kredisi tahsis edilmedi veya kullanılmadı.",

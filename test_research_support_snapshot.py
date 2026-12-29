@@ -29,6 +29,13 @@ class ResearchSupportSnapshotTests(unittest.TestCase):
                 self.assertEqual(self.records[provider][4], "2026-12-28")
                 self.assertEqual(set(self.reasons[provider]), {"en", "tr", "ko", "fr", "zh"})
 
+    def test_moonshot_current_research_support_status(self):
+        self.assertEqual(self.records["Moonshot AI"][1:3], (6, "https://moonshot.ai/"))
+        self.assertEqual(self.records["Moonshot AI"][4], "2026-12-29")
+        self.assertEqual(set(self.reasons["Moonshot AI"]), {"en", "tr", "ko", "fr", "zh"})
+        self.assertIn("not currently offered", self.reasons["Moonshot AI"]["en"])
+        self.assertIn("No project credits were awarded", self.reasons["Moonshot AI"]["en"])
+
     def test_preliminary_review_is_not_award(self):
         self.assertIn("passed preliminary review", self.reasons["ModelBest / OpenBMB"]["en"])
         self.assertIn("scholarship decision is not final", self.reasons["ModelBest / OpenBMB"]["en"])
@@ -56,8 +63,8 @@ class ResearchSupportSnapshotTests(unittest.TestCase):
     def test_snapshot_dates_for_all_locales(self):
         for lang, fields in self.locales.items():
             with self.subTest(lang=lang):
-                self.assertIn("28", fields["date"])
-                self.assertIn("28", fields["source"])
+                self.assertIn("29", fields["date"])
+                self.assertIn("29", fields["source"])
 
 
 if __name__ == "__main__":
