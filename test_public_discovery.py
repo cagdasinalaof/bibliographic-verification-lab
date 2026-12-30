@@ -127,6 +127,41 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertEqual(_raw_head(b'not a Gradio template'),b'not a Gradio template')
         self.assertEqual(_raw_head(b'x'*(8*1024*1024+1)),b'x'*(8*1024*1024+1))
 
+    def test_raw_head_malformed_script_end_is_unchanged(self):
+        for closing in (b'</script\t\n bar>',b'</script/>',b'</style foo>'):
+            tag=b'style' if b'style' in closing else b'script'
+            source=(b'<html><head><meta name="description" content="old">'
+                    b'<'+tag+b'>literal "<meta name=description content=untouched>"'
+                    +closing+b'<meta name="description" content="after">'
+                    b'</head><body>unmodified</body></html>')
+            self.assertEqual(_raw_head(source),source,closing)
+        for source in (b'<html><head><script>const a="</head>";',
+                       b'<!-- <head> --> <body>unmodified</body>',
+                       b'<html><head><template><meta name="description" content="nested"></template></head></html>',
+                       b'<html><head>\xff</head></html>'):
+            self.assertEqual(_raw_head(source),source)
+
+    def test_raw_head_preserves_non_metadata_exactly(self):
+        script=(b'<script id="data" type="application/json">{"literal":"</head> <meta name=description content=unchanged>"}</script>')
+        other=b'<script src="/assets/app.js" defer></script>'
+        style=b'<style>body::before {content:"<meta name=description content=untouched>"}</style>'
+        comment=b'<!-- <meta name="description" content="not a tag"> -->'
+        unicode=b'<link rel="alternate" title="caf\xc3\xa9" href="/sample">'
+        body=b'<body>Exact body <script>const literal="</head>";</script></body></html>'
+        source=(b'<!doctype html><html><head><meta name="description" content="old">'
+                b'<title>Original title</title>'+script+other+style+comment+unicode
+                +b'<link rel="canonical" href="https://example.invalid/">'
+                b'<meta property="og:image:alt" content="old alt"></head>'+body)
+        result=_raw_head(source)
+        self.assertNotEqual(result,source)
+        self.assertTrue(result.endswith(body))
+        for item in (script,other,style,comment,unicode):
+            self.assertIn(item,result)
+        self.assertNotIn(b'content="old"',result)
+        self.assertNotIn(b'old alt',result)
+        self.assertNotIn(b'Original title',result)
+        self.assertEqual(result.count(b'<title>Bibliographic Verification Lab</title>'),1)
+
     def test_public_overview_semantics(self):
         from html.parser import HTMLParser
         import json

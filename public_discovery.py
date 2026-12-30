@@ -1,6 +1,6 @@
 """Read-only exact-path public discovery resources. No user data, paths or I/O per request."""
 from pathlib import Path
-import re
+from html.parser import HTMLParser
 
 _BASE=Path(__file__).resolve().parent
 # Fixed filenames, intentionally not derived from HTTP paths.
@@ -42,22 +42,121 @@ _RAW_META=(b'<title>'+_TITLE+b'</title>\n'
     +b'<meta name="twitter:card" content="summary">\n'
     +b'<meta name="twitter:title" content="'+_TITLE+b'">\n'
     +b'<meta name="twitter:description" content="'+_DESCRIPTION+b'">\n')
-_META_REMOVE=re.compile(rb'<meta\b(?=[^>]*\b(?:name|property)\s*=\s*["\'](?:description|og:[a-z]+|twitter:[a-z]+)["\'])[^>]*>',re.I)
-_LINK_REMOVE=re.compile(rb'<link\b(?=[^>]*\brel\s*=\s*["\'](?:canonical|ard)["\'])[^>]*>',re.I)
-_TITLE_REMOVE=re.compile(rb'<title\b[^>]*>[^<]*</title\s*>',re.I)
+class _HeadComplete(Exception):
+    """Stop parsing once the exact template head has ended."""
+
+
+class _TemplateHead(HTMLParser):
+    """Locate metadata spans in the trusted, pinned template, not sanitise HTML.
+
+    Unsupported or malformed head markup is left unchanged. Only exact source
+    spans are removed; scripts, styles, comments and the application body are
+    never reconstructed or interpreted as metadata.
+    """
+    def __init__(self, source):
+        super().__init__(convert_charrefs=False)
+        self.source=source
+        self.lines=[0]+[i+1 for i,c in enumerate(source) if c=='\n']
+        self.start=self.end=self.title=None
+        self.opaque=None
+        self.valid=True
+        self.spans=[]
+
+    def _offset(self):
+        line,column=self.getpos()
+        return self.lines[line-1]+column
+
+    def handle_starttag(self,tag,attrs):
+        offset=self._offset()
+        raw=self.get_starttag_text()
+        if self.start is None:
+            if tag=='body':
+                self.valid=False
+                raise _HeadComplete
+            if tag=='head' and raw=='<head>':
+                self.start=offset+len(raw)
+            return
+        if self.opaque or self.title is not None:
+            # Older HTMLParser versions do not implement title RCDATA.
+            # Its content is not metadata. Refuse ambiguous nested markup.
+            self.valid=False
+            return
+        if tag=='title':
+            self.title=offset
+        elif tag in ('script','style'):
+            self.opaque=tag
+        elif tag in ('meta','link'):
+            values=dict(attrs)
+            def normal(key):
+                return (values.get(key) or '').lower()
+            kind=normal('name') or normal('property')
+            rel=normal('rel')
+            if (tag=='meta' and (kind=='description' or kind.startswith(('og:','twitter:')))) or (
+                    tag=='link' and rel in ('canonical','ard')):
+                self.spans.append((offset,offset+len(raw)))
+        elif tag!='base':
+            # The pinned template has no nested/template/noscript elements.
+            # Refuse to alter unfamiliar markup with different parsing rules.
+            self.valid=False
+
+    def handle_startendtag(self,tag,attrs):
+        if tag in ('meta','link','base'):
+            self.handle_starttag(tag,attrs)
+        elif self.start is not None:
+            self.valid=False
+
+    def handle_endtag(self,tag):
+        if self.start is None:
+            return
+        offset=self._offset()
+        raw='</'+tag+'>'
+        exact=self.source[offset:offset+len(raw)].lower()==raw
+        if self.opaque:
+            if tag==self.opaque and exact:
+                self.opaque=None
+            else:
+                self.valid=False
+            return
+        if self.title is not None:
+            if tag=='title' and exact:
+                self.spans.append((self.title,offset+len(raw)))
+                self.title=None
+            else:
+                self.valid=False
+            return
+        if tag=='head' and exact:
+            self.end=offset
+            raise _HeadComplete
+        self.valid=False
+
 
 def _raw_head(data):
     if len(data)>8*1024*1024: return data
-    # Exact pinned HTML template delimiters. Do not rewrite unknown markup.
-    start=data.find(b'<head>'); end=data.find(b'</head>',start+6)
-    if start<0 or end<0:return data
-    head=data[start+6:end]
-    # Only modify actual tags outside script/style raw text. Preserve inline
-    # Gradio config/scripts byte-for-byte, including private session routing.
-    segments=re.split(rb'(<(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>)',head,flags=re.I|re.S)
-    for i in range(0,len(segments),2):
-        segments[i]=_TITLE_REMOVE.sub(b'',_LINK_REMOVE.sub(b'',_META_REMOVE.sub(b'',segments[i])))
-    return data[:start+6]+b'\n'+b''.join(segments)+_RAW_META+data[end:]
+    try:
+        source=data.decode('utf-8')
+        parser=_TemplateHead(source)
+        try:
+            parser.feed(source)
+            parser.close()
+        except _HeadComplete:
+            pass
+        if not parser.valid or parser.start is None or parser.end is None:
+            return data
+        if parser.title is not None or parser.opaque is not None:
+            return data
+        # Source slices retain all original bytes except the selected metadata
+        # tags. A malformed or ambiguous template is returned unchanged.
+        chunks=[source[:parser.start],'\n']
+        cursor=parser.start
+        for start,end in parser.spans:
+            if not cursor<=start<=end<=parser.end:
+                return data
+            chunks.append(source[cursor:start])
+            cursor=end
+        chunks.extend((source[cursor:parser.end],_RAW_META.decode('ascii'),source[parser.end:]))
+        return ''.join(chunks).encode('utf-8')
+    except (UnicodeError,ValueError,AssertionError):
+        return data
 
 class PublicDiscoveryMiddleware:
     def __init__(self,app):
