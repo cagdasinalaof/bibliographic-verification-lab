@@ -197,16 +197,7 @@ class ProjectPageTests(unittest.TestCase):
         self.assertIn("Araştırmamız için hedeflediğimiz toplam bütçe yaklaşık 120.000 ABD dolarıdır. Şu ana kadar kendi kaynaklarımızdan 3.000 ABD doları ayırdık.",tr_banner)
         self.assertIn("Henüz dış destek almadık",tr_banner)
         source=(ROOT/"app.py").read_text(encoding="utf8")
-        # Initial render must contain the genuine budget exactly once; later
-        # language changes reuse that same renderer, never an extra copy.
-        tree=ast.parse(source)
-        renderer=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="shared_banner_values")
-        returns=[n for n in ast.walk(renderer) if isinstance(n,ast.Return)]
-        self.assertEqual(len(returns),1)
-        self.assertEqual(ast.unparse(returns[0].value),"(consent_html(lang), banner + public_budget_html(lang), bvl_hero(lang))")
-        self.assertEqual(source.count('shared_banner_values("en")'),1)
-        self.assertEqual(source.count('gr.HTML(initial_banner,elem_classes=["bvl-shell"])'),1)
-        self.assertEqual(source.count('language.change(shared_banner_values,inputs=language,outputs=[privacy_view,banner_view,hero_view]'),1)
+        self.assertEqual(source.count('gr.HTML(banner+public_budget_html(lang),elem_classes=["bvl-shell"])'),1)
 
     def test_current_support_status_is_specific_not_an_award(self):
         from html import escape

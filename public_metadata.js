@@ -43,7 +43,7 @@
   // Fix the known framework empty-state icons and redundant footer settings
   // decoration without overriding meaningful descendants or accessible names.
   const empty='div.empty.unpadded_box[aria-label="Empty value"]';
-  const settings='footer[aria-label="Gradio footer navigation"] img[alt="Settings"]';
+  const settings='footer[aria-label="Gradio footer navigation"] button.settings img[alt]';
   const headerId='huggingface-space-header';
   const avatar='img[src="https://huggingface.co/api/users/cagdasinal/avatar"],img[src="https://huggingface.co/api/organizations/cagdasinal/avatar"]';
   const query=empty+','+settings+',#'+headerId;
@@ -97,7 +97,8 @@
     if(el.id===headerId)watchHeader();
     if(el.matches(settings)){
       const button=el.closest('button');
-      if(button&&(button.textContent.trim()==='Settings'||button.getAttribute('aria-label')==='Settings'))el.setAttribute('alt','');
+      const alt=(el.getAttribute('alt')||'').trim();
+      if(button&&alt&&(button.textContent.trim()===alt||(button.getAttribute('aria-label')||'').trim()===alt))el.setAttribute('alt','');
     }
   };
   const inspect=root=>{

@@ -80,3 +80,23 @@ for(let i=0;i<30;i++){
 assert.equal(watcher.on,false,'persistent competing head writer trips finite burst guard');
 assert.ok(watcher.disconnects<=25);
 console.log('Metadata watcher: unrelated churn ignored, late canonical repaired, finite conflict guard and deferred body observer');
+
+// The framework translates its Settings button using browser locale, not
+// the app radio. Strip alt only when it repeats an existing visible or
+// explicit accessible button name, and preserve all meaningful alt text.
+const localized=['Settings','Ayarlar','설정','Paramètres','设置'];
+const images=localized.map(name=>{
+ const button={textContent:name,getAttribute:()=>null};
+ const img=new Elem('img',{alt:name});
+ img.matches=s=>s.includes('button.settings img[alt]');
+ img.closest=s=>s==='button'?button:null;
+ return img;
+});
+const meaning=new Elem('img',{alt:'Meaningful illustration'});
+meaning.matches=s=>s.includes('button.settings img[alt]');
+meaning.closest=s=>s==='button'?{textContent:'Different button label',getAttribute:()=>null}:null;
+const settingsBody={nodeType:1,matches:()=>false,closest:()=>null,querySelectorAll:s=>s.includes('button.settings img[alt]')?[...images,meaning]:[]};
+vm.runInNewContext(src,{document:{...document,body:settingsBody,getElementById:()=>null},MutationObserver:Observer,performance:{now:()=>100}});
+for(const image of images)assert.equal(image.getAttribute('alt'),'');
+assert.equal(meaning.getAttribute('alt'),'Meaningful illustration');
+console.log('Five browser-localised Settings names preserved while redundant alt text is removed; meaningful alt unchanged');
