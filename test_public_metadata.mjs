@@ -21,6 +21,7 @@ put('meta',{property:'og:image',content:'https://raw.githubusercontent.com/gradi
 put('meta',{name:'twitter:creator',content:'@Gradio'});put('meta',{name:'twitter:card',content:'summary_large_image'});
 put('meta',{name:'description',content:'duplicate 1'});put('meta',{name:'description',content:'duplicate 2'});
 put('meta',{name:'viewport',content:'unchanged'});
+put('link',{rel:'ard',href:'https://example.invalid/old'});put('link',{rel:'ard',href:'https://example.invalid/duplicate'});
 const document={head,createElement:tag=>new Elem(tag)};
 vm.runInNewContext(src,{document});
 vm.runInNewContext(src,{document}); // idempotent
@@ -28,6 +29,7 @@ const one=(s,k)=>{const matches=head.querySelectorAll(s);assert.equal(matches.le
 assert.equal(one('meta[property="og:title"]','content'),'Bibliographic Verification Lab');
 assert.equal(one('meta[property="og:url"]','content'),'https://cagdasinal-bibliographic-verification-demo.hf.space/');
 assert.equal(one('link[rel="canonical"]','href'),'https://cagdasinal-bibliographic-verification-demo.hf.space/');
+assert.equal(one('link[rel="ard"]','href'),'https://cagdasinal-bibliographic-verification-demo.hf.space/.well-known/ard.json');
 assert.match(one('meta[name="description"]','content'),/fictional library catalogue/);
 assert.equal(one('meta[name="twitter:card"]','content'),'summary');
 assert.equal(head.querySelectorAll('meta[property="og:image"],meta[name="twitter:creator"]').length,0);

@@ -48,6 +48,10 @@ GLOBE_FILES = (
     "inal_globe/LICENSE-topojson-client.txt", "inal_globe/LICENSE-world-atlas.txt",
     "inal_globe/NOTICE.md",
 )
+# Root discovery additions are optional for historical reviewed releases,
+# but a new release must carry the entire coherent group or none at all.
+DISCOVERY_FILES = ("ard.json", "robots.txt", "public-agent-skill.md",
+                   "google67f2ede182915497.html")
 DATA_FILES = ("README.md", "LICENSE", "cases.csv", "cases.json")
 STUDIO_FILES = ("index.html", "LICENSE", "cases.json", "BVL-RESEARCH.md")
 MARKER = "BVL-SYNC.json"
@@ -190,7 +194,9 @@ def available_hf(payloads):
     require(set(HF_FILES).issubset(payloads) and "README.md" in payloads, "Missing required HF runtime source")
     present = set(GLOBE_FILES).intersection(payloads)
     require(not present or present == set(GLOBE_FILES), "Incomplete reviewed globe component")
-    result = {n: payloads[n] for n in HF_FILES + (GLOBE_FILES if present else ())}
+    discovery = set(DISCOVERY_FILES).intersection(payloads)
+    require(not discovery or discovery == set(DISCOVERY_FILES), "Incomplete reviewed discovery component")
+    result = {n: payloads[n] for n in HF_FILES + (GLOBE_FILES if present else ()) + (DISCOVERY_FILES if discovery else ())}
     # Preserve Space README configuration (sdk/runtime/port) and .gitattributes.
     result["BVL-RESEARCH.md"] = payloads["README.md"]
     return result
@@ -279,8 +285,11 @@ def verify_stage(folder, target, tag, commit, archive_sha):
     files = marker["files"]
     require(isinstance(files, dict) and set(files) | {MARKER} == actual, "Unexpected staged files")
     expected = (set(HF_FILES) | {"BVL-RESEARCH.md"}) if target == "hf" else set(DATA_FILES if target == "dataset" else STUDIO_FILES)
-    require(set(files) == expected or (target == "hf" and set(files) == expected | set(GLOBE_FILES)),
-            "Target path allowlist mismatch")
+    valid = [expected]
+    if target == "hf":
+        valid.extend([expected | set(GLOBE_FILES), expected | set(DISCOVERY_FILES),
+                      expected | set(GLOBE_FILES) | set(DISCOVERY_FILES)])
+    require(set(files) in valid, "Target path allowlist mismatch")
     for n, digest in files.items():
         require(DIGEST.fullmatch(digest) and sha(read_bounded(folder / safe_path(n))) == digest,
                 "Staging file digest mismatch")

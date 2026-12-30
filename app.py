@@ -2876,4 +2876,4 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
     app.load(fn=None,inputs=None,outputs=None,js=dataset_manager_js(),queue=False,api_name=False)
     language.change(credit_html,inputs=language,outputs=shared_credit,queue=False,api_name=False)
     app.load(fn=None,inputs=None,outputs=None,js=shared_footer_js(),queue=False,api_name=False)
-app.queue(max_size=8).launch(css=ACADEMIC_CSS+"\n"+Path(__file__).with_name("analytics_consent.css").read_text(encoding="utf-8"),head=consent_head()+discovery_head()+globe_head(),app_kwargs=discovery_app_kwargs())
+app.queue(max_size=8).launch(ssr_mode=False,css=ACADEMIC_CSS+"\n"+Path(__file__).with_name("analytics_consent.css").read_text(encoding="utf-8"),head=consent_head()+discovery_head()+globe_head(),app_kwargs=discovery_app_kwargs())

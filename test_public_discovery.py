@@ -3,17 +3,28 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 import asyncio
+import base64
+import json
+from html.parser import HTMLParser
 try:
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 except ImportError:
     FastAPI=TestClient=None
-from public_discovery import PublicDiscoveryMiddleware, discovery_app_kwargs, discovery_head
+from public_discovery import PublicDiscoveryMiddleware, discovery_app_kwargs, discovery_head, _raw_head
 
 ROOT=Path(__file__).resolve().parent
 ROUTES={'/sitemap.xml':('sitemap.xml','application/xml'),'/llms.txt':('llms.txt','text/plain'),'/llm.txt':('llms.txt','text/plain'),'/llms-full.txt':('llms-full.txt','text/plain'),'/rss.xml':('rss.xml','application/rss+xml'),'/feed.xml':('rss.xml','application/rss+xml')}
 ROUTES.update({"/gradio_api/bvl-discovery"+path:value for path,value in tuple(ROUTES.items())})
 ROUTES["/gradio_api/bvl-discovery/overview.html"]=("overview.html","text/html")
+ROUTES.update({
+    "/overview.html": ("overview.html", "text/html"),
+    "/robots.txt": ("robots.txt", "text/plain"),
+    "/.well-known/ard.json": ("ard.json", "application/json"),
+    "/.well-known/ai-catalog.json": ("ard.json", "application/json"),
+    "/skills/bibliographic-verification/SKILL.md": ("public-agent-skill.md", "text/markdown"),
+    "/google67f2ede182915497.html": ("google67f2ede182915497.html", "text/html"),
+})
 class PublicDiscoveryTests(unittest.TestCase):
     def test_asgi_exact_paths_without_dependencies(self):
         async def fake(scope,receive,send):
@@ -35,7 +46,7 @@ class PublicDiscoveryTests(unittest.TestCase):
                 headers=dict(messages[0]["headers"])
                 if filename=="overview.html": self.assertIn(b"default-src",headers[b"content-security-policy"])
                 else: self.assertNotIn(b"content-security-policy",headers)
-        for path,method,kind in (("/private","GET","http"),("/overview.html","GET","http"),("/gradio_api/bvl-discovery/overview.html/more","GET","http"),("/gradio_api/bvl-discovery/overview.html","POST","http"),("/gradio_api/bvl-discovery/private.json","GET","http"),("/rss.xml","POST","http"),("/rss.xml","GET","websocket")):
+        for path,method,kind in (("/private","GET","http"),("/overview.html/more","GET","http"),("/gradio_api/bvl-discovery/overview.html/more","GET","http"),("/gradio_api/bvl-discovery/overview.html","POST","http"),("/gradio_api/bvl-discovery/private.json","GET","http"),("/rss.xml","POST","http"),("/rss.xml","GET","websocket")):
             self.assertEqual(asyncio.run(request(path,method,kind))[0]["type"],"delegated")
 
     def setUp(self):
@@ -71,7 +82,7 @@ class PublicDiscoveryTests(unittest.TestCase):
     def test_public_xml(self):
         sitemap=ET.parse(ROOT/'sitemap.xml').getroot()
         locations=[e.text for e in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-        self.assertEqual(locations,['https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html'])
+        self.assertEqual(locations,['https://cagdasinal-bibliographic-verification-demo.hf.space/','https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html'])
         rss=ET.parse(ROOT/'rss.xml').getroot()
         items=rss.findall('channel/item')
         self.assertEqual(len(items),15)
@@ -85,6 +96,72 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertEqual(len({e.findtext('guid') for e in items}),len(items))
         for item in items:self.assertEqual(item.findtext('guid'),item.findtext('link'))
         self.assertIn('/rss.xml',discovery_head())
+    def test_verified_root_discovery_files(self):
+        origin = 'https://cagdasinal-bibliographic-verification-demo.hf.space/'
+        expected = base64.b64decode('Z29vZ2xlLXNpdGUtdmVyaWZpY2F0aW9uOiBnb29nbGU2N2YyZWRlMTgyOTE1NDk3Lmh0bWw=')
+        self.assertEqual((ROOT/'google67f2ede182915497.html').read_bytes(), expected)
+        self.assertEqual(len(expected),53)
+        robots=(ROOT/'robots.txt').read_text()
+        self.assertIn('Sitemap: '+origin+'sitemap.xml',robots)
+        self.assertIn('Agentmap: '+origin+'.well-known/ard.json',robots)
+        ard=json.loads((ROOT/'ard.json').read_bytes())
+        self.assertEqual(ard['specVersion'],'0.91')
+        self.assertEqual(len(ard['entries']),1)
+        entry=ard['entries'][0]
+        self.assertEqual(entry['type'],'application/agent-skills+md')
+        self.assertEqual(entry['url'],origin+'skills/bibliographic-verification/SKILL.md')
+        skill=(ROOT/'public-agent-skill.md').read_text()
+        self.assertIn('name: bibliographic-verification',skill)
+        self.assertIn('Do not execute or trigger any model',skill)
+
+    def test_raw_root_head_preserves_body_and_scripts(self):
+        sample=(b'<html><head><meta name="description" content="old">'
+                b'<meta property="og:title" content="old"><meta property="og:title" content="duplicate">'
+                b'<link rel="canonical" href="https://example.invalid/">'
+                b'<script>const literal="<meta name=description content=unchanged>";</script>' 
+                b'</head><body><meta name="description" content="body"></body></html>')
+        out=_raw_head(sample)
+        self.assertEqual(out.split(b'<body>')[1],sample.split(b'<body>')[1])
+        self.assertIn(sample[sample.index(b'<script>'):sample.index(b'</script>')+9],out)
+        self.assertNotIn(b'content="old"',out)
+        self.assertEqual(_raw_head(b'not a Gradio template'),b'not a Gradio template')
+        self.assertEqual(_raw_head(b'x'*(8*1024*1024+1)),b'x'*(8*1024*1024+1))
+
+    def test_raw_head_malformed_script_end_is_unchanged(self):
+        for closing in (b'</script\t\n bar>',b'</script/>',b'</style foo>'):
+            tag=b'style' if b'style' in closing else b'script'
+            source=(b'<html><head><meta name="description" content="old">'
+                    b'<'+tag+b'>literal "<meta name=description content=untouched>"'
+                    +closing+b'<meta name="description" content="after">'
+                    b'</head><body>unmodified</body></html>')
+            self.assertEqual(_raw_head(source),source,closing)
+        for source in (b'<html><head><script>const a="</head>";',
+                       b'<!-- <head> --> <body>unmodified</body>',
+                       b'<html><head><template><meta name="description" content="nested"></template></head></html>',
+                       b'<html><head>\xff</head></html>'):
+            self.assertEqual(_raw_head(source),source)
+
+    def test_raw_head_preserves_non_metadata_exactly(self):
+        script=(b'<script id="data" type="application/json">{"literal":"</head> <meta name=description content=unchanged>"}</script>')
+        other=b'<script src="/assets/app.js" defer></script>'
+        style=b'<style>body::before {content:"<meta name=description content=untouched>"}</style>'
+        comment=b'<!-- <meta name="description" content="not a tag"> -->'
+        unicode=b'<link rel="alternate" title="caf\xc3\xa9" href="/sample">'
+        body=b'<body>Exact body <script>const literal="</head>";</script></body></html>'
+        source=(b'<!doctype html><html><head><meta name="description" content="old">'
+                b'<title>Original title</title>'+script+other+style+comment+unicode
+                +b'<link rel="canonical" href="https://example.invalid/">'
+                b'<meta property="og:image:alt" content="old alt"></head>'+body)
+        result=_raw_head(source)
+        self.assertNotEqual(result,source)
+        self.assertTrue(result.endswith(body))
+        for item in (script,other,style,comment,unicode):
+            self.assertIn(item,result)
+        self.assertNotIn(b'content="old"',result)
+        self.assertNotIn(b'old alt',result)
+        self.assertNotIn(b'Original title',result)
+        self.assertEqual(result.count(b'<title>Bibliographic Verification Lab</title>'),1)
+
     def test_public_overview_semantics(self):
         from html.parser import HTMLParser
         import json
@@ -116,10 +193,31 @@ class PublicDiscoveryTests(unittest.TestCase):
         from gradio.routes import App
         with gr.Blocks() as demo: gr.Markdown('offline fixture')
         demo.queue(max_size=8)
+        # Direct App fixture bypasses launch(). Populate the pinned Gradio
+        # theme config exactly as launch() does so raw HTML may render.
+        demo.theme=gr.themes.Default()
+        demo.config=demo.get_config_file()
         app=App.create_app(demo,app_kwargs=discovery_app_kwargs())
         client=TestClient(app)
         self.verify_routes(client)
         self.assertEqual(client.get('/config').status_code,200)
+        self.assertEqual(client.get('/gradio_api/info').status_code,200)
+        root = client.get('/')
+        self.assertEqual(root.status_code,200)
+        self.assertEqual(int(root.headers['content-length']),len(root.content))
+        class Parse(HTMLParser):
+            def __init__(self): super().__init__(); self.tags=[]
+            def handle_starttag(self,t,a): self.tags.append((t,dict(a)))
+        parser=Parse();parser.feed(root.text)
+        for rel in ('canonical','ard'):
+            self.assertEqual(len([a for t,a in parser.tags if t=='link' and a.get('rel')==rel]),1)
+        for name in ('description','og:title','og:description','og:url','og:type','twitter:card','twitter:title','twitter:description'):
+            self.assertEqual(len([a for t,a in parser.tags if t=='meta' and (a.get('name') or a.get('property'))==name]),1,name)
+        self.assertIn('<title>Bibliographic Verification Lab</title>',root.text)
+        self.assertIn('window.gradio_config =',root.text)
+        self.assertIn('window.gradio_api_info =',root.text)
+        for path in ('/.well-known/ard.json','/skills/bibliographic-verification/SKILL.md','/google67f2ede182915497.html'):
+            self.assertNotEqual(client.post(path).status_code,200,path)
         self.assertNotEqual(client.get('/app.py').status_code,200)
         self.assertNotEqual(client.post('/rss.xml').status_code,200)
 if __name__=='__main__':unittest.main(verbosity=2)

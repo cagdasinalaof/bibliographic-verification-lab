@@ -67,6 +67,23 @@ class TestPublicSync(unittest.TestCase):
         data.update({n: b"reviewed" for n in sync.GLOBE_FILES})
         self.assertTrue(set(sync.GLOBE_FILES).issubset(sync.available_hf(data)))
 
+    def test_discovery_all_or_nothing_and_history_compatibility(self):
+        data = fixture()
+        self.assertFalse(set(sync.DISCOVERY_FILES) & set(sync.available_hf(data)))
+        data[sync.DISCOVERY_FILES[0]] = b"reviewed"
+        with self.assertRaises(ValueError): sync.available_hf(data)
+        data.update({n: b"reviewed" for n in sync.DISCOVERY_FILES})
+        self.assertTrue(set(sync.DISCOVERY_FILES).issubset(sync.available_hf(data)))
+        for include_globe in (False, True):
+            if include_globe: data.update({n: b"reviewed" for n in sync.GLOBE_FILES})
+            targets = sync.stage_targets(data, TAG, COMMIT, ARCHIVE)
+            self.assertTrue(set(sync.DISCOVERY_FILES).issubset(targets['hf']))
+            self.assertFalse(set(sync.DISCOVERY_FILES) & set(targets['dataset']))
+            self.assertFalse(set(sync.DISCOVERY_FILES) & set(targets['studio']))
+            with tempfile.TemporaryDirectory() as d:
+                stage=Path(d)/'stage';sync.write_stage(targets,stage)
+                self.assertEqual(sync.verify_stage(stage/'hf','hf',TAG,COMMIT,ARCHIVE)['tag'],TAG)
+
     def test_stage_tamper_and_wrong_identity(self):
         targets = sync.stage_targets(fixture(), TAG, COMMIT, ARCHIVE)
         with tempfile.TemporaryDirectory() as d:
