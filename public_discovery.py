@@ -42,6 +42,11 @@ _RAW_META=(b'<title>'+_TITLE+b'</title>\n'
     +b'<meta name="twitter:card" content="summary">\n'
     +b'<meta name="twitter:title" content="'+_TITLE+b'">\n'
     +b'<meta name="twitter:description" content="'+_DESCRIPTION+b'">\n')
+# Execute before Gradio hydration as well as in head= fallback. Only a trusted
+# bundled script is injected; no request data is interpolated.
+_RAW_RECONCILER=(b'<script id="bvl-raw-metadata">'+
+    _BASE.joinpath("public_metadata.js").read_bytes()+b'</script>\n')
+
 class _HeadComplete(Exception):
     """Stop parsing once the exact template head has ended."""
 
@@ -153,7 +158,9 @@ def _raw_head(data):
                 return data
             chunks.append(source[cursor:start])
             cursor=end
-        chunks.extend((source[cursor:parser.end],_RAW_META.decode('ascii'),source[parser.end:]))
+        chunks.extend((source[cursor:parser.end],_RAW_META.decode('ascii'),
+                       '' if 'id="bvl-raw-metadata"' in source[:parser.end] else _RAW_RECONCILER.decode('utf-8'),
+                       source[parser.end:]))
         return ''.join(chunks).encode('utf-8')
     except (UnicodeError,ValueError,AssertionError):
         return data

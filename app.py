@@ -2676,6 +2676,32 @@ def shared_footer_js():
 
 ACADEMIC_CSS += "\n" + '\n.gradio-container footer[aria-label="Gradio footer navigation"]:has(>#bvl-framework-credit){flex-wrap:wrap!important;row-gap:4px!important}\n.gradio-container footer[aria-label="Gradio footer navigation"]>#bvl-framework-credit{order:999!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;border-top:1px solid #be9b5f!important;background:#102337!important;padding:3px 8px!important;margin-top:4px!important;text-align:center!important}\n.gradio-container #bvl-framework-credit .bvl-credit-line{color:#dce5ee!important;font-size:12px!important;line-height:1.45!important;padding:0!important;font-weight:500!important}\n.gradio-container #bvl-framework-credit .bvl-credit-line a{color:#e8c881!important;text-decoration:none!important}\n.gradio-container #bvl-framework-credit .bvl-credit-line a:hover{text-decoration:underline!important}\nhtml[data-bvl-framework-credit="1"] .gradio-container #bvl-shared-credit{display:none!important}\n@media(max-width:640px){.gradio-container #bvl-framework-credit{padding:3px 5px!important}.gradio-container #bvl-framework-credit .bvl-credit-line{font-size:11px!important;overflow-wrap:anywhere}}\n'
 
+def shared_banner_values(lang):
+    t=lambda key: tr(key,lang)
+    from html import escape
+    badge={"en":"Early-stage research prototype","tr":"Erken aşama araştırma prototipi","ko":"초기 연구 프로토타입","fr":"Prototype de recherche préliminaire","zh":"早期研究原型"}.get(lang,"Early-stage research prototype")
+    banner=evidence_network_html(lang,t('title'),t('intro'))
+    marker='<span class="bvn-author">Çağdaş İNAL</span>'
+    beta_label={"en":"BETA status","tr":"BETA durumu","ko":"BETA 상태","fr":"Statut BETA","zh":"BETA 状态"}.get(lang,"BETA status")
+    beta_svg='<svg class="bvl-beta-svg" xmlns="http://www.w3.org/2000/svg" width="78" height="24" viewBox="0 0 78 24" role="img" aria-label="BETA status"><title>BETA status</title><path d="M5.5 0.5H76L77.5 2V18.5L72.5 23.5H2L0.5 22V5.5Z" fill="#0B162C" stroke="#A3884D" stroke-width="1"/><path d="M0.5 9V5.5L5.5 0.5H9.5M77.5 15V18.5L72.5 23.5H68.5" fill="none" stroke="#E0BF6E" stroke-width="1.25" stroke-linecap="square"/><path d="M6.5 9H11L13 11H15M8.5 15H11L13 13H15" fill="none" stroke="#A3884D" stroke-width="1" stroke-linecap="square"/><circle cx="6.5" cy="9" r="1" fill="#E0BF6E"/><circle cx="8.5" cy="15" r="0.9" fill="#A3884D"/><circle cx="17" cy="12" r="2.25" fill="#0B162C" stroke="#E0BF6E" stroke-width="1"/><circle cx="17" cy="12" r="0.85" fill="#E0BF6E"/><line x1="23.5" y1="6" x2="23.5" y2="18" stroke="#A3884D" stroke-opacity="0.55" stroke-width="1"/><text x="51" y="15.8" text-anchor="middle" fill="#E0BF6E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \'Liberation Mono\', monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BETA</text></svg>'.replace("BETA status",escape(beta_label))
+    banner=banner.replace(marker,marker+'<span class="bvl-badge-pair"><span class="bvl-prototype-badge">'+escape(badge)+'</span>'+beta_svg+'</span>',1)
+    banner=banner.replace('<p class="bvn-disclaimer">',public_globe_motion_html(lang)+'<p class="bvn-disclaimer">',1)
+    return consent_html(lang), banner+public_budget_html(lang), bvl_hero(lang)
+
+# Reserve the existing footer credit row before its framework handoff. The
+# app fallback remains available if a future framework omits its footer.
+ACADEMIC_CSS += """
+.gradio-container footer[aria-label="Gradio footer navigation"]{
+  flex-wrap:wrap!important;row-gap:4px!important;min-height:58px;box-sizing:border-box
+}
+html:has(.gradio-container footer[aria-label="Gradio footer navigation"]) .gradio-container #bvl-shared-credit{
+  display:none!important
+}
+@media(max-width:640px){
+  .gradio-container footer[aria-label="Gradio footer navigation"]{min-height:80px}
+}
+"""
+
 with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) as app:
     project_masthead=gr.HTML(project_pages_html("en",part="header"),elem_classes=["bvl-shell"])
     project_member_state=gr.State(value=None)
@@ -2720,20 +2746,13 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
     own_state=gr.State(value=None)
     remote_state=gr.State(value=None)
     with gr.Column(visible=True,elem_classes=["bvl-public-page"],elem_id="bvl-public-page") as public_panel:
-        @gr.render(inputs=[language],triggers=[app.load,language.change])
-        def shared_banner(lang):
-            t=lambda key: tr(key,lang)
-            gr.HTML(consent_html(lang),elem_classes=["bvl-shell"])
-            from html import escape
-            badge={"en":"Early-stage research prototype","tr":"Erken aşama araştırma prototipi","ko":"초기 연구 프로토타입","fr":"Prototype de recherche préliminaire","zh":"早期研究原型"}.get(lang,"Early-stage research prototype")
-            banner=evidence_network_html(lang,t('title'),t('intro'))
-            marker='<span class="bvn-author">Çağdaş İNAL</span>'
-            beta_label={"en":"BETA status","tr":"BETA durumu","ko":"BETA 상태","fr":"Statut BETA","zh":"BETA 状态"}.get(lang,"BETA status")
-            beta_svg='<svg class="bvl-beta-svg" xmlns="http://www.w3.org/2000/svg" width="78" height="24" viewBox="0 0 78 24" role="img" aria-label="BETA status"><title>BETA status</title><path d="M5.5 0.5H76L77.5 2V18.5L72.5 23.5H2L0.5 22V5.5Z" fill="#0B162C" stroke="#A3884D" stroke-width="1"/><path d="M0.5 9V5.5L5.5 0.5H9.5M77.5 15V18.5L72.5 23.5H68.5" fill="none" stroke="#E0BF6E" stroke-width="1.25" stroke-linecap="square"/><path d="M6.5 9H11L13 11H15M8.5 15H11L13 13H15" fill="none" stroke="#A3884D" stroke-width="1" stroke-linecap="square"/><circle cx="6.5" cy="9" r="1" fill="#E0BF6E"/><circle cx="8.5" cy="15" r="0.9" fill="#A3884D"/><circle cx="17" cy="12" r="2.25" fill="#0B162C" stroke="#E0BF6E" stroke-width="1"/><circle cx="17" cy="12" r="0.85" fill="#E0BF6E"/><line x1="23.5" y1="6" x2="23.5" y2="18" stroke="#A3884D" stroke-opacity="0.55" stroke-width="1"/><text x="51" y="15.8" text-anchor="middle" fill="#E0BF6E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \'Liberation Mono\', monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BETA</text></svg>'.replace("BETA status",escape(beta_label))
-            banner=banner.replace(marker,marker+'<span class="bvl-badge-pair"><span class="bvl-prototype-badge">'+escape(badge)+'</span>'+beta_svg+'</span>',1)
-            banner=banner.replace('<p class="bvn-disclaimer">',public_globe_motion_html(lang)+'<p class="bvn-disclaimer">',1)
-            gr.HTML(banner+public_budget_html(lang),elem_classes=["bvl-shell"])
-            gr.HTML(bvl_hero(lang),elem_classes=["bvl-shell"])
+        # Real initial English content, not an empty container awaiting a load
+        # callback. Language changes still use the same five-locale renderer.
+        initial_consent, initial_banner, initial_hero = shared_banner_values("en")
+        privacy_view=gr.HTML(initial_consent,elem_classes=["bvl-shell"])
+        banner_view=gr.HTML(initial_banner,elem_classes=["bvl-shell"])
+        hero_view=gr.HTML(initial_hero,elem_classes=["bvl-shell"])
+        language.change(shared_banner_values,inputs=language,outputs=[privacy_view,banner_view,hero_view],queue=False,api_name=False)
         project_content=gr.HTML(project_pages_html("en",part="content"),elem_classes=["bvl-shell"],elem_id="bvl-project-content")
         with gr.Column(elem_id="bvl-lab-content"):
             @gr.render(inputs=[language,suite_state,own_state,models],triggers=[app.load,language.change])

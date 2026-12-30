@@ -124,6 +124,11 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertEqual(out.split(b'<body>')[1],sample.split(b'<body>')[1])
         self.assertIn(sample[sample.index(b'<script>'):sample.index(b'</script>')+9],out)
         self.assertNotIn(b'content="old"',out)
+        # The real raw document starts its observer before framework
+        # hydration, yet repeated middleware processing never duplicates it.
+        self.assertEqual(out.count(b'id="bvl-raw-metadata"'),1)
+        self.assertEqual(_raw_head(out).count(b'id="bvl-raw-metadata"'),1)
+
         self.assertEqual(_raw_head(b'not a Gradio template'),b'not a Gradio template')
         self.assertEqual(_raw_head(b'x'*(8*1024*1024+1)),b'x'*(8*1024*1024+1))
 
