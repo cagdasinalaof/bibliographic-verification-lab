@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Sitemap: https://cagdasinal-bibliographic-verification-demo.hf.space/sitemap.xml
+Agentmap: https://cagdasinal-bibliographic-verification-demo.hf.space/.well-known/ard.json

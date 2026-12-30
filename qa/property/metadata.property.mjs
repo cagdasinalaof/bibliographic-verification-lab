@@ -12,6 +12,7 @@ const description = 'Early-stage civilian research prototype exploring AI model 
 const title = 'Bibliographic Verification Lab';
 const expected = [
   ['link','rel','canonical','href',canonical],
+  ['link','rel','ard','href',canonical+'.well-known/ard.json'],
   ['meta','name','description','content',description],
   ['meta','property','og:title','content',title],
   ['meta','property','og:description','content',description],

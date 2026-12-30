@@ -141,5 +141,9 @@
   "inal_globe/world-atlas.js",
   "test_globe.mjs",
   "test_globe.py",
-  "requirements-ci-discovery.txt"
+  "requirements-ci-discovery.txt",
+  "ard.json",
+  "robots.txt",
+  "public-agent-skill.md",
+  "google67f2ede182915497.html"
 ]

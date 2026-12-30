@@ -1,0 +1,27 @@
+{
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "Bibliographic Verification Lab – public research documentation",
+    "identifier": "https://cagdasinal-bibliographic-verification-demo.hf.space/",
+    "documentationUrl": "https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:cagdasinal-bibliographic-verification-demo.hf.space:bibliographic-verification:skill",
+      "displayName": "Bibliographic Verification Lab – public evidence interpretation",
+      "type": "application/agent-skills+md",
+      "url": "https://cagdasinal-bibliographic-verification-demo.hf.space/skills/bibliographic-verification/SKILL.md",
+      "description": "Read-only documentation for interpreting the public fictional catalogue-record method, published aggregate smoke tests, and research limitations. Does not grant access or invoke models.",
+      "representativeQueries": [
+        "How does the fictional catalogue verification method classify MATCH, REVIEW and CONFLICT?",
+        "What can the published smoke tests establish, and what remains unknown?",
+        "Where are the public aggregate evidence and project methodology?"
+      ],
+      "tags": ["bibliographic-verification", "research-documentation", "fictional-data", "evidence"],
+      "publisher": {
+        "identifier": "https://cagdasinal-bibliographic-verification-demo.hf.space/",
+        "displayName": "Çağdaş İNAL"
+      }
+    }
+  ]
+}
