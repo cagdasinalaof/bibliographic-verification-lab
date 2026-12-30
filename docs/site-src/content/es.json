@@ -1,0 +1,461 @@
+{
+  "code": "es",
+  "lang": "es",
+  "dir": "es",
+  "og_locale": "es_ES",
+  "autonym": "Español",
+  "meta": {
+    "title": "Bibliographic Verification Lab | La confianza no es autoridad",
+    "description": "Prototipo abierto de investigación: cuándo puede decidir un sistema de IA, cuándo debe ceder el caso a una persona y cuándo conviene revisar esa decisión.",
+    "keywords": "decisión entre personas e IA, autoridad para decidir, derivación a una persona, verificación bibliográfica, acuerdo entre modelos, error compartido, revisión independiente, prototipo abierto",
+    "app_description": "Prototipo de investigación que compara modelos de lenguaje pequeños con una regla de referencia determinista sobre pares de registros bibliográficos ficticios."
+  },
+  "ui": {
+    "skip": "Ir al contenido principal",
+    "menu": "Menú",
+    "language": "Idioma",
+    "nav_label": "Principal",
+    "new_tab": "(sitio externo, se abre en una pestaña nueva)",
+    "home": "Bibliographic Verification Lab, inicio de la página",
+    "example_data": "Ejemplo ficticio",
+    "field": "Campo",
+    "record_a": "Registro A",
+    "record_b": "Registro B",
+    "missing": "falta"
+  },
+  "nav": {
+    "programme": "Programa",
+    "method": "Método",
+    "evidence": "Evidencia",
+    "prototype": "Prototipo",
+    "roadmap": "Hoja de ruta",
+    "support": "Apoyo"
+  },
+  "hero": {
+    "eyebrow": [
+      "Prototipo de investigación independiente",
+      "Datos de catálogo ficticios",
+      "Licencia MIT"
+    ],
+    "gloss": "Laboratorio de Verificación Bibliográfica",
+    "thesis": "La confianza no es autoridad.",
+    "lead": "Un modelo puede estar muy seguro y aun así equivocarse. Este proyecto usa unos pocos registros de catálogo inventados para plantear una pregunta práctica: ¿cuándo puede un sistema de IA resolver un caso, cuándo debe dejarlo en manos de una persona y cuándo necesita la decisión de esa persona una revisión independiente?",
+    "cta_demo": "Abrir el prototipo en vivo",
+    "cta_source": "Código en GitHub",
+    "part_of": "Forma parte del programa de investigación Dynamic Decision Authority (autoridad de decisión dinámica)."
+  },
+  "schema": {
+    "title": "El esquema de un vistazo",
+    "fields_label": "Campos",
+    "fields": "título, año, páginas",
+    "match": "Coincidencia. Están todos los valores necesarios y los dos registros concuerdan.",
+    "review": "Revisión. Nada se contradice, pero falta un valor necesario.",
+    "conflict": "Conflicto. Al menos un valor presente en ambos registros no concuerda.",
+    "foot": "Datos ficticios. La etiqueta de referencia la fija una regla, no un modelo."
+  },
+  "facts": {
+    "label": "Datos del proyecto",
+    "items": [
+      [
+        "Conjunto de casos",
+        "24 casos ficticios: 8 MATCH, 8 REVIEW, 8 CONFLICT"
+      ],
+      [
+        "Modelos",
+        "3 familias de modelos"
+      ],
+      [
+        "Registro público",
+        "8 resúmenes agregados: 7 completados y 1 sin puntuar (cuota)"
+      ],
+      [
+        "Datos de participantes humanos",
+        "Ninguno"
+      ],
+      [
+        "Estado",
+        "Prototipo, no un benchmark validado"
+      ]
+    ]
+  },
+  "programme": {
+    "h2": "¿Quién decide, quién cede, quién revisa?",
+    "p1": "Dynamic Decision Authority trata el derecho a decidir como algo que se asigna caso por caso. Una puntuación de confianza alta no basta para ganarlo. Para cada caso hay tres caminos.",
+    "routes": [
+      [
+        "Decide la IA",
+        "El sistema resuelve un caso acotado y bien delimitado."
+      ],
+      [
+        "La IA cede",
+        "El caso pasa a una persona, y es ella quien decide."
+      ],
+      [
+        "Se revisa una decisión humana",
+        "Una revisión independiente vuelve a examinar lo que decidió la persona."
+      ]
+    ],
+    "p2": "La probabilidad de que una respuesta sea correcta es una cuestión. El permiso para actuar según ella es otra. El proyecto las mantiene separadas y estudia qué debe haber entre ambas.",
+    "factors_h3": "Qué hay entre la probabilidad y el permiso",
+    "factors": [
+      [
+        "Desacuerdo",
+        "¿Difieren los juicios independientes sobre un mismo caso?"
+      ],
+      [
+        "Error compartido",
+        "¿Se equivocan dos modelos de la misma manera, de modo que su acuerdo engaña?"
+      ],
+      [
+        "Reversibilidad",
+        "¿Se puede deshacer la decisión? ¿Con qué facilidad?"
+      ],
+      [
+        "Coste del error",
+        "¿Qué ocurre si la respuesta es incorrecta?"
+      ],
+      [
+        "Coste de la espera",
+        "¿Qué se pierde mientras el caso está en cola?"
+      ],
+      [
+        "Capacidad de revisión",
+        "¿Hay alguien con tiempo para revisarlo como es debido?"
+      ]
+    ],
+    "callout_h3": "Qué evidencia hay por ahora",
+    "callout_p": "Aquí no hay evidencia de que las personas y la IA se complementen, ni de un beneficio causal. El proyecto tampoco dispone de:",
+    "callout_items": [
+      "un benchmark validado",
+      "una clasificación científica de modelos",
+      "datos de participantes humanos",
+      "un algoritmo que asigne autoridad para decidir"
+    ],
+    "callout_end": "Lo que sí hay es un prototipo que funciona, una regla de referencia fija y un pequeño registro público de ejecuciones de prueba."
+  },
+  "method": {
+    "h2": "Una sola regla fija la etiqueta de referencia",
+    "intro": "Cada caso es un par de registros de catálogo ficticios con tres campos: título, año y páginas. La etiqueta de referencia se calcula con una regla determinista que no depende de ningún modelo. Las comprobaciones se hacen en orden y la primera que se cumple fija la etiqueta.",
+    "rule_caption": "Regla de referencia, aplicada de arriba abajo",
+    "rule_head": [
+      "Orden",
+      "Condición",
+      "Etiqueta"
+    ],
+    "rules": [
+      [
+        "Algún campo presente en ambos registros tiene valores contradictorios.",
+        "CONFLICT"
+      ],
+      [
+        "No hay contradicción, pero falta al menos un valor necesario.",
+        "REVIEW"
+      ],
+      [
+        "No hay contradicción y no falta nada.",
+        "MATCH"
+      ]
+    ],
+    "flow_h3": "Qué ocurre con un caso",
+    "flow": [
+      [
+        "Tomar un par",
+        "Dos registros ficticios con los mismos tres campos."
+      ],
+      [
+        "Calcular la referencia",
+        "La regla fija la etiqueta sin ver ninguna salida de los modelos."
+      ],
+      [
+        "Preguntar al modelo",
+        "El modelo devuelve su propia etiqueta para el mismo par."
+      ],
+      [
+        "Comparar",
+        "Se comparan las dos etiquetas. Toda salida distinta de las tres etiquetas se registra como no válida."
+      ]
+    ],
+    "example_h3": "Ejemplo explicado",
+    "example_note": "Estos pares se inventaron para esta página con el fin de explicar la regla. No son resultados.",
+    "example_fields": [
+      "Título",
+      "Año",
+      "Páginas"
+    ],
+    "examples": [
+      [
+        "MATCH",
+        "En los títulos no se distinguen mayúsculas y minúsculas, así que los dos registros concuerdan."
+      ],
+      [
+        "REVIEW",
+        "Al registro B le falta el número de páginas. Nada se contradice, pero el par está incompleto."
+      ],
+      [
+        "CONFLICT",
+        "Los años son distintos. Los conflictos se comprueban primero, así que la falta de páginas no cambia la etiqueta."
+      ]
+    ],
+    "norm_h3": "Cómo se comparan los títulos",
+    "norm": [
+      [
+        "v1",
+        "Antes de comparar se normalizan los espacios y se igualan mayúsculas y minúsculas."
+      ],
+      [
+        "v2, prospectiva",
+        "Añade una normalización Unicode NFC explícita para ejecuciones futuras. Los resultados anteriores no se vuelven a puntuar."
+      ]
+    ]
+  },
+  "evidence": {
+    "h2": "Tres ejecuciones, tres registros separados",
+    "intro": "Son ejecuciones pequeñas e ilustrativas con casos ficticios. Se hicieron por separado y se presentan por separado. Las cifras no deben sumarse, convertirse en una clasificación ni generalizarse.",
+    "model_head": [
+      "Modelo",
+      "Aciertos"
+    ],
+    "pair_head": [
+      "Comparación entre Qwen y SmolLM2",
+      "Casos"
+    ],
+    "runs": [
+      {
+        "title": "Ejecución ilustrativa de 24 casos",
+        "date": "26 de diciembre de 2026",
+        "iso": "2026-12-26",
+        "models": [
+          [
+            "Qwen2.5-1.5B-Instruct",
+            "11 de 24",
+            ""
+          ],
+          [
+            "SmolLM2-1.7B-Instruct",
+            "8 de 24",
+            "La misma cifra que la línea base constante."
+          ],
+          [
+            "TinyLlama-1.1B-Chat-v1.0",
+            "Ninguna etiqueta válida",
+            "24 de 24 salidas fueron etiquetas no válidas. No fue un fallo del proveedor."
+          ],
+          [
+            "*Línea base MATCH constante",
+            "8 de 24",
+            "Responde MATCH siempre."
+          ]
+        ]
+      },
+      {
+        "title": "Prueba rápida de 6 casos",
+        "date": "27 de diciembre de 2026",
+        "iso": "2026-12-27",
+        "models": [
+          [
+            "Qwen2.5-1.5B-Instruct",
+            "3 de 6",
+            ""
+          ],
+          [
+            "SmolLM2-1.7B-Instruct",
+            "2 de 6",
+            ""
+          ],
+          [
+            "TinyLlama-1.1B-Chat-v1.0",
+            "Sin puntuar",
+            "Se agotó la cuota y no hubo ninguna salida."
+          ]
+        ],
+        "pairs": [
+          [
+            "Misma etiqueta",
+            "5 de 6"
+          ],
+          [
+            "Aciertan ambos",
+            "2"
+          ],
+          [
+            "Fallan ambos",
+            "3"
+          ],
+          [
+            "Solo acierta Qwen",
+            "1"
+          ]
+        ]
+      },
+      {
+        "title": "Repetición de 24 casos, dos modelos",
+        "date": "Ejecución aparte",
+        "iso": "",
+        "pairs": [
+          [
+            "Misma etiqueta",
+            "19 de 24"
+          ],
+          [
+            "Fallan ambos",
+            "13"
+          ],
+          [
+            "Fallan ambos con la misma etiqueta",
+            "11"
+          ]
+        ],
+        "note": "El archivo público de agregados no contiene todas las predicciones caso por caso, así que estas cifras no pueden comprobarse caso por caso solo con ese archivo."
+      }
+    ],
+    "reading_h3": "El acuerdo puede ocultar un error compartido",
+    "reading_p": "En la prueba de 6 casos los dos modelos dieron la misma etiqueta cinco veces, pero ambos fallaron en tres casos. En la repetición de 24 casos hicieron 11 veces la misma predicción errónea. Que dos modelos coincidan no equivale a una segunda opinión si fallan de la misma manera.",
+    "archive_p": "Los agregados públicos aprobados contienen 8 resúmenes: 7 completados y 1 sin puntuar porque se agotó la cuota. Se publican con licencia CC BY 4.0.",
+    "archive_link": "Abrir los agregados públicos en Hugging Face"
+  },
+  "prototype": {
+    "h2": "Lo que ya se puede abrir",
+    "cards": [
+      [
+        "Entorno de pares ficticios",
+        "El conjunto didáctico fijo contiene 24 pares de registros ficticios, ocho por etiqueta. Un entorno separado permite introducir títulos, años y números de páginas inventados."
+      ],
+      [
+        "Auditoría de acuerdo por pares",
+        "Muestra dónde dos modelos dan la misma etiqueta, dónde difieren y dónde fallan los dos."
+      ],
+      [
+        "Metadatos de reproducibilidad",
+        "SHA-256 de la regla, revisiones de modelos cuando están disponibles, versiones de bibliotecas y parámetros de generación, con exportaciones CSV y JSON."
+      ],
+      [
+        "Interfaz multilingüe",
+        "La interfaz del prototipo está en inglés, turco, coreano, francés y chino. Todavía no está en español."
+      ]
+    ],
+    "models_label": "Modelos del prototipo",
+    "notice_h3": "Solo registros ficticios",
+    "notice_p": "No introduzcas en el prototipo registros de catálogo reales, datos personales ni material inédito. Este sitio web no es una herramienta de entrada de datos y no tiene formularios.",
+    "quota_p": "El prototipo funciona en Hugging Face ZeroGPU. Cuando se agota la cuota compartida, es posible que un modelo no devuelva ninguna salida.",
+    "cta": "Abrir el prototipo en vivo"
+  },
+  "roadmap": {
+    "h2": "Qué existe, qué está previsto y qué depende de condiciones",
+    "head": [
+      "Ya implementado",
+      "Fase 1: solo IA",
+      "Fase 2: personas e IA"
+    ],
+    "state": [
+      "Disponible",
+      "Prevista",
+      "Condicionada"
+    ],
+    "rows": [
+      [
+        "Fechas",
+        "Disponible ahora",
+        "Enero y febrero de 2027",
+        "Junio y julio de 2027"
+      ],
+      [
+        "Material",
+        "24 casos ficticios, tres familias de modelos",
+        "Objetivo inicial de 150 casos sintéticos, según el diseño y los recursos",
+        "Se fijará en el diseño del estudio ya revisado"
+      ],
+      [
+        "Personas participantes",
+        "Ninguna",
+        "Ninguna",
+        "Participantes humanos, solo con consentimiento informado"
+      ],
+      [
+        "Requisitos previos",
+        "Nada más",
+        "Diseño definitivo y recursos",
+        "Revisión ética independiente, consentimiento informado y financiación"
+      ],
+      [
+        "Lo que no se afirma",
+        "Un benchmark validado ni una clasificación de modelos",
+        "Ningún hallazgo sobre el trabajo de las personas con la IA",
+        "Ningún resultado antes de realizar el estudio"
+      ]
+    ],
+    "note": "Estas fechas son previsiones. La fase 2 no empezará si no se cumplen todas las condiciones."
+  },
+  "diagram": {
+    "h3": "Arquitectura de la evaluación",
+    "alt": "Diagrama conceptual de la arquitectura de la evaluación, con rótulos en inglés. Los pasos se describen en el texto contiguo.",
+    "caption": "Diagrama conceptual con rótulos en inglés. Muestra cómo encajan las partes y no contiene resultados."
+  },
+  "faq": {
+    "h2": "Preguntas",
+    "items": [
+      [
+        "¿Es un benchmark validado?",
+        "No. El conjunto de casos es pequeño y ficticio, y las ejecuciones son ilustrativas. No permiten clasificar científicamente los modelos."
+      ],
+      [
+        "¿Decide algo sobre registros de catálogo reales?",
+        "No. Todos los registros son inventados y aquí no hay ningún algoritmo que asigne autoridad para decidir."
+      ],
+      [
+        "¿Por qué separar la confianza de la autoridad?",
+        "La confianza estima la probabilidad de que una respuesta sea correcta. La autoridad es el permiso para actuar según ella, y depende también de lo que cuesta un error, de si puede deshacerse y de quién está disponible para revisarlo."
+      ],
+      [
+        "¿Qué pasó con TinyLlama?",
+        "Dos cosas distintas. En la ejecución de 24 casos devolvió salidas, pero las 24 respuestas fueron etiquetas no válidas. En la prueba de 6 casos se agotó la cuota, así que no hubo nada que puntuar."
+      ],
+      [
+        "¿Participan personas en la investigación?",
+        "Por ahora no, y no hay datos de participantes humanos. La fase 2 depende de una revisión ética independiente, del consentimiento informado y de la financiación."
+      ],
+      [
+        "¿En qué idiomas está el prototipo?",
+        "En inglés, turco, coreano, francés y chino. Todavía no está en español. Este sitio web, en cambio, está en inglés, turco, chino simplificado, español y coreano."
+      ],
+      [
+        "¿Qué licencias se aplican?",
+        "El software del proyecto tiene licencia MIT y los agregados públicos, CC BY 4.0. Los modelos de terceros conservan sus propias licencias."
+      ],
+      [
+        "¿Cómo puedo comprobar o repetir una ejecución?",
+        "Empieza por el código en GitHub y los agregados públicos en Hugging Face. La incidencia 33 de GitHub es el lugar para notas de replicación, avisos de errores y comentarios sobre el método."
+      ]
+    ]
+  },
+  "support": {
+    "label": "Apoyo voluntario a la investigación",
+    "h2": "Apoya el trabajo, con dinero o sin él",
+    "p1": "La propuesta de la fase 1, Review Reliability Lab, es pública en Manifund. Es una solicitud de financiación voluntaria. No es una ayuda concedida ni un premio, y figurar allí no supone el respaldo de Manifund ni de ningún patrocinador.",
+    "p2": "También puedes contribuir sin donar dinero: repite una ejecución, notifica un error o cuestiona el método en la incidencia 33 de GitHub.",
+    "cta_manifund": "Propuesta en Manifund",
+    "cta_github": "Contribuir / Replicar en GitHub",
+    "logo_alt": "Manifox, el logotipo de Manifund",
+    "logo_note": "El logotipo identifica la plataforma de financiación. No indica ninguna afiliación.",
+    "trans_h3": "Transparencia de la financiación",
+    "trans_items": [
+      "Las solicitudes de subvención y las donaciones voluntarias son cosas distintas y se explican por separado.",
+      "Una solicitud no es una subvención. En esta página no se afirma tener ningún premio ni patrocinador.",
+      "El prototipo, el código y los agregados públicos están abiertos a todo el mundo, contribuya o no."
+    ],
+    "trans_link": "Leer el README público"
+  },
+  "footer": {
+    "author_h": "Autor",
+    "author_role": "Investigador independiente. Titular del proyecto, desarrollador principal y responsable de mantenimiento.",
+    "website": "Sitio web personal",
+    "orcid": "Registro ORCID",
+    "sources_h": "Fuentes públicas",
+    "src_github": "Código fuente en GitHub",
+    "src_space": "Prototipo en vivo en Hugging Face",
+    "src_data": "Agregados públicos en Hugging Face",
+    "licence_h": "Licencias",
+    "licence_p": "Software: MIT. Agregados públicos: CC BY 4.0. Los modelos de terceros conservan sus propias licencias. Los datos para citar están en CITATION.cff, en el repositorio.",
+    "lang_h": "Idiomas",
+    "privacy": "Este sitio no usa cookies ni carga scripts, rastreadores o fuentes de terceros."
+  }
+}

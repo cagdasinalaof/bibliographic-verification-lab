@@ -1,7 +1,0 @@
-/* Public project credit; preserve the native API, settings and Gradio links. */
-.gradio-container .bvl-credit-line{text-align:center;font-size:.86rem;line-height:1.6;color:var(--bvl-muted,var(--body-text-color));padding:5px 10px;font-weight:500;overflow-wrap:anywhere}
-.gradio-container .bvl-credit-line a{color:var(--bvl-ink,var(--body-text-color))!important;text-decoration:underline!important;text-underline-offset:3px;font-weight:650}
-.gradio-container .bvl-credit-line a:focus-visible{outline:3px solid var(--bvl-focus,#0759a5);outline-offset:3px}
-.gradio-container footer:has(>.bvl-native-credit){flex-wrap:wrap!important;row-gap:5px!important}
-.gradio-container footer>.bvl-native-credit{flex:0 0 100%;min-width:0;max-width:100%;text-align:center}
-.bvl-credit-installed .gradio-container .bvl-credit-fallback{display:none!important}

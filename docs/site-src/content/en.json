@@ -1,0 +1,461 @@
+{
+  "code": "en",
+  "lang": "en-GB",
+  "dir": "",
+  "og_locale": "en_GB",
+  "autonym": "English",
+  "meta": {
+    "title": "Bibliographic Verification Lab | Confidence is not authority",
+    "description": "An open research prototype asking when an AI system may decide, when it should defer to a person, and when a human decision needs independent review.",
+    "keywords": "human–AI decision making, decision authority, deferral, bibliographic verification, model agreement, shared error, independent review, open research prototype",
+    "app_description": "Research prototype that compares small language models with a deterministic reference rule on fictional bibliographic record pairs."
+  },
+  "ui": {
+    "skip": "Skip to main content",
+    "menu": "Menu",
+    "language": "Language",
+    "nav_label": "Main",
+    "new_tab": "(external site, opens in a new tab)",
+    "home": "Bibliographic Verification Lab, start of page",
+    "example_data": "Fictional example",
+    "field": "Field",
+    "record_a": "Record A",
+    "record_b": "Record B",
+    "missing": "missing"
+  },
+  "nav": {
+    "programme": "Programme",
+    "method": "Method",
+    "evidence": "Evidence",
+    "prototype": "Prototype",
+    "roadmap": "Roadmap",
+    "support": "Support"
+  },
+  "hero": {
+    "eyebrow": [
+      "Independent research prototype",
+      "Fictional catalogue data",
+      "MIT licence"
+    ],
+    "gloss": "",
+    "thesis": "Confidence is not authority.",
+    "lead": "A model can be sure and still be wrong. This project uses small, made-up catalogue records to ask a practical question: when may an AI system settle a case, when should it hand over to a person, and when does a person’s decision need an independent check?",
+    "cta_demo": "Open Live Prototype",
+    "cta_source": "GitHub Source",
+    "part_of": "Part of the Dynamic Decision Authority research programme."
+  },
+  "schema": {
+    "title": "Schema at a glance",
+    "fields_label": "Fields",
+    "fields": "title, year, pages",
+    "match": "Every required value is present and the two records agree.",
+    "review": "Nothing conflicts, but a required value is missing.",
+    "conflict": "At least one value present in both records disagrees.",
+    "foot": "Fictional data. The reference label comes from a fixed rule, not from a model."
+  },
+  "facts": {
+    "label": "Project facts",
+    "items": [
+      [
+        "Case set",
+        "24 fictional cases: 8 MATCH, 8 REVIEW, 8 CONFLICT"
+      ],
+      [
+        "Models",
+        "3 model families"
+      ],
+      [
+        "Public record",
+        "8 aggregate summaries: 7 completed, 1 unscored (quota)"
+      ],
+      [
+        "Human-subject data",
+        "None"
+      ],
+      [
+        "Status",
+        "Prototype, not a validated benchmark"
+      ]
+    ]
+  },
+  "programme": {
+    "h2": "Who decides, who defers, who checks?",
+    "p1": "Dynamic Decision Authority treats the right to decide as something assigned case by case. A high confidence score does not earn it. For any single case there are three routes.",
+    "routes": [
+      [
+        "The AI decides",
+        "The system settles a narrow, clearly bounded case."
+      ],
+      [
+        "The AI defers",
+        "The case goes to a person, and the person decides."
+      ],
+      [
+        "A human decision is reviewed",
+        "An independent check looks again at what a person decided."
+      ]
+    ],
+    "p2": "How likely an answer is to be right is one question. Whether anyone has permission to act on it is another. The project keeps the two apart and studies what belongs between them.",
+    "factors_h3": "What sits between probability and permission",
+    "factors": [
+      [
+        "Disagreement",
+        "Do independent judgements differ on the same case?"
+      ],
+      [
+        "Shared error",
+        "Are two models wrong in the same way, so that their agreement misleads?"
+      ],
+      [
+        "Reversibility",
+        "Can the decision be undone, and how easily?"
+      ],
+      [
+        "Cost of error",
+        "What happens if the answer is wrong?"
+      ],
+      [
+        "Cost of waiting",
+        "What is lost while the case sits in a queue?"
+      ],
+      [
+        "Reviewer capacity",
+        "Is there someone with the time to review it properly?"
+      ]
+    ],
+    "callout_h3": "Where the evidence stands",
+    "callout_p": "There is no evidence here of human–AI complementarity, and none of a causal benefit. The project also does not have:",
+    "callout_items": [
+      "a validated benchmark",
+      "a scientific ranking of models",
+      "human-subject data",
+      "an algorithm that assigns decision authority"
+    ],
+    "callout_end": "What it has is a working prototype, a fixed reference rule and a small public record of test runs."
+  },
+  "method": {
+    "h2": "One fixed rule sets the reference label",
+    "intro": "Each case is a pair of fictional catalogue records with three fields: title, year and pages. The reference label is computed by a deterministic rule that runs independently of any model. The checks run in order, and the first one that applies sets the label.",
+    "rule_caption": "Reference rule, applied from top to bottom",
+    "rule_head": [
+      "Order",
+      "Condition",
+      "Label"
+    ],
+    "rules": [
+      [
+        "Any field that is present in both records holds conflicting values.",
+        "CONFLICT"
+      ],
+      [
+        "No conflict, but at least one required value is missing.",
+        "REVIEW"
+      ],
+      [
+        "No conflict and nothing missing.",
+        "MATCH"
+      ]
+    ],
+    "flow_h3": "What happens to one case",
+    "flow": [
+      [
+        "Take a pair",
+        "Two fictional records, same three fields."
+      ],
+      [
+        "Compute the reference",
+        "The rule sets the label without seeing any model output."
+      ],
+      [
+        "Ask the model",
+        "The model returns its own label for the same pair."
+      ],
+      [
+        "Compare",
+        "The two labels are compared. Output outside the three labels is recorded as invalid."
+      ]
+    ],
+    "example_h3": "Worked example",
+    "example_note": "These pairs were made up for this page to explain the rule. They are not results.",
+    "example_fields": [
+      "Title",
+      "Year",
+      "Pages"
+    ],
+    "examples": [
+      [
+        "MATCH",
+        "Letter case is ignored in titles, so the two records agree."
+      ],
+      [
+        "REVIEW",
+        "Record B has no page count. Nothing conflicts, but the pair is incomplete."
+      ],
+      [
+        "CONFLICT",
+        "The years differ. Conflicts are checked first, so the missing page count does not change the label."
+      ]
+    ],
+    "norm_h3": "How titles are compared",
+    "norm": [
+      [
+        "v1",
+        "Whitespace is normalised and letter case is folded before comparison."
+      ],
+      [
+        "v2, prospective",
+        "Adds explicit Unicode NFC normalisation for future runs. Earlier results are not rescored."
+      ]
+    ]
+  },
+  "evidence": {
+    "h2": "Three runs, three separate records",
+    "intro": "These are small, illustrative runs on fictional cases. They were run separately and are listed separately. The counts should not be added together, turned into a ranking or generalised.",
+    "model_head": [
+      "Model",
+      "Correct"
+    ],
+    "pair_head": [
+      "Qwen and SmolLM2 compared",
+      "Cases"
+    ],
+    "runs": [
+      {
+        "title": "24-case illustrative run",
+        "date": "26 December 2026",
+        "iso": "2026-12-26",
+        "models": [
+          [
+            "Qwen2.5-1.5B-Instruct",
+            "11 of 24",
+            ""
+          ],
+          [
+            "SmolLM2-1.7B-Instruct",
+            "8 of 24",
+            "Same count as the constant baseline."
+          ],
+          [
+            "TinyLlama-1.1B-Chat-v1.0",
+            "No valid label",
+            "24 of 24 outputs were invalid labels. This was not a provider failure."
+          ],
+          [
+            "*Constant MATCH baseline",
+            "8 of 24",
+            "Answers MATCH every time."
+          ]
+        ]
+      },
+      {
+        "title": "6-case smoke test",
+        "date": "27 December 2026",
+        "iso": "2026-12-27",
+        "models": [
+          [
+            "Qwen2.5-1.5B-Instruct",
+            "3 of 6",
+            ""
+          ],
+          [
+            "SmolLM2-1.7B-Instruct",
+            "2 of 6",
+            ""
+          ],
+          [
+            "TinyLlama-1.1B-Chat-v1.0",
+            "Not scored",
+            "Quota ran out and no output was returned."
+          ]
+        ],
+        "pairs": [
+          [
+            "Same label",
+            "5 of 6"
+          ],
+          [
+            "Both correct",
+            "2"
+          ],
+          [
+            "Both wrong",
+            "3"
+          ],
+          [
+            "Only Qwen correct",
+            "1"
+          ]
+        ]
+      },
+      {
+        "title": "24-case repeat, two models",
+        "date": "Separate run",
+        "iso": "",
+        "pairs": [
+          [
+            "Same label",
+            "19 of 24"
+          ],
+          [
+            "Both wrong",
+            "13"
+          ],
+          [
+            "Both wrong with the same label",
+            "11"
+          ]
+        ],
+        "note": "The public aggregate archive does not contain complete per-case predictions, so these counts cannot be checked case by case from the archive alone."
+      }
+    ],
+    "reading_h3": "Agreement can hide a shared mistake",
+    "reading_p": "In the 6-case test the two models gave the same label five times, yet both were wrong in three cases. In the 24-case repeat they made the identical wrong prediction 11 times. Two models agreeing is not a second opinion if they fail in the same way.",
+    "archive_p": "The approved public aggregates hold 8 summaries: 7 completed and 1 unscored because the quota ran out. They are published under CC BY 4.0.",
+    "archive_link": "Open the public aggregates on Hugging Face"
+  },
+  "prototype": {
+    "h2": "What you can open today",
+    "cards": [
+      [
+        "Fictional Pair Sandbox",
+        "The fixed teaching set contains 24 fictional record pairs, eight per label. A separate sandbox lets you enter your own fictional title, year and page count."
+      ],
+      [
+        "Pairwise Agreement Audit",
+        "See where two models give the same label, where they differ and where both are wrong."
+      ],
+      [
+        "Reproducibility Metadata",
+        "Rule SHA-256, model revisions where available, library versions and generation parameters, with CSV and JSON exports."
+      ],
+      [
+        "Multilingual Interface",
+        "The prototype interface is available in English, Turkish, Korean, French and Chinese."
+      ]
+    ],
+    "models_label": "Models in the prototype",
+    "notice_h3": "Fictional records only",
+    "notice_p": "Please do not enter real catalogue entries, personal data or unpublished material in the prototype. This website is not a data-entry tool and has no forms.",
+    "quota_p": "The prototype runs on Hugging Face ZeroGPU. When the shared quota runs out, a model may return no output.",
+    "cta": "Open Live Prototype"
+  },
+  "roadmap": {
+    "h2": "What exists, what is planned, what is conditional",
+    "head": [
+      "Implemented now",
+      "Phase 1: AI only",
+      "Phase 2: human–AI"
+    ],
+    "state": [
+      "Available",
+      "Planned",
+      "Conditional"
+    ],
+    "rows": [
+      [
+        "Timing",
+        "Available now",
+        "January–February 2027",
+        "June–July 2027"
+      ],
+      [
+        "Material",
+        "24 fictional cases, three model families",
+        "Initial target of 150 synthetic cases, subject to design and resources",
+        "To be set in the reviewed study design"
+      ],
+      [
+        "People taking part",
+        "None",
+        "None",
+        "Human participants, only with informed consent"
+      ],
+      [
+        "Needed first",
+        "Nothing further",
+        "Final design and resources",
+        "Independent ethics review, informed consent and funding"
+      ],
+      [
+        "Not claimed",
+        "A validated benchmark or a model ranking",
+        "Any finding about people working with AI",
+        "Any result before the study has been run"
+      ]
+    ],
+    "note": "These dates are plans. Phase 2 will not start unless every condition is met."
+  },
+  "diagram": {
+    "h3": "Evaluation architecture",
+    "alt": "Conceptual diagram of the evaluation architecture, labelled in English. The steps are described in the text next to it.",
+    "caption": "Conceptual diagram, labelled in English. It shows how the parts fit together and contains no results."
+  },
+  "faq": {
+    "h2": "Questions",
+    "items": [
+      [
+        "Is this a validated benchmark?",
+        "No. The case set is small and fictional, and the runs are illustrative. They do not support a scientific ranking of the models."
+      ],
+      [
+        "Does it decide anything about real catalogue records?",
+        "No. All records are invented, and there is no algorithm here that assigns decision authority."
+      ],
+      [
+        "Why keep confidence and authority apart?",
+        "Confidence estimates how likely an answer is to be right. Authority is permission to act on it, and it also depends on what an error costs, whether it can be undone and who is available to check."
+      ],
+      [
+        "What happened with TinyLlama?",
+        "Two different things. In the 24-case run it returned output, but all 24 answers were invalid labels. In the 6-case test the quota ran out, so there was no output to score."
+      ],
+      [
+        "Are people taking part in the research?",
+        "Not at present, and there is no human-subject data. Phase 2 depends on independent ethics review, informed consent and funding."
+      ],
+      [
+        "Which languages does the prototype support?",
+        "English, Turkish, Korean, French and Chinese. This website is available in English, Turkish, Simplified Chinese, Spanish and Korean, so the two lists differ."
+      ],
+      [
+        "Which licences apply?",
+        "The project’s software is under the MIT licence and the public aggregates are under CC BY 4.0. Third-party models keep their own licences."
+      ],
+      [
+        "How can I check or repeat a run?",
+        "Start with the source on GitHub and the public aggregates on Hugging Face. Issue 33 on GitHub is the place for replication notes, error reports and comments on the method."
+      ]
+    ]
+  },
+  "support": {
+    "label": "Optional research support",
+    "h2": "Support the work, with or without money",
+    "p1": "The proposal for Phase 1, the Review Reliability Lab, is public on Manifund. It is a voluntary funding request. It is not an award, and the listing is not an endorsement by Manifund or by any sponsor.",
+    "p2": "You can also contribute without donating: repeat a run, report an error or question the method in issue 33 on GitHub.",
+    "cta_manifund": "Manifund Proposal",
+    "cta_github": "Contribute / Replicate on GitHub",
+    "logo_alt": "Manifox, the Manifund logo",
+    "logo_note": "The logo identifies the funding platform. It does not indicate affiliation.",
+    "trans_h3": "Research funding transparency",
+    "trans_items": [
+      "Grant applications and voluntary donations are separate things and are described separately.",
+      "An application is not a grant. No award or sponsor is claimed on this page.",
+      "Prototype, source and public aggregates are open to everyone, whether or not they contribute."
+    ],
+    "trans_link": "Read the public README"
+  },
+  "footer": {
+    "author_h": "Author",
+    "author_role": "Independent researcher. Project owner, lead developer and maintainer.",
+    "website": "Personal website",
+    "orcid": "ORCID record",
+    "sources_h": "Public sources",
+    "src_github": "Source code on GitHub",
+    "src_space": "Live prototype on Hugging Face",
+    "src_data": "Public aggregates on Hugging Face",
+    "licence_h": "Licences",
+    "licence_p": "Software: MIT. Public aggregates: CC BY 4.0. Third-party models retain their own licences. Citation details are in CITATION.cff in the repository.",
+    "lang_h": "Languages",
+    "privacy": "This site sets no cookies and loads no third-party scripts, trackers or fonts."
+  }
+}

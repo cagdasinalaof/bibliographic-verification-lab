@@ -1,8 +1,0 @@
-__pycache__/
-*.pyc
-.env
-.env.*
-!*.example
-private-run*/
-*.key
-qa/property/node_modules/

@@ -1,0 +1,461 @@
+{
+  "code": "tr",
+  "lang": "tr",
+  "dir": "tr",
+  "og_locale": "tr_TR",
+  "autonym": "Türkçe",
+  "meta": {
+    "title": "Bibliographic Verification Lab | Emin olmak, yetkili olmak değildir",
+    "description": "Yapay zekâ ne zaman karar verebilir, ne zaman işi insana bırakmalı, insanın kararı ne zaman bağımsız incelenmeli? Kurgusal kayıtlarla çalışan açık prototip.",
+    "keywords": "insan–yapay zekâ karar verme, karar yetkisi, insana devretme, bibliyografik doğrulama, model uyuşması, ortak hata, bağımsız inceleme, açık araştırma prototipi",
+    "app_description": "Küçük dil modellerini, kurgusal bibliyografik kayıt çiftleri üzerinde deterministik bir referans kuralıyla karşılaştıran araştırma prototipi."
+  },
+  "ui": {
+    "skip": "Ana içeriğe geç",
+    "menu": "Menü",
+    "language": "Dil",
+    "nav_label": "Ana menü",
+    "new_tab": "(dış site, yeni sekmede açılır)",
+    "home": "Bibliographic Verification Lab, sayfa başı",
+    "example_data": "Kurgusal örnek",
+    "field": "Alan",
+    "record_a": "Kayıt A",
+    "record_b": "Kayıt B",
+    "missing": "eksik"
+  },
+  "nav": {
+    "programme": "Program",
+    "method": "Yöntem",
+    "evidence": "Kanıt",
+    "prototype": "Prototip",
+    "roadmap": "Yol haritası",
+    "support": "Destek"
+  },
+  "hero": {
+    "eyebrow": [
+      "Bağımsız araştırma prototipi",
+      "Kurgusal katalog verisi",
+      "MIT lisansı"
+    ],
+    "gloss": "Bibliyografik Doğrulama Laboratuvarı",
+    "thesis": "Emin olmak, yetkili olmak değildir.",
+    "lead": "Bir model kendinden emin olup yine de yanılabilir. Bu proje küçük, uydurma katalog kayıtlarıyla pratik bir soruya bakıyor: Yapay zekâ bir vakayı ne zaman kendi başına sonuçlandırabilir, ne zaman insana bırakmalı, insanın verdiği karar ne zaman bağımsız bir gözle yeniden incelenmeli?",
+    "cta_demo": "Canlı Prototipi Aç",
+    "cta_source": "GitHub Kaynak Kodu",
+    "part_of": "Dynamic Decision Authority (Dinamik Karar Yetkisi) araştırma programının parçasıdır."
+  },
+  "schema": {
+    "title": "Şemaya kısa bakış",
+    "fields_label": "Alanlar",
+    "fields": "başlık, yıl, sayfa",
+    "match": "Eşleşme. Gerekli değerlerin hepsi var ve iki kayıt birbirini tutuyor.",
+    "review": "İnceleme. Çelişen bir şey yok ama gerekli bir değer eksik.",
+    "conflict": "Çelişki. İki kayıtta da bulunan en az bir değer birbirini tutmuyor.",
+    "foot": "Veriler kurgusaldır. Referans etiketini model değil, sabit bir kural verir."
+  },
+  "facts": {
+    "label": "Proje bilgileri",
+    "items": [
+      [
+        "Vaka seti",
+        "24 kurgusal vaka: 8 MATCH, 8 REVIEW, 8 CONFLICT"
+      ],
+      [
+        "Modeller",
+        "3 model ailesi"
+      ],
+      [
+        "Açık kayıt",
+        "8 toplu özet: 7’si tamamlandı, 1’i puanlanmadı (kota)"
+      ],
+      [
+        "İnsan katılımcı verisi",
+        "Yok"
+      ],
+      [
+        "Durum",
+        "Prototip; doğrulanmış bir ölçüt (benchmark) değil"
+      ]
+    ]
+  },
+  "programme": {
+    "h2": "Kim karar verir, kim devreder, kim denetler?",
+    "p1": "Dynamic Decision Authority, karar verme hakkını vaka vaka verilen bir yetki olarak ele alıyor. Yüksek bir güven puanı bu yetkiyi kazandırmaz. Tek bir vaka için üç yol var.",
+    "routes": [
+      [
+        "Yapay zekâ karar verir",
+        "Sistem, sınırları net ve dar bir vakayı kendisi sonuçlandırır."
+      ],
+      [
+        "Yapay zekâ devreder",
+        "Vaka bir insana gider, kararı o verir."
+      ],
+      [
+        "İnsan kararı incelenir",
+        "Bağımsız bir denetim, insanın verdiği karara yeniden bakar."
+      ]
+    ],
+    "p2": "Bir cevabın doğru olma olasılığı ayrı bir soru, o cevaba göre hareket etme izni ayrı bir soru. Proje bu ikisini ayrı tutuyor ve aralarında ne olması gerektiğini inceliyor.",
+    "factors_h3": "Olasılık ile izin arasında ne var?",
+    "factors": [
+      [
+        "Görüş ayrılığı",
+        "Bağımsız değerlendirmeler aynı vakada farklı sonuca mı varıyor?"
+      ],
+      [
+        "Ortak hata",
+        "İki model aynı şekilde yanılıyor ve uyuşmaları bizi yanıltıyor mu?"
+      ],
+      [
+        "Geri alınabilirlik",
+        "Karar geri alınabilir mi, alınabiliyorsa ne kadar kolay?"
+      ],
+      [
+        "Hatanın maliyeti",
+        "Cevap yanlışsa ne olur?"
+      ],
+      [
+        "Beklemenin maliyeti",
+        "Vaka sırada beklerken ne kaybedilir?"
+      ],
+      [
+        "İnceleyen kapasitesi",
+        "Vakayı hakkıyla inceleyecek vakti olan biri var mı?"
+      ]
+    ],
+    "callout_h3": "Kanıt şu an nerede?",
+    "callout_p": "Burada insan ile yapay zekânın birbirini tamamladığına dair bir kanıt yok. Nedensel bir faydaya dair kanıt da yok. Projede şunlar da bulunmuyor:",
+    "callout_items": [
+      "doğrulanmış bir ölçüt (benchmark)",
+      "modellerin bilimsel sıralaması",
+      "insan katılımcı verisi",
+      "karar yetkisi dağıtan bir algoritma"
+    ],
+    "callout_end": "Elde olan şu: çalışan bir prototip, sabit bir referans kuralı ve test çalıştırmalarının küçük, açık bir kaydı."
+  },
+  "method": {
+    "h2": "Referans etiketini tek bir sabit kural belirler",
+    "intro": "Her vaka, üç alanı olan iki kurgusal katalog kaydından oluşur: başlık, yıl ve sayfa. Referans etiketini, modellerden bağımsız çalışan deterministik bir kural hesaplar. Kontroller sırayla yapılır, ilk uyan kontrol etiketi belirler.",
+    "rule_caption": "Referans kuralı, yukarıdan aşağıya uygulanır",
+    "rule_head": [
+      "Sıra",
+      "Koşul",
+      "Etiket"
+    ],
+    "rules": [
+      [
+        "İki kayıtta da dolu olan herhangi bir alandaki değerler çelişiyor.",
+        "CONFLICT"
+      ],
+      [
+        "Çelişki yok ama gerekli değerlerden en az biri eksik.",
+        "REVIEW"
+      ],
+      [
+        "Çelişki yok, eksik de yok.",
+        "MATCH"
+      ]
+    ],
+    "flow_h3": "Bir vakanın izlediği yol",
+    "flow": [
+      [
+        "Kayıt çiftini al",
+        "İki kurgusal kayıt, aynı üç alan."
+      ],
+      [
+        "Referansı hesapla",
+        "Kural, hiçbir model çıktısını görmeden etiketi belirler."
+      ],
+      [
+        "Modele sor",
+        "Model aynı çift için kendi etiketini verir."
+      ],
+      [
+        "Karşılaştır",
+        "İki etiket karşılaştırılır. Üç etiketin dışında kalan çıktı geçersiz sayılır."
+      ]
+    ],
+    "example_h3": "Uygulamalı örnek",
+    "example_note": "Bu çiftler kuralı anlatmak için bu sayfaya özel uyduruldu. Araştırma sonucu değildir.",
+    "example_fields": [
+      "Başlık",
+      "Yıl",
+      "Sayfa"
+    ],
+    "examples": [
+      [
+        "MATCH",
+        "Başlıkta büyük-küçük harf farkı dikkate alınmaz, yani iki kayıt birbirini tutuyor."
+      ],
+      [
+        "REVIEW",
+        "Kayıt B’de sayfa sayısı yok. Çelişki yok ama çift eksik."
+      ],
+      [
+        "CONFLICT",
+        "Yıllar farklı. Önce çelişkiye bakıldığı için eksik sayfa sayısı etiketi değiştirmez."
+      ]
+    ],
+    "norm_h3": "Başlıklar nasıl karşılaştırılıyor?",
+    "norm": [
+      [
+        "v1",
+        "Karşılaştırmadan önce boşluklar düzenlenir, büyük-küçük harf farkı giderilir."
+      ],
+      [
+        "v2, ileriye dönük",
+        "Gelecek çalıştırmalar için açıkça tanımlı Unicode NFC normalleştirmesi ekler. Eski sonuçlar yeniden puanlanmaz."
+      ]
+    ]
+  },
+  "evidence": {
+    "h2": "Üç çalıştırma, üç ayrı kayıt",
+    "intro": "Bunlar kurgusal vakalarla yapılmış küçük, örnek niteliğinde çalıştırmalar. Ayrı ayrı yapıldılar, burada da ayrı ayrı duruyorlar. Sayılar toplanmamalı, sıralamaya çevrilmemeli ve genellenmemeli.",
+    "model_head": [
+      "Model",
+      "Doğru"
+    ],
+    "pair_head": [
+      "Qwen ve SmolLM2 karşılaştırması",
+      "Vaka"
+    ],
+    "runs": [
+      {
+        "title": "24 vakalık örnek çalıştırma",
+        "date": "26 Aralık 2026",
+        "iso": "2026-12-26",
+        "models": [
+          [
+            "Qwen2.5-1.5B-Instruct",
+            "11 / 24",
+            ""
+          ],
+          [
+            "SmolLM2-1.7B-Instruct",
+            "8 / 24",
+            "Sabit taban çizgisiyle aynı sayı."
+          ],
+          [
+            "TinyLlama-1.1B-Chat-v1.0",
+            "Geçerli etiket yok",
+            "24 çıktının 24’ü de geçersiz etiketti. Bu bir sağlayıcı arızası değildi."
+          ],
+          [
+            "*Sabit MATCH taban çizgisi",
+            "8 / 24",
+            "Her seferinde MATCH der."
+          ]
+        ]
+      },
+      {
+        "title": "6 vakalık ön test",
+        "date": "27 Aralık 2026",
+        "iso": "2026-12-27",
+        "models": [
+          [
+            "Qwen2.5-1.5B-Instruct",
+            "3 / 6",
+            ""
+          ],
+          [
+            "SmolLM2-1.7B-Instruct",
+            "2 / 6",
+            ""
+          ],
+          [
+            "TinyLlama-1.1B-Chat-v1.0",
+            "Puanlanmadı",
+            "Kota doldu, hiç çıktı gelmedi."
+          ]
+        ],
+        "pairs": [
+          [
+            "Aynı etiket",
+            "5 / 6"
+          ],
+          [
+            "İkisi de doğru",
+            "2"
+          ],
+          [
+            "İkisi de yanlış",
+            "3"
+          ],
+          [
+            "Yalnızca Qwen doğru",
+            "1"
+          ]
+        ]
+      },
+      {
+        "title": "24 vakalık tekrar, iki model",
+        "date": "Ayrı çalıştırma",
+        "iso": "",
+        "pairs": [
+          [
+            "Aynı etiket",
+            "19 / 24"
+          ],
+          [
+            "İkisi de yanlış",
+            "13"
+          ],
+          [
+            "İkisi de aynı yanlış etiketi verdi",
+            "11"
+          ]
+        ],
+        "note": "Açık toplu arşivde vaka bazındaki tahminlerin tamamı yok. Bu yüzden bu sayılar yalnızca arşive bakılarak vaka vaka kontrol edilemez."
+      }
+    ],
+    "reading_h3": "Uyuşma, ortak bir hatayı gizleyebilir",
+    "reading_p": "6 vakalık testte iki model beş kez aynı etiketi verdi, ama üç vakada ikisi de yanlıştı. 24 vakalık tekrarda 11 kez birebir aynı yanlış tahmini yaptılar. İki model aynı şekilde yanılıyorsa, aynı şeyi söylemeleri ikinci bir görüş sayılmaz.",
+    "archive_p": "Onaylı açık toplu verilerde 8 özet var: 7’si tamamlandı, 1’i kota dolduğu için puanlanmadı. CC BY 4.0 lisansıyla yayımlandı.",
+    "archive_link": "Açık toplu verileri Hugging Face’te aç"
+  },
+  "prototype": {
+    "h2": "Bugün açıp deneyebilecekleriniz",
+    "cards": [
+      [
+        "Kurgusal Çift Alanı",
+        "Sabit eğitim kümesi, her etiketten sekizer tane olmak üzere 24 kurgusal kayıt çifti içerir. Ayrı deneme alanında kendi kurgusal başlık, yıl ve sayfa sayınızı girebilirsiniz."
+      ],
+      [
+        "İkili Uyuşma Denetimi",
+        "İki modelin nerede aynı etiketi verdiğini, nerede ayrıldığını, nerede birlikte yanıldığını görün."
+      ],
+      [
+        "Tekrarlanabilirlik Bilgileri",
+        "Kuralın SHA-256 özeti, varsa model revizyonları, kütüphane sürümleri ve üretim parametreleri; CSV ve JSON dışa aktarımları."
+      ],
+      [
+        "Çok Dilli Arayüz",
+        "Prototipin arayüzü İngilizce, Türkçe, Korece, Fransızca ve Çince kullanılabiliyor."
+      ]
+    ],
+    "models_label": "Prototipteki modeller",
+    "notice_h3": "Yalnızca kurgusal kayıtlar",
+    "notice_p": "Prototipe gerçek katalog kaydı, kişisel veri ya da yayımlanmamış materyal girmeyin. Bu web sitesi bir veri giriş aracı değil, sitede form da yok.",
+    "quota_p": "Prototip Hugging Face ZeroGPU üzerinde çalışıyor. Paylaşılan kota dolduğunda bir model hiç çıktı vermeyebilir.",
+    "cta": "Canlı Prototipi Aç"
+  },
+  "roadmap": {
+    "h2": "Ne hazır, ne planlandı, ne koşula bağlı?",
+    "head": [
+      "Şu an çalışan",
+      "1. Aşama: yalnızca yapay zekâ",
+      "2. Aşama: insan ve yapay zekâ"
+    ],
+    "state": [
+      "Kullanılabilir",
+      "Planlandı",
+      "Koşullu"
+    ],
+    "rows": [
+      [
+        "Zaman",
+        "Şu an açık",
+        "Ocak–Şubat 2027",
+        "Haziran–Temmuz 2027"
+      ],
+      [
+        "Malzeme",
+        "24 kurgusal vaka, üç model ailesi",
+        "Tasarıma ve kaynaklara bağlı olarak ilk hedef 150 sentetik vaka",
+        "İncelemeden geçen çalışma tasarımında belirlenecek"
+      ],
+      [
+        "Katılan insanlar",
+        "Yok",
+        "Yok",
+        "İnsan katılımcılar, yalnızca aydınlatılmış onamla"
+      ],
+      [
+        "Önce gerekenler",
+        "Başka bir şey gerekmiyor",
+        "Kesinleşmiş tasarım ve kaynak",
+        "Bağımsız etik inceleme, aydınlatılmış onam ve fon"
+      ],
+      [
+        "İddia edilmeyen",
+        "Doğrulanmış ölçüt ya da model sıralaması",
+        "İnsanların yapay zekâyla çalışmasına dair bir bulgu",
+        "Çalışma yapılmadan önce herhangi bir sonuç"
+      ]
+    ],
+    "note": "Bu tarihler plandır. Koşulların hepsi sağlanmadan 2. Aşama başlamaz."
+  },
+  "diagram": {
+    "h3": "Değerlendirme mimarisi",
+    "alt": "Değerlendirme mimarisinin İngilizce etiketli kavramsal şeması. Adımlar yanındaki metinde anlatılıyor.",
+    "caption": "Etiketleri İngilizce olan kavramsal şema. Parçaların nasıl bir araya geldiğini gösterir, sonuç içermez."
+  },
+  "faq": {
+    "h2": "Sorular",
+    "items": [
+      [
+        "Bu doğrulanmış bir ölçüt (benchmark) mü?",
+        "Hayır. Vaka seti küçük ve kurgusal, çalıştırmalar da örnek niteliğinde. Bunlara dayanarak modeller bilimsel olarak sıralanamaz."
+      ],
+      [
+        "Gerçek katalog kayıtları hakkında karar veriyor mu?",
+        "Hayır. Kayıtların hepsi uydurma. Burada karar yetkisi dağıtan bir algoritma da yok."
+      ],
+      [
+        "Güven ile yetki neden ayrı tutuluyor?",
+        "Güven, cevabın doğru olma olasılığını tahmin eder. Yetki ise o cevaba göre hareket etme iznidir. Bu izin hatanın neye mal olacağına, geri alınıp alınamayacağına ve kontrol edecek birinin olup olmadığına da bağlıdır."
+      ],
+      [
+        "TinyLlama’da ne oldu?",
+        "İki ayrı şey oldu. 24 vakalık çalıştırmada çıktı verdi ama 24 cevabın hepsi geçersiz etiketti. 6 vakalık testte ise kota doldu, puanlanacak bir çıktı gelmedi."
+      ],
+      [
+        "Araştırmaya insanlar katılıyor mu?",
+        "Şu an hayır, insan katılımcı verisi de yok. 2. Aşama bağımsız etik incelemeye, aydınlatılmış onama ve fona bağlı."
+      ],
+      [
+        "Prototip hangi dilleri destekliyor?",
+        "İngilizce, Türkçe, Korece, Fransızca ve Çince. Bu web sitesi ise İngilizce, Türkçe, Basitleştirilmiş Çince, İspanyolca ve Korece. Yani iki liste aynı değil."
+      ],
+      [
+        "Hangi lisanslar geçerli?",
+        "Projenin yazılımı MIT, açık toplu veriler CC BY 4.0 lisanslı. Üçüncü taraf modeller kendi lisanslarını korur."
+      ],
+      [
+        "Bir çalıştırmayı nasıl kontrol edebilir ya da tekrarlayabilirim?",
+        "GitHub’daki kaynak kodundan ve Hugging Face’teki açık toplu verilerden başlayın. Tekrar notları, hata bildirimleri ve yönteme dair yorumlar için GitHub’da 33 numaralı kayıt (issue) açık."
+      ]
+    ]
+  },
+  "support": {
+    "label": "İsteğe bağlı araştırma desteği",
+    "h2": "Çalışmaya iki yoldan destek olabilirsiniz",
+    "p1": "1. Aşama’nın (Review Reliability Lab) proje önerisi Manifund’da herkese açık. Bu gönüllü bir fon talebi. Kazanılmış bir ödül ya da hibe değil. Orada yer alması, Manifund’un ya da bir sponsorun onayı anlamına da gelmez.",
+    "p2": "Bağış yapmadan da katkıda bulunabilirsiniz: bir çalıştırmayı tekrarlayın, hata bildirin veya GitHub’daki 33 numaralı kayıtta yöntemi sorgulayın.",
+    "cta_manifund": "Manifund Proje Önerisi",
+    "cta_github": "GitHub’da Katkı Ver / Tekrarla",
+    "logo_alt": "Manifund logosu Manifox",
+    "logo_note": "Logo yalnızca fon platformunu belirtir. Kurumsal bir bağ olduğu anlamına gelmez.",
+    "trans_h3": "Araştırma fonunda şeffaflık",
+    "trans_items": [
+      "Hibe başvuruları ile gönüllü bağışlar ayrı şeylerdir ve ayrı ayrı anlatılır.",
+      "Başvuru, hibe demek değildir. Bu sayfada herhangi bir ödül ya da sponsor iddiası yok.",
+      "Prototip, kaynak kodu ve açık toplu veriler, destek versin vermesin herkese açık."
+    ],
+    "trans_link": "Herkese açık README’yi okuyun"
+  },
+  "footer": {
+    "author_h": "Yazar",
+    "author_role": "Bağımsız araştırmacı. Proje sahibi, baş geliştirici ve bakım sorumlusu.",
+    "website": "Kişisel web sitesi",
+    "orcid": "ORCID kaydı",
+    "sources_h": "Açık kaynaklar",
+    "src_github": "GitHub’da kaynak kodu",
+    "src_space": "Hugging Face’te canlı prototip",
+    "src_data": "Hugging Face’te açık toplu veriler",
+    "licence_h": "Lisanslar",
+    "licence_p": "Yazılım: MIT. Açık toplu veriler: CC BY 4.0. Üçüncü taraf modeller kendi lisanslarını korur. Atıf bilgileri depodaki CITATION.cff dosyasında.",
+    "lang_h": "Diller",
+    "privacy": "Bu site çerez kullanmaz, üçüncü taraf betik, izleyici ya da yazı tipi yüklemez."
+  }
+}

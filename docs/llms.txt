@@ -1,0 +1,50 @@
+# Bibliographic Verification Lab
+
+> Independent, open research prototype within the Dynamic Decision Authority programme. It uses fictional bibliographic record pairs to study when an AI system may decide, when it should defer to a person, and when a human decision needs independent review.
+
+Author: Çağdaş İNAL, independent researcher, project owner, lead developer and maintainer (https://www.cagdasinal.com.tr/, https://orcid.org/0009-0006-2721-8749).
+
+## Limits
+
+- Not a validated benchmark and not a scientific ranking of models.
+- No human-subject data, no evidence of human-AI complementarity or causal benefit, and no algorithm that assigns decision authority.
+- All records are fictional: 24 cases, 8 each for MATCH, REVIEW and CONFLICT.
+
+## Reference rule
+
+1. Any field present in both records holds conflicting values: CONFLICT.
+2. Otherwise, any required value is missing: REVIEW.
+3. Otherwise: MATCH.
+
+Fields: title, year, pages. v1 normalises whitespace and case-folds titles. v2 adds explicit Unicode NFC normalisation, applies to future runs only and does not rescore earlier results.
+
+## Runs (separate records, not to be combined or generalised)
+
+- 26 December 2026, 24-case illustrative run: Qwen2.5-1.5B-Instruct 11/24, SmolLM2-1.7B-Instruct 8/24, constant MATCH baseline 8/24. TinyLlama-1.1B-Chat-v1.0 returned 24/24 invalid labels, which was not a provider failure.
+- 27 December 2026, 6-case smoke test: Qwen 3/6, SmolLM2 2/6. TinyLlama had no output because the quota ran out and was not scored. Qwen and SmolLM2 agreed on 5 of 6; both correct 2, both wrong 3, only Qwen correct 1.
+- Separate 24-case repeat with Qwen and SmolLM2: agreed on 19, both wrong 13, identical wrong predictions 11.
+- The public aggregates hold 8 summaries: 7 completed, 1 unscored because of quota. They do not contain complete per-case predictions.
+
+## Plan
+
+- Phase 1, AI only: January-February 2027, planned; initial target of 150 synthetic cases, subject to design and resources.
+- Phase 2, human-AI: June-July 2027, conditional on independent ethics review, informed consent and funding.
+
+## Pages
+
+- [English](https://cagdasinalaof.github.io/bibliographic-verification-lab/): An open research prototype asking when an AI system may decide, when it should defer to a person, and when a human decision needs independent review.
+- [Türkçe](https://cagdasinalaof.github.io/bibliographic-verification-lab/tr/): Yapay zekâ ne zaman karar verebilir, ne zaman işi insana bırakmalı, insanın kararı ne zaman bağımsız incelenmeli? Kurgusal kayıtlarla çalışan açık prototip.
+- [简体中文](https://cagdasinalaof.github.io/bibliographic-verification-lab/zh-hans/): 一个开放的研究原型，用虚构的书目记录探讨三个问题：AI 系统何时可以自行决定，何时应交给人处理，人的决定又何时需要独立复核。
+- [Español](https://cagdasinalaof.github.io/bibliographic-verification-lab/es/): Prototipo abierto de investigación: cuándo puede decidir un sistema de IA, cuándo debe ceder el caso a una persona y cuándo conviene revisar esa decisión.
+- [한국어](https://cagdasinalaof.github.io/bibliographic-verification-lab/ko/): AI 시스템이 언제 스스로 결정해도 되는지, 언제 사람에게 넘겨야 하는지, 사람의 결정은 언제 독립적으로 검토해야 하는지를 가상의 서지 기록으로 묻는 공개 연구 프로토타입입니다.
+
+## Sources
+
+- [Source code](https://github.com/cagdasinalaof/bibliographic-verification-lab): MIT licence, README and CITATION.cff
+- [Live prototype](https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo): interface in English, Turkish, Korean, French and Chinese; fictional records only
+- [Public aggregates](https://huggingface.co/datasets/cagdasinal/bibliographic-verification-smoke-test-aggregates): CC BY 4.0
+
+## Optional
+
+- [Phase 1 proposal on Manifund](https://manifund.org/projects/dynamic-decision-authority--phase-1-review-reliability-lab): voluntary funding request, not an award or an endorsement
+- [Replication and method review, issue 33](https://github.com/cagdasinalaof/bibliographic-verification-lab/issues/33)

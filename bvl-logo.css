@@ -1,4 +1,0 @@
-.gradio-container .bvl-logo-mark{--bvl-logo-ink:#15243A;--bvl-logo-accent:#78193D;display:inline-flex;align-items:center;justify-content:center;width:43px;height:43px;flex:none}
-.gradio-container .bvl-logo-icon{width:43px;height:43px;display:block}
-.dark .gradio-container .bvl-logo-mark,.gradio-container.dark .bvl-logo-mark{--bvl-logo-ink:#edf1f6;--bvl-logo-accent:#f2a9bf}
-@media(max-width:400px){.gradio-container .bvl-logo-mark,.gradio-container .bvl-logo-icon{width:35px;height:35px}}
