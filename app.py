@@ -2694,9 +2694,6 @@ ACADEMIC_CSS += """
 .gradio-container footer[aria-label="Gradio footer navigation"]{
   flex-wrap:wrap!important;row-gap:4px!important;min-height:58px;box-sizing:border-box
 }
-html:has(.gradio-container footer[aria-label="Gradio footer navigation"]) .gradio-container #bvl-shared-credit{
-  display:none!important
-}
 @media(max-width:640px){
   .gradio-container footer[aria-label="Gradio footer navigation"]{min-height:80px}
 }
@@ -2752,7 +2749,7 @@ with gr.Blocks(title='Bibliographic Verification Lab',analytics_enabled=False) a
         privacy_view=gr.HTML(initial_consent,elem_classes=["bvl-shell"])
         banner_view=gr.HTML(initial_banner,elem_classes=["bvl-shell"])
         hero_view=gr.HTML(initial_hero,elem_classes=["bvl-shell"])
-        language.change(shared_banner_values,inputs=language,outputs=[privacy_view,banner_view,hero_view],queue=False,api_name=False)
+        language.change(shared_banner_values,inputs=language,outputs=[privacy_view,banner_view,hero_view],queue=False,trigger_mode="always_last",api_name=False)
         project_content=gr.HTML(project_pages_html("en",part="content"),elem_classes=["bvl-shell"],elem_id="bvl-project-content")
         with gr.Column(elem_id="bvl-lab-content"):
             @gr.render(inputs=[language,suite_state,own_state,models],triggers=[app.load,language.change])

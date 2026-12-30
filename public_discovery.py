@@ -44,8 +44,13 @@ _RAW_META=(b'<title>'+_TITLE+b'</title>\n'
     +b'<meta name="twitter:description" content="'+_DESCRIPTION+b'">\n')
 # Execute before Gradio hydration as well as in head= fallback. Only a trusted
 # bundled script is injected; no request data is interpolated.
-_RAW_RECONCILER=(b'<script id="bvl-raw-metadata">'+
-    _BASE.joinpath("public_metadata.js").read_bytes()+b'</script>\n')
+def _trusted_inline_script(data):
+    if b"</script" in data.lower():
+        raise ValueError("unsafe closing script delimiter in bundled metadata script")
+    return data
+
+_METADATA_SCRIPT=_trusted_inline_script(_BASE.joinpath("public_metadata.js").read_bytes())
+_RAW_RECONCILER=(b'<script id="bvl-raw-metadata">'+_METADATA_SCRIPT+b'</script>\n')
 
 class _HeadComplete(Exception):
     """Stop parsing once the exact template head has ended."""
@@ -66,6 +71,7 @@ class _TemplateHead(HTMLParser):
         self.opaque=None
         self.valid=True
         self.spans=[]
+        self.raw_reconcilers=0
 
     def _offset(self):
         line,column=self.getpos()
@@ -90,6 +96,8 @@ class _TemplateHead(HTMLParser):
             self.title=offset
         elif tag in ('script','style'):
             self.opaque=tag
+            if tag=='script' and dict(attrs).get('id')=='bvl-raw-metadata':
+                self.raw_reconcilers+=1
         elif tag in ('meta','link'):
             values=dict(attrs)
             def normal(key):
@@ -147,7 +155,7 @@ def _raw_head(data):
             pass
         if not parser.valid or parser.start is None or parser.end is None:
             return data
-        if parser.title is not None or parser.opaque is not None:
+        if parser.title is not None or parser.opaque is not None or parser.raw_reconcilers>1:
             return data
         # Source slices retain all original bytes except the selected metadata
         # tags. A malformed or ambiguous template is returned unchanged.
@@ -159,7 +167,7 @@ def _raw_head(data):
             chunks.append(source[cursor:start])
             cursor=end
         chunks.extend((source[cursor:parser.end],_RAW_META.decode('ascii'),
-                       '' if 'id="bvl-raw-metadata"' in source[:parser.end] else _RAW_RECONCILER.decode('utf-8'),
+                       '' if parser.raw_reconcilers else _RAW_RECONCILER.decode('utf-8'),
                        source[parser.end:]))
         return ''.join(chunks).encode('utf-8')
     except (UnicodeError,ValueError,AssertionError):
@@ -213,4 +221,4 @@ def discovery_app_kwargs():
 
 def discovery_head():
     """Supported hydrated head; managed SSR raw HTML can retain platform defaults."""
-    return '<link rel="alternate" type="application/rss+xml" title="Bibliographic Verification Lab updates" href="https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/rss.xml"><link rel="alternate" type="text/html" title="Public research overview" href="https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html"><script type="application/ld+json" id="bvl-discovery-schema">{"@type":"SoftwareApplication","name":"Bibliographic Verification Lab","url":"https://cagdasinal-bibliographic-verification-demo.hf.space/","applicationCategory":"ScienceApplication","description":"Early-stage civilian research prototype exploring AI model agreement, correctness and independent evidence through fictional library catalogue records.","author":{"@type":"Person","name":"Çağdaş İNAL","sameAs":"https://orcid.org/0009-0006-2721-8749"},"isBasedOn":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/cagdasinalaof/bibliographic-verification-lab","name":"Bibliographic Verification Lab public source"},"@context":"https://schema.org"}</script><script id="bvl-discovery-metadata">'+_BASE.joinpath("public_metadata.js").read_text(encoding="utf-8")+"</script>"
+    return '<link rel="alternate" type="application/rss+xml" title="Bibliographic Verification Lab updates" href="https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/rss.xml"><link rel="alternate" type="text/html" title="Public research overview" href="https://cagdasinal-bibliographic-verification-demo.hf.space/gradio_api/bvl-discovery/overview.html"><script type="application/ld+json" id="bvl-discovery-schema">{"@type":"SoftwareApplication","name":"Bibliographic Verification Lab","url":"https://cagdasinal-bibliographic-verification-demo.hf.space/","applicationCategory":"ScienceApplication","description":"Early-stage civilian research prototype exploring AI model agreement, correctness and independent evidence through fictional library catalogue records.","author":{"@type":"Person","name":"Çağdaş İNAL","sameAs":"https://orcid.org/0009-0006-2721-8749"},"isBasedOn":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/cagdasinalaof/bibliographic-verification-lab","name":"Bibliographic Verification Lab public source"},"@context":"https://schema.org"}</script><script id="bvl-discovery-metadata">'+_METADATA_SCRIPT.decode("utf-8")+"</script>"

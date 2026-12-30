@@ -11,7 +11,7 @@ try:
     from fastapi.testclient import TestClient
 except ImportError:
     FastAPI=TestClient=None
-from public_discovery import PublicDiscoveryMiddleware, discovery_app_kwargs, discovery_head, _raw_head
+from public_discovery import PublicDiscoveryMiddleware, discovery_app_kwargs, discovery_head, _raw_head, _trusted_inline_script
 
 ROOT=Path(__file__).resolve().parent
 ROUTES={'/sitemap.xml':('sitemap.xml','application/xml'),'/llms.txt':('llms.txt','text/plain'),'/llm.txt':('llms.txt','text/plain'),'/llms-full.txt':('llms-full.txt','text/plain'),'/rss.xml':('rss.xml','application/rss+xml'),'/feed.xml':('rss.xml','application/rss+xml')}
@@ -126,8 +126,23 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertNotIn(b'content="old"',out)
         # The real raw document starts its observer before framework
         # hydration, yet repeated middleware processing never duplicates it.
-        self.assertEqual(out.count(b'id="bvl-raw-metadata"'),1)
-        self.assertEqual(_raw_head(out).count(b'id="bvl-raw-metadata"'),1)
+        class Tags(HTMLParser):
+            def __init__(self):super().__init__();self.links=[];self.descriptions=0
+            def handle_starttag(self,tag,attrs):
+                a=dict(attrs)
+                if tag=="link" and a.get("rel") in ("canonical","ard"):self.links.append(a["rel"])
+                if tag=="meta" and a.get("name")=="description":self.descriptions+=1
+        for transformed in (out,_raw_head(out),_raw_head(_raw_head(out))):
+            self.assertEqual(transformed.count(b'<script id="bvl-raw-metadata">'),1)
+            tags=Tags();tags.feed(transformed.decode("utf-8"))
+            self.assertCountEqual(tags.links,["canonical","ard"])
+            self.assertEqual(tags.descriptions,2) # one head, unchanged body
+        literal=(b"<html><head><script>const literal='id=\"bvl-raw-metadata\"';"
+                 b"</script></head><body>unchanged</body></html>")
+        self.assertIn(b'<script id="bvl-raw-metadata">',_raw_head(literal))
+        for forbidden in (b'</script>',b'</ScRiPt ',b'/* </SCRIPT */'):
+            with self.assertRaises(ValueError):_trusted_inline_script(forbidden)
+        self.assertEqual(_trusted_inline_script(b'const value="safe";'),b'const value="safe";')
 
         self.assertEqual(_raw_head(b'not a Gradio template'),b'not a Gradio template')
         self.assertEqual(_raw_head(b'x'*(8*1024*1024+1)),b'x'*(8*1024*1024+1))
