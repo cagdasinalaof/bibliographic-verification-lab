@@ -6,6 +6,7 @@ class Node {
  constructor(tag){this.tagName=tag;this.childNodes=[];this.attributes={};this.dataset={};this.handlers=new Map();this.classes=new Set();this.hidden=true;this.classList={add:(x)=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>on?this.classes.add(x):this.classes.delete(x)};}
  append(...v){this.childNodes.push(...v)}
  replaceChildren(...v){this.childNodes=v}
+ contains(node){return this.childNodes.includes(node)||this.childNodes.some(x=>x.contains(node))}
  setAttribute(k,v){this.attributes[k]=String(v)}
  addEventListener(k,f){this.handlers.set(k,f)}
  removeEventListener(k,f){if(this.handlers.get(k)===f)this.handlers.delete(k)}
@@ -40,5 +41,12 @@ widget.setActive(false);before=state();step(30);assert.deepEqual(state(),before)
 widget.setActive(true);assert.equal(root.hidden,false);
 widget.destroy();assert.equal(q.size,0);assert.equal(stage.childNodes.length,0);assert.equal(doc.handlers.has('visibilitychange'),false);
 reduced=true;widget=ctx.BVLGlobe.mount(root);assert.equal(widget.state().rotating,false);assert.equal(toggle.attributes['aria-pressed'],'false');step(40);assert.deepEqual(state(),[-27.14,-30]);assert.equal(q.size,0);
+assert.equal(widget.intact(),true);
+// A surviving Gradio root can contain an overwritten stage or new controls.
+stage.replaceChildren();assert.equal(widget.intact(),false);widget.destroy();
+widget=ctx.BVLGlobe.mount(root);assert.equal(widget.intact(),true);
+root.dataset.label='Translated globe';assert.equal(widget.intact(),false);widget.destroy();
+widget=ctx.BVLGlobe.mount(root);assert.equal(widget.intact(),true);
+root.selectors['[data-ig-toggle]']=new Node('button');assert.equal(widget.intact(),false);
 widget.destroy();
 console.log('PASS: actual D3 and Natural Earth geodata; autoplay, pause, keyboard, mouse/touch, hold/resume, reset, hidden route suspend, cleanup, reduced-motion (deterministic DOM simulation).');

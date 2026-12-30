@@ -95,7 +95,7 @@ await fc.assert(fc.property(fc.array(arbitrarySpec,{minLength:0,maxLength:48}),s
 // A deliberate isolated mutation demonstrates that the oracle catches a
 // missing de-duplication step; no production source is changed.
 const duplicateSpec=configurable.find(x=>x.name==='canonical');
-const mutated=source.replace('for(const x of found)x.remove();','');
+const mutated=source.replace('for(const x of found){managed.add(x);x.remove();}','for(const x of found)managed.add(x);');
 assert.notEqual(mutated,source);
 assert.throws(()=>assertMetadata([{...duplicateSpec,value:'first'},{...duplicateSpec,value:'second'}],new vm.Script(mutated)));
 console.log(`fast-check: ${numRuns} generated metadata scenarios passed (seed ${seed}); de-duplication mutation rejected`);
