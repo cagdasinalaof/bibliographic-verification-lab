@@ -4,7 +4,7 @@
 
 <p align="center"><img src="bvl-showcase-banner.svg" alt="Bibliographic Verification Lab — early-stage research prototype. Confidence is not authority." width="100%" /></p>
 
-<p align="center"><strong><a href="https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo">Open the live laboratory ↗</a></strong> · <a href="#research-project-dynamic-decision-authority-between-humans-and-artificial-intelligence">Research programme</a> · <a href="#reproducible-method">Method</a> · <a href="#live-prototype-smoke-test-27-december-2026">Latest smoke test</a> · <a href="#licence">Licence</a></p>
+<p align="center"><strong><a href="https://huggingface.co/spaces/cagdasinal/bibliographic-verification-demo">Open the live laboratory ↗</a></strong> · <a href="#research-project-dynamic-decision-authority-between-humans-and-artificial-intelligence">Research programme</a> · <a href="#reproducible-method">Method</a> · <a href="#live-prototype-smoke-test-27-december-2026">Latest smoke test</a> · <a href="#licence">Licence</a> · <a href="https://github.com/cagdasinalaof/bibliographic-verification-lab/discussions/56">Research collaboration</a></p>
 
 | 24 fixed synthetic cases | 3 local model families | 5 interface languages | MIT-licensed demo code |
 | :---: | :---: | :---: | :---: |
