@@ -1,6 +1,6 @@
 /* Isolated compact home-hero style; doesn't alter Gradio controls elsewhere. */
 .bvl-ig[hidden]{display:none!important}
-.bvn-feature.bvl-ig-enhanced .bvn-visual>.bvn-svg,.bvn-feature.bvl-ig-enhanced #bvl-globe-pause{display:none!important}
+.bvn-feature.bvl-ig-enhanced:has(.bvl-ig:not([hidden]) .bvl-ig-stage>svg) .bvn-visual>.bvn-svg,.bvn-feature.bvl-ig-enhanced:has(.bvl-ig:not([hidden]) .bvl-ig-stage>svg) #bvl-globe-pause{display:none!important}
 .bvn-feature .bvl-ig{width:100%;min-width:0;max-width:470px;padding:6px 15px 12px;text-align:center;color:#dce6ee;box-sizing:border-box}
 .bvl-ig-stage{width:100%;display:grid;place-items:center}
 .bvl-ig-stage svg{display:block;width:min(100%,340px);height:auto;max-height:340px;aspect-ratio:1;touch-action:none;cursor:grab;overflow:visible}
@@ -18,4 +18,4 @@
 .bvn-feature .bvl-ig-note{font-size:.69rem;color:#92a8b7!important}
 @media(max-width:720px){.bvl-ig-stage svg{width:min(100%,270px);max-height:270px}.bvn-feature .bvl-ig{padding:4px 10px 10px}}
 /* The previous legend describes the fallback conceptual satellite drawing, not map boundaries. */
-.bvn-feature.bvl-ig-enhanced .bvn-legend{display:none!important}
+.bvn-feature.bvl-ig-enhanced:has(.bvl-ig:not([hidden]) .bvl-ig-stage>svg) .bvn-legend{display:none!important}

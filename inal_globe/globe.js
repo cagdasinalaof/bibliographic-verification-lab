@@ -17,6 +17,8 @@
    if(!root||!d3||!topo||!data)return null;
    const stage=root.querySelector('.bvl-ig-stage'),toggle=root.querySelector('[data-ig-toggle]'),reset=root.querySelector('[data-ig-reset]');
    if(!stage||!toggle||!reset)return null;
+   const localeKey=()=>[root.dataset.label,root.dataset.hint,root.dataset.pause,root.dataset.play].join('\u001f');
+   const mountedLocale=localeKey();
    const gradientId='bvl-ig-ocean-'+(++sequence);
    const scene=make('svg',{viewBox:'0 0 480 480',role:'img',tabindex:'0','aria-label':root.dataset.label+'. '+root.dataset.hint});
    const defs=make('defs'),gradient=make('radialGradient',{id:gradientId,cx:'39%',cy:'28%',r:'76%'});
@@ -99,6 +101,10 @@
    draw();control();root.hidden=false;root.closest('.bvn-feature')?.classList.add('bvl-ig-enhanced');schedule();
    return {
      setActive(next){active=next;root.hidden=!next;root.closest('.bvn-feature')?.classList.toggle('bvl-ig-enhanced',next);if(next)wake();else{pointer=null;scene.classList.remove('bvl-ig-dragging');stop();}},
+     // Gradio morphs gr.HTML in place: the root can survive while the
+     // stage, SVG or controls are replaced. A connected root alone is
+     // insufficient evidence that this mounted widget is still usable.
+     intact(){return root.querySelector('.bvl-ig-stage')===stage&&root.querySelector('[data-ig-toggle]')===toggle&&root.querySelector('[data-ig-reset]')===reset&&stage.contains(scene)&&localeKey()===mountedLocale;},
      state(){return {rotation:[yaw,pitch],rotating:spin,active};},
      destroy(){disposed=true;stop();watcher?.disconnect();media.removeEventListener?.('change',onMotion);for(const [node,event,fn] of listeners)node.removeEventListener(event,fn);root.closest('.bvn-feature')?.classList.remove('bvl-ig-enhanced');root.hidden=true;stage.replaceChildren();}
    };
@@ -107,12 +113,12 @@
  function reconcile(){
    pending=false;
    const active=(document.documentElement.dataset.bvlView||'lab')==='lab';
-   for(const [node,instance] of instances){if(!node.isConnected){instance.destroy();instances.delete(node);}}
+   for(const [node,instance] of instances){if(!node.isConnected||!instance.intact()){instance.destroy();instances.delete(node);}}
    for(const node of document.querySelectorAll('[data-bvl-ig-root]')){
      if(!instances.has(node)&&active){
-       try{const widget=mount(node);if(widget)instances.set(node,widget);}catch(_){node.hidden=true;node.closest('.bvn-feature')?.classList.remove('bvl-ig-enhanced');}
+       try{const widget=mount(node);if(widget&&widget.intact())instances.set(node,widget);else{widget?.destroy();node.hidden=true;node.closest('.bvn-feature')?.classList.remove('bvl-ig-enhanced');}}catch(_){node.hidden=true;node.closest('.bvn-feature')?.classList.remove('bvl-ig-enhanced');}
      }
-     const widget=instances.get(node);if(widget&&widget.state().active!==active)widget.setActive(active);
+     const widget=instances.get(node);if(widget&&(widget.state().active!==active||node.hidden===active))widget.setActive(active);
    }
  }
  function queue(){if(!pending){pending=true;requestAnimationFrame(reconcile);}}
