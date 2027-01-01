@@ -158,13 +158,32 @@ def _raw_head(data):
     except (UnicodeError,ValueError,AssertionError):
         return data
 
+# A narrow policy protects the document without restricting Gradio's dynamic
+# scripts, styles, workers or API connections. HF's official embed must remain
+# usable; X-Frame-Options SAMEORIGIN would break that cross-origin frame.
+_ROOT_SECURITY_HEADERS=(
+    (b'x-content-type-options',b'nosniff'),
+    (b'referrer-policy',b'strict-origin-when-cross-origin'),
+    (b'permissions-policy',b'camera=(), microphone=(), geolocation=(), payment=(), usb=()'),
+    (b'content-security-policy',b"base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self' https://huggingface.co"),
+)
+
+
+def _with_root_security_headers(message):
+    """Add only missing headers; honour a pre-existing upstream policy."""
+    headers=list(message.get('headers',[]))
+    present={key.lower() for key,value in headers}
+    headers.extend((key,value) for key,value in _ROOT_SECURITY_HEADERS if key not in present)
+    return {**message,'headers':headers}
+
+
 class PublicDiscoveryMiddleware:
     def __init__(self,app):
         self.app=app
         self.resources={path:(_BASE.joinpath(name).read_bytes(),kind.encode('ascii')) for path,(name,kind) in _RESOURCES.items()}
 
     async def __call__(self,scope,receive,send):
-        if scope['type']=='http' and scope.get('method')=='GET' and scope.get('path')=='/':
+        if scope['type']=='http' and scope.get('method') in ('GET','HEAD') and scope.get('path')=='/':
             return await self._serve_root(scope,receive,send)
         if scope['type']!='http' or scope.get('method') not in ('GET','HEAD') or scope.get('path') not in self.resources:
             return await self.app(scope,receive,send)
@@ -183,10 +202,12 @@ class PublicDiscoveryMiddleware:
             nonlocal pending
             if message['type']=='http.response.start':
                 headers=dict(message.get('headers',[]))
-                if (message['status']==200 and b'text/html' in headers.get(b'content-type',b'')
-                        and headers.get(b'content-encoding',b'identity')==b'identity'):
-                    pending=message
-                    return
+                if b'text/html' in headers.get(b'content-type',b'').lower():
+                    message=_with_root_security_headers(message)
+                    if (scope.get('method')=='GET' and message['status']==200
+                            and headers.get(b'content-encoding',b'identity')==b'identity'):
+                        pending=message
+                        return
             elif message['type']=='http.response.body' and pending is not None:
                 # TemplateResponse has a single complete body. For streaming
                 # or non-HTML responses, do not accumulate or transform bytes.

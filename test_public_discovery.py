@@ -49,6 +49,58 @@ class PublicDiscoveryTests(unittest.TestCase):
         for path,method,kind in (("/private","GET","http"),("/overview.html/more","GET","http"),("/gradio_api/bvl-discovery/overview.html/more","GET","http"),("/gradio_api/bvl-discovery/overview.html","POST","http"),("/gradio_api/bvl-discovery/private.json","GET","http"),("/rss.xml","POST","http"),("/rss.xml","GET","websocket")):
             self.assertEqual(asyncio.run(request(path,method,kind))[0]["type"],"delegated")
 
+    def test_root_headers_scope_and_existing_policy(self):
+        async def request(path="/", method="GET", content_type=b"text/html; charset=utf-8",
+                          extra=(), status=200, streaming=False):
+            original=b"<html><head></head><body>fixture</body></html>"
+            messages=[]
+            async def fake(scope,receive,send):
+                await send({"type":"http.response.start","status":status,
+                            "headers":[(b"content-type",content_type),
+                                       (b"content-length",str(len(original)).encode())]+list(extra)})
+                if method=="HEAD":
+                    await send({"type":"http.response.body","body":b""})
+                elif streaming:
+                    await send({"type":"http.response.body","body":original[:20],"more_body":True})
+                    await send({"type":"http.response.body","body":original[20:]})
+                else:
+                    await send({"type":"http.response.body","body":original})
+            async def send(message):messages.append(message)
+            async def receive():return {}
+            app=PublicDiscoveryMiddleware(fake)
+            await app({"type":"http","path":path,"method":method},receive,send)
+            return messages,original
+
+        def verify(messages):
+            headers=dict(messages[0]["headers"])
+            self.assertEqual(headers[b"x-content-type-options"],b"nosniff")
+            self.assertEqual(headers[b"referrer-policy"],b"strict-origin-when-cross-origin")
+            self.assertIn(b"camera=()",headers[b"permissions-policy"])
+            policy=headers[b"content-security-policy"]
+            self.assertIn(b"frame-ancestors 'self' https://huggingface.co",policy)
+            self.assertIn(b"object-src 'none'",policy)
+            self.assertIn(b"base-uri 'self'",policy)
+            self.assertNotIn(b"script-src",policy)
+            self.assertNotIn(b"default-src",policy)
+            self.assertNotIn(b"x-frame-options",headers)
+
+        normal,_=asyncio.run(request())
+        verify(normal)
+        self.assertIn(b"Bibliographic Verification Lab",normal[1]["body"])
+        self.assertEqual(int(dict(normal[0]["headers"])[b"content-length"]),len(normal[1]["body"]))
+        for kwargs in ({"method":"HEAD"},{"status":404},{"streaming":True},
+                       {"extra":((b"content-encoding",b"gzip"),)}):
+            messages,original=asyncio.run(request(**kwargs));verify(messages)
+            self.assertEqual(b"".join(x["body"] for x in messages[1:]),b"" if kwargs.get("method")=="HEAD" else original)
+        for kwargs in ({"path":"/gradio_api/config"},{"content_type":b"application/json"},{"method":"POST"}):
+            messages,_=asyncio.run(request(**kwargs))
+            self.assertNotIn(b"content-security-policy",dict(messages[0]["headers"]))
+        prior=((b"Content-Security-Policy",b"frame-ancestors 'none'"),(b"Referrer-Policy",b"no-referrer"))
+        messages,_=asyncio.run(request(extra=prior))
+        headers=[(key.lower(),value) for key,value in messages[0]["headers"]]
+        self.assertEqual([value for key,value in headers if key==b"content-security-policy"],[prior[0][1]])
+        self.assertEqual([value for key,value in headers if key==b"referrer-policy"],[prior[1][1]])
+
     def setUp(self):
         if FastAPI is None: return
         self.app=FastAPI(**discovery_app_kwargs())
@@ -204,6 +256,12 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertEqual(client.get('/gradio_api/info').status_code,200)
         root = client.get('/')
         self.assertEqual(root.status_code,200)
+        self.assertEqual(root.headers['x-content-type-options'],'nosniff')
+        self.assertEqual(root.headers['referrer-policy'],'strict-origin-when-cross-origin')
+        self.assertIn("frame-ancestors 'self' https://huggingface.co",root.headers['content-security-policy'])
+        self.assertIn('camera=()',root.headers['permissions-policy'])
+        self.assertNotIn('x-frame-options',root.headers)
+        self.assertNotIn('content-security-policy',client.get('/config').headers)
         self.assertEqual(int(root.headers['content-length']),len(root.content))
         class Parse(HTMLParser):
             def __init__(self): super().__init__(); self.tags=[]
